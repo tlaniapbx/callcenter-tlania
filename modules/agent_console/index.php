@@ -23,7 +23,8 @@
 require_once "libs/paloSantoForm.class.php";
 require_once "libs/paloSantoTrunk.class.php";
 require_once "libs/paloSantoConfig.class.php";
-require_once '/var/lib/asterisk/agi-bin/phpagi-asmanager.php';
+// Prefers the system phpagi-asmanager.php, falls back to libs/ (see helper).
+require_once __DIR__."/libs/phpagi_asmanager.lib.php";
 require_once "libs/paloSantoJSON.class.php";
 require_once "libs/paloSantoDB.class.php";
 require_once __DIR__."/libs/callcenter_db.lib.php";

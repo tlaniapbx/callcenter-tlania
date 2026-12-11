@@ -21,13 +21,8 @@
   | The Initial Developer of the Original Code is PaloSanto Solutions    |
   +----------------------------------------------------------------------+
   $Id: Agentes.class.php,v  $ */
-if (file_exists("/var/lib/asterisk/agi-bin/phpagi-asmanager.php")) {
-    include_once "/var/lib/asterisk/agi-bin/phpagi-asmanager.php";
-} elseif (file_exists('libs/phpagi-asmanager.php')) {
-	include_once 'libs/phpagi-asmanager.php';
-} else {
-	die('Unable to find phpagi-asmanager.php');
-}
+// Prefers the system phpagi-asmanager.php, falls back to libs/ (see helper).
+require_once "modules/agent_console/libs/phpagi_asmanager.lib.php";
 include_once("libs/paloSantoDB.class.php");
 require_once "modules/agent_console/libs/issabel2.lib.php";
 
