@@ -22,6 +22,36 @@
   $Id:  $ */
 $DocumentRoot = "/var/www/html";
 
+// Asterisk version handling. This file is shared by the Issabel packages
+// (RPM %post, build/5.0, patches/*/update.sh) and the Tlania installer
+// (build/tlania/install-tlania-callcenter.sh); /etc/tlania.conf tells them
+// apart. On Tlania only the majors in $ccTlaniaAsteriskMajors are
+// supported and the gate runs before any change (database, dialplan, parking lot, agents.conf): an
+// undetectable or unsupported version fails the run here. On Issabel the
+// historical behaviour is kept: the detected major, or 18 when the version
+// cannot be read (for example asterisk not running at %post time).
+const CC_TLANIA_MARKER_FILE = '/etc/tlania.conf';
+$ccTlaniaAsteriskMajors = array(22, 24); // the only list of them in this file
+const CC_ISSABEL_DEFAULT_ASTERISK_MAJOR = 18;
+
+// "--check-asterisk-version [tlania|issabel]" runs only the version check
+// (for tests) and exits 0 when the run would go on; the optional argument
+// picks the platform instead of detecting it.
+$installFailed = false;
+$bTlania = file_exists(CC_TLANIA_MARKER_FILE);
+$bCheckOnly = (isset($argv[1]) && $argv[1] === '--check-asterisk-version');
+if ($bCheckOnly && isset($argv[2])) {
+    if (!in_array($argv[2], array('tlania', 'issabel'), TRUE)) {
+        fputs(STDERR, "usage: installer.php --check-asterisk-version [tlania|issabel]\n");
+        exit(2);
+    }
+    $bTlania = ($argv[2] === 'tlania');
+}
+$astMajor = ccAsteriskMajorForInstall(shell_exec('asterisk -rx "core show version" 2>/dev/null'), $bTlania, $ccTlaniaAsteriskMajors);
+if ($bCheckOnly) {
+    exit(0);
+}
+
 require_once("$DocumentRoot/libs/paloSantoInstaller.class.php");
 require_once("$DocumentRoot/libs/paloSantoDB.class.php");
 
@@ -279,14 +309,7 @@ if ($bBaseLista) {
     $pDB->disconnect();
 }
 
-// Detect Asterisk major version for conditional installation
-$output = shell_exec('asterisk -rx "core show version" 2>/dev/null');
-$astMajor = 18; // default
-if (preg_match('/Asterisk (\d+)/', $output, $m)) {
-    $astMajor = (int)$m[1];
-}
-fputs(STDERR, "INFO: Detected Asterisk $astMajor for installer decisions\n");
-
+// $astMajor comes from the version check at the top of this file.
 instalarContextosEspeciales($astMajor);
 instalarLoteParqueoCallCenter();
 
@@ -314,6 +337,40 @@ function ccStepFail($msg)
     global $installFailed;
     $installFailed = true;
     fputs(STDERR, "ERR: $msg\n");
+}
+
+/* Asterisk major the rest of this file works for, from the output of
+ * 'asterisk -rx "core show version"'.
+ * Tlania: the version must read as "Asterisk <major>.<minor>..." with a major
+ * in $tlaniaMajors; otherwise print the bilingual ERR line and
+ * exit 1 before anything is changed.
+ * Issabel: unchanged historical behaviour, the first "Asterisk <n>" or
+ * CC_ISSABEL_DEFAULT_ASTERISK_MAJOR. */
+function ccAsteriskMajorForInstall($output, $bTlania, $tlaniaMajors)
+{
+    $output = is_string($output) ? $output : '';
+    if (!$bTlania) {
+        $iMajor = CC_ISSABEL_DEFAULT_ASTERISK_MAJOR;
+        if (preg_match('/Asterisk (\d+)/', $output, $m)) {
+            $iMajor = (int)$m[1];
+        }
+        fputs(STDERR, "INFO: Detected Asterisk $iMajor for installer decisions\n");
+        return $iMajor;
+    }
+
+    $sSoportadas = implode(', ', $tlaniaMajors);
+    if (!preg_match('/^Asterisk ((\d+)\.\d+\S*)/m', $output, $m)) {
+        ccStepFail("cannot detect the Asterisk version from 'asterisk -rx \"core show version\"' (supported majors: $sSoportadas); nothing was changed | Es: no se puede detectar la versión de Asterisk (versiones mayores soportadas: $sSoportadas); no se cambió nada");
+        exit(1);
+    }
+    $sVersion = $m[1];
+    $iMajor = (int)$m[2];
+    if (!in_array($iMajor, $tlaniaMajors, TRUE)) {
+        ccStepFail("Asterisk $sVersion is not supported (supported majors: $sSoportadas); nothing was changed | Es: Asterisk $sVersion no está soportado (versiones mayores soportadas: $sSoportadas); no se cambió nada");
+        exit(1);
+    }
+    fputs(STDERR, "INFO: Detected Asterisk $sVersion for installer decisions | Es: Asterisk $sVersion detectado para las decisiones del instalador\n");
+    return $iMajor;
 }
 
 function quitarColumnaSiExiste($pDB, $sDatabase, $sTabla, $sColumna)

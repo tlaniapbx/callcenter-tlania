@@ -30,7 +30,7 @@ MODULE_STAGE_DIR=/usr/share/tlania/callcenter
 MENU_MERGE=/usr/bin/tlania-menumerge
 DB_NAME=call_center
 DB_USER=callcenter
-SUPPORTED_ASTERISK_MAJORS="24"
+SUPPORTED_ASTERISK_MAJORS="22 24"
 PHP_BIN=/usr/bin/php8.4
 APT_DEPS="php8.4-mysql php8.4-mbstring php8.4-xml openssl"
 
@@ -52,7 +52,7 @@ Options:
                 services or log file).
   -h, --help    Show this help and exit.
 
-Requires root, Debian, Asterisk ${SUPPORTED_ASTERISK_MAJORS}.x and php8.4-cli. Missing
+Requires root, Debian, Asterisk (majors: ${SUPPORTED_ASTERISK_MAJORS}) and php8.4-cli. Missing
 packages among: ${APT_DEPS} are installed with apt-get.
 
 What it installs (dialer path):
@@ -202,11 +202,11 @@ AST_VERSION="$(asterisk -V 2>/dev/null | awk '/^Asterisk/ {print $2; exit}')"
 if [ -z "$AST_VERSION" ]; then
     AST_VERSION="$(asterisk -rx 'core show version' 2>/dev/null | awk '/^Asterisk/ {print $2; exit}')"
 fi
-[ -n "$AST_VERSION" ] || die "cannot detect the Asterisk version"
+[ -n "$AST_VERSION" ] || die "cannot detect the Asterisk version (supported majors: ${SUPPORTED_ASTERISK_MAJORS}); nothing was changed"
 AST_MAJOR="${AST_VERSION%%.*}"
 case " $SUPPORTED_ASTERISK_MAJORS " in
     *" $AST_MAJOR "*) info "Asterisk $AST_VERSION: supported" ;;
-    *) die "Asterisk $AST_VERSION is not supported (supported: ${SUPPORTED_ASTERISK_MAJORS}.x); nothing was changed" ;;
+    *) die "Asterisk $AST_VERSION is not supported (supported majors: ${SUPPORTED_ASTERISK_MAJORS}); nothing was changed" ;;
 esac
 
 # PHP CLI
