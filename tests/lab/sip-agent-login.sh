@@ -26,6 +26,11 @@
 #   3. the call_center audit row of that login must have a datetime_init in
 #      the run window (whole seconds, not NULL or 1970), proving the
 #      microtime(TRUE) login timestamp reaches the INSERT as an int.
+# With QUEUE_CHECK=1 (used by tests/lab/functional-t2.sh) step 2 also checks
+# Asterisk: after login asterisk -rx 'queue show 9890' must list the member
+# (SIP|PJSIP)/9902, after logout the member must be gone within 20 s and
+# getagentstatus must report offline and the audit row must have a
+# datetime_end.
 # After logout it waits POST_WAIT seconds (default 60) so the window covers
 # the minute after login and logout.
 # Finally it checks the dialer window: tlania-dialer active, no "No such
@@ -181,11 +186,32 @@ php8.4 -d error_reporting=E_ALL -d display_errors=1 -r '
             echo "OK   getagentstatus SIP/$ep: $status after ".($i + 1)." s\n";
         else { echo "FAIL getagentstatus SIP/$ep: \"$status\" after 20 s\n"; $fail++; }
     }
+    $qcheck = (getenv("QUEUE_CHECK") === "1");
+    $queue = $argv[5];
+    $inQueue = function () use ($queue, $ep) {
+        $out = (string)shell_exec("asterisk -rx ".escapeshellarg("queue show $queue")." 2>&1");
+        $out = preg_replace("/\x1b\\[[0-9;]*m/", "", $out);
+        return array(preg_match("#^\s+.*\b(SIP|PJSIP)/$ep\b.*$#m", $out, $m) ? trim($m[0]) : "", $out);
+    };
+    if ($qcheck && !isset($r->failure)) {
+        for ($i = 0; $i < 20; $i++) { list($member, $qout) = $inQueue(); if ($member !== "") break; sleep(1); }
+        if ($member !== "") echo "OK   queue show $queue lists member after login: $member\n";
+        else { echo "FAIL queue show $queue does not list (SIP|PJSIP)/$ep after login:\n$qout\n"; $fail++; }
+    }
     $r = $x->logoutagent();
     echo "INFO logoutagent: ".trim(preg_replace("/\s+/", " ", $r->asXML()))."\n";
+    if ($qcheck) {
+        if (isset($r->failure)) { echo "FAIL logoutagent SIP/$ep failed\n"; $fail++; }
+        for ($i = 0; $i < 20; $i++) { list($member, $qout) = $inQueue(); if ($member === "") break; sleep(1); }
+        if ($member === "") echo "OK   queue show $queue no longer lists (SIP|PJSIP)/$ep after logout (".($i + 1)." s)\n";
+        else { echo "FAIL queue show $queue still lists member 20 s after logout: $member\n"; $fail++; }
+        for ($i = 0; $i < 20; $i++) { $status = (string)$x->getagentstatus("SIP/$ep")->status; if ($status == "offline") break; sleep(1); }
+        if ($status == "offline") echo "OK   getagentstatus SIP/$ep after logout: offline\n";
+        else { echo "FAIL getagentstatus SIP/$ep after logout: \"$status\" (expected offline)\n"; $fail++; }
+    }
     $x->disconnect();
     exit($fail == 0 ? 0 : 1);
-' "$ECCP_LIB" "$EP" "$DEAD" "$MISSING" > "$WORK/eccp.out" 2>&1 || rc=1
+' "$ECCP_LIB" "$EP" "$DEAD" "$MISSING" "$QUEUE" > "$WORK/eccp.out" 2>&1 || rc=1
 cat "$WORK/eccp.out"
 grep -qE "$PATTERN" "$WORK/eccp.out" && fail "PHP error lines in the ECCP client output"
 sleep 3
@@ -202,6 +228,14 @@ if [[ "$INIT" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}\ [0-9]{2}:[0-9]{2}:[0-9]{2}$ ]] &&
     ok "audit datetime_init $INIT within the run window [$START_TS, $END_TS]"
 else
     fail "audit datetime_init '${INIT:-none}' not within [$START_TS, $END_TS]"
+fi
+if [ "${QUEUE_CHECK:-0}" = 1 ]; then
+    FIN=$(printf '%s' "$AUDIT" | cut -f3)
+    if [[ "$FIN" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}\ [0-9]{2}:[0-9]{2}:[0-9]{2}$ ]] && [[ ! "$FIN" < "$INIT" ]]; then
+        ok "audit datetime_end $FIN set by the logout (agent session closed in call_center)"
+    else
+        fail "audit datetime_end '${FIN:-none}' not set after logout"
+    fi
 fi
 echo "== waiting ${POST_WAIT} s after login/logout before scanning the dialer window"
 sleep "$POST_WAIT"
