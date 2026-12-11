@@ -1,0 +1,1902 @@
+Response: Success
+ActionID: qadd-queue-caller-answered
+Message: Added interface to queue
+
+Event: QueueMemberAdded
+Privilege: agent,all
+Queue: default
+MemberName: Agent 9901
+Interface: Local/9901@cc-ami-capture
+StateInterface: Agent:9901
+Membership: dynamic
+Penalty: 0
+CallsTaken: 0
+LastCall: 0
+LastPause: 0
+LoginTime: 1796984658
+InCall: 0
+Status: 1
+Paused: 0
+PausedReason: 
+Ringinuse: 1
+Wrapuptime: 0
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Queue:default_avail
+State: NOT_INUSE
+
+Response: Success
+ActionID: orig-queue-answered
+Message: Originate successfully queued
+
+Event: Newchannel
+Privilege: call,all
+Channel: Local/queue@cc-ami-capture-0000001f;1
+ChannelState: 0
+ChannelStateDesc: Down
+CallerIDNum: <unknown>
+CallerIDName: <unknown>
+ConnectedLineNum: <unknown>
+ConnectedLineName: <unknown>
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 1
+Uniqueid: 1796984658.62
+Linkedid: 1796984658.62
+
+Event: Newchannel
+Privilege: call,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 4
+ChannelStateDesc: Ring
+CallerIDNum: <unknown>
+CallerIDName: <unknown>
+ConnectedLineNum: <unknown>
+ConnectedLineName: <unknown>
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 1
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+
+Event: NewCallerid
+Privilege: call,all
+Channel: Local/queue@cc-ami-capture-0000001f;1
+ChannelState: 0
+ChannelStateDesc: Down
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: <unknown>
+ConnectedLineName: <unknown>
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 1
+Uniqueid: 1796984658.62
+Linkedid: 1796984658.62
+CID-CallingPres: 0 (Presentation Allowed, Not Screened)
+
+Event: NewConnectedLine
+Privilege: call,all
+Channel: Local/queue@cc-ami-capture-0000001f;1
+ChannelState: 0
+ChannelStateDesc: Down
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 1
+Uniqueid: 1796984658.62
+Linkedid: 1796984658.62
+
+Event: NewCallerid
+Privilege: call,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 4
+ChannelStateDesc: Ring
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 1
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+CID-CallingPres: 0 (Presentation Allowed, Not Screened)
+
+Event: NewConnectedLine
+Privilege: call,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 4
+ChannelStateDesc: Ring
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 1
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+
+Event: LocalBridge
+Privilege: call,all
+LocalOneChannel: Local/queue@cc-ami-capture-0000001f;1
+LocalOneChannelState: 0
+LocalOneChannelStateDesc: Down
+LocalOneCallerIDNum: 5550101
+LocalOneCallerIDName: AMI Capture
+LocalOneConnectedLineNum: 5550101
+LocalOneConnectedLineName: AMI Capture
+LocalOneLanguage: es
+LocalOneAccountCode: 
+LocalOneContext: cc-ami-capture
+LocalOneExten: queue
+LocalOnePriority: 1
+LocalOneUniqueid: 1796984658.62
+LocalOneLinkedid: 1796984658.62
+LocalTwoChannel: Local/queue@cc-ami-capture-0000001f;2
+LocalTwoChannelState: 4
+LocalTwoChannelStateDesc: Ring
+LocalTwoCallerIDNum: 5550101
+LocalTwoCallerIDName: AMI Capture
+LocalTwoConnectedLineNum: 5550101
+LocalTwoConnectedLineName: AMI Capture
+LocalTwoLanguage: es
+LocalTwoAccountCode: 
+LocalTwoContext: cc-ami-capture
+LocalTwoExten: queue
+LocalTwoPriority: 1
+LocalTwoUniqueid: 1796984658.63
+LocalTwoLinkedid: 1796984658.62
+Context: cc-ami-capture
+Exten: queue
+LocalOptimization: No
+
+Event: DialBegin
+Privilege: call,all
+DestChannel: Local/queue@cc-ami-capture-0000001f;1
+DestChannelState: 0
+DestChannelStateDesc: Down
+DestCallerIDNum: 5550101
+DestCallerIDName: AMI Capture
+DestConnectedLineNum: 5550101
+DestConnectedLineName: AMI Capture
+DestLanguage: es
+DestAccountCode: 
+DestContext: cc-ami-capture
+DestExten: queue
+DestPriority: 1
+DestUniqueid: 1796984658.62
+DestLinkedid: 1796984658.62
+DialString: queue@cc-ami-capture/n
+
+Event: OriginateResponse
+Privilege: call,all
+ActionID: orig-queue-answered
+Response: Success
+Channel: Local/queue@cc-ami-capture-0000001f;1
+Application: Wait
+Data: 6
+Reason: 4
+Uniqueid: 1796984658.62
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+
+Event: Newstate
+Privilege: call,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 1
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+
+Event: Newstate
+Privilege: call,all
+Channel: Local/queue@cc-ami-capture-0000001f;1
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 1
+Uniqueid: 1796984658.62
+Linkedid: 1796984658.62
+
+Event: DialEnd
+Privilege: call,all
+DestChannel: Local/queue@cc-ami-capture-0000001f;1
+DestChannelState: 6
+DestChannelStateDesc: Up
+DestCallerIDNum: 5550101
+DestCallerIDName: AMI Capture
+DestConnectedLineNum: 5550101
+DestConnectedLineName: AMI Capture
+DestLanguage: es
+DestAccountCode: 
+DestContext: cc-ami-capture
+DestExten: queue
+DestPriority: 1
+DestUniqueid: 1796984658.62
+DestLinkedid: 1796984658.62
+DialStatus: ANSWER
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Local/queue@cc-ami-capture
+State: INUSE
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Local/queue@cc-ami-capture
+State: INUSE
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+Variable: ANSWEREDTIME
+Value: 
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+Variable: ANSWEREDTIME_MS
+Value: 
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+Variable: DIALEDTIME
+Value: 
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+Variable: DIALEDTIME_MS
+Value: 
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+Variable: QUEUEWAIT
+Value: 
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+Variable: QUEUEWAIT_MS
+Value: 
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Queue:default
+State: RINGING
+
+Event: QueueCallerJoin
+Privilege: agent,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+Queue: default
+Position: 1
+Count: 1
+
+Event: MusicOnHoldStart
+Privilege: call,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+Class: default
+
+Event: Newchannel
+Privilege: call,all
+Channel: Local/9901@cc-ami-capture-00000020;1
+ChannelState: 0
+ChannelStateDesc: Down
+CallerIDNum: <unknown>
+CallerIDName: <unknown>
+ConnectedLineNum: <unknown>
+ConnectedLineName: <unknown>
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: 9901
+Priority: 1
+Uniqueid: 1796984659.64
+Linkedid: 1796984658.62
+
+Event: Newchannel
+Privilege: call,all
+Channel: Local/9901@cc-ami-capture-00000020;2
+ChannelState: 4
+ChannelStateDesc: Ring
+CallerIDNum: <unknown>
+CallerIDName: <unknown>
+ConnectedLineNum: <unknown>
+ConnectedLineName: <unknown>
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: 9901
+Priority: 1
+Uniqueid: 1796984659.65
+Linkedid: 1796984658.62
+
+Event: NewCallerid
+Privilege: call,all
+Channel: Local/9901@cc-ami-capture-00000020;1
+ChannelState: 0
+ChannelStateDesc: Down
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: <unknown>
+ConnectedLineName: <unknown>
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: 9901
+Priority: 1
+Uniqueid: 1796984659.64
+Linkedid: 1796984658.62
+CID-CallingPres: 0 (Presentation Allowed, Not Screened)
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/9901@cc-ami-capture-00000020;1
+ChannelState: 0
+ChannelStateDesc: Down
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: <unknown>
+ConnectedLineName: <unknown>
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: 9901
+Priority: 1
+Uniqueid: 1796984659.64
+Linkedid: 1796984658.62
+Variable: DIALEDPEERNUMBER
+Value: 9901@cc-ami-capture
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/9901@cc-ami-capture-00000020;2
+ChannelState: 4
+ChannelStateDesc: Ring
+CallerIDNum: <unknown>
+CallerIDName: <unknown>
+ConnectedLineNum: <unknown>
+ConnectedLineName: <unknown>
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: 9901
+Priority: 1
+Uniqueid: 1796984659.65
+Linkedid: 1796984658.62
+Variable: DIALEDPEERNUMBER
+Value: 9901@cc-ami-capture
+
+Event: NewCallerid
+Privilege: call,all
+Channel: Local/9901@cc-ami-capture-00000020;2
+ChannelState: 4
+ChannelStateDesc: Ring
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: 9901
+Priority: 1
+Uniqueid: 1796984659.65
+Linkedid: 1796984658.62
+CID-CallingPres: 0 (Presentation Allowed, Not Screened)
+
+Event: NewConnectedLine
+Privilege: call,all
+Channel: Local/9901@cc-ami-capture-00000020;2
+ChannelState: 4
+ChannelStateDesc: Ring
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: 9901
+Priority: 1
+Uniqueid: 1796984659.65
+Linkedid: 1796984658.62
+
+Event: LocalBridge
+Privilege: call,all
+LocalOneChannel: Local/9901@cc-ami-capture-00000020;1
+LocalOneChannelState: 0
+LocalOneChannelStateDesc: Down
+LocalOneCallerIDNum: 5550101
+LocalOneCallerIDName: AMI Capture
+LocalOneConnectedLineNum: <unknown>
+LocalOneConnectedLineName: <unknown>
+LocalOneLanguage: es
+LocalOneAccountCode: 
+LocalOneContext: cc-ami-capture
+LocalOneExten: 9901
+LocalOnePriority: 1
+LocalOneUniqueid: 1796984659.64
+LocalOneLinkedid: 1796984658.62
+LocalTwoChannel: Local/9901@cc-ami-capture-00000020;2
+LocalTwoChannelState: 4
+LocalTwoChannelStateDesc: Ring
+LocalTwoCallerIDNum: 5550101
+LocalTwoCallerIDName: AMI Capture
+LocalTwoConnectedLineNum: 5550101
+LocalTwoConnectedLineName: AMI Capture
+LocalTwoLanguage: es
+LocalTwoAccountCode: 
+LocalTwoContext: cc-ami-capture
+LocalTwoExten: 9901
+LocalTwoPriority: 1
+LocalTwoUniqueid: 1796984659.65
+LocalTwoLinkedid: 1796984658.62
+Context: cc-ami-capture
+Exten: 9901
+LocalOptimization: Yes
+
+Event: AgentCalled
+Privilege: agent,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+DestChannel: Local/9901@cc-ami-capture-00000020;1
+DestChannelState: 0
+DestChannelStateDesc: Down
+DestCallerIDNum: 5550101
+DestCallerIDName: AMI Capture
+DestConnectedLineNum: 5550101
+DestConnectedLineName: AMI Capture
+DestLanguage: es
+DestAccountCode: 
+DestContext: cc-ami-capture
+DestExten: queue
+DestPriority: 1
+DestUniqueid: 1796984659.64
+DestLinkedid: 1796984658.62
+Queue: default
+Interface: Local/9901@cc-ami-capture
+MemberName: Agent 9901
+
+Event: DialBegin
+Privilege: call,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+DestChannel: Local/9901@cc-ami-capture-00000020;1
+DestChannelState: 0
+DestChannelStateDesc: Down
+DestCallerIDNum: 5550101
+DestCallerIDName: AMI Capture
+DestConnectedLineNum: <unknown>
+DestConnectedLineName: <unknown>
+DestLanguage: es
+DestAccountCode: 
+DestContext: cc-ami-capture
+DestExten: 9901
+DestPriority: 1
+DestUniqueid: 1796984659.64
+DestLinkedid: 1796984658.62
+DialString: Local/9901@cc-ami-capture
+
+Event: BridgeCreate
+Privilege: call,all
+BridgeUniqueid: 60c2aaec-c6e6-4609-8f67-7312db9abde4
+BridgeType: basic
+BridgeTechnology: simple_bridge
+BridgeCreator: <unknown>
+BridgeName: <unknown>
+BridgeNumChannels: 0
+BridgeVideoSourceMode: none
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Agent:9901
+State: INUSE
+
+Event: BridgeEnter
+Privilege: call,all
+BridgeUniqueid: 60c2aaec-c6e6-4609-8f67-7312db9abde4
+BridgeType: basic
+BridgeTechnology: simple_bridge
+BridgeCreator: <unknown>
+BridgeName: <unknown>
+BridgeNumChannels: 1
+BridgeVideoSourceMode: none
+Channel: Local/9901@cc-ami-capture-00000020;2
+ChannelState: 4
+ChannelStateDesc: Ring
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: 9901
+Priority: 1
+Uniqueid: 1796984659.65
+Linkedid: 1796984658.62
+
+Event: QueueMemberStatus
+Privilege: agent,all
+Queue: default
+MemberName: Agent 9901
+Interface: Local/9901@cc-ami-capture
+StateInterface: Agent:9901
+Membership: dynamic
+Penalty: 0
+CallsTaken: 0
+LastCall: 0
+LastPause: 0
+LoginTime: 1796984658
+InCall: 0
+Status: 2
+Paused: 0
+PausedReason: 
+Ringinuse: 1
+Wrapuptime: 0
+
+Event: NewConnectedLine
+Privilege: call,all
+Channel: Local/agent@cc-ami-capture-0000001e;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: agent
+Priority: 1
+Uniqueid: 1796984650.61
+Linkedid: 1796984650.60
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/9901@cc-ami-capture-00000020;2
+ChannelState: 4
+ChannelStateDesc: Ring
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: 9901
+Priority: 1
+Uniqueid: 1796984659.65
+Linkedid: 1796984658.62
+Variable: AGENT_STATUS
+Value: NOT_CONNECTED
+
+Event: Newstate
+Privilege: call,all
+Channel: Local/9901@cc-ami-capture-00000020;1
+ChannelState: 5
+ChannelStateDesc: Ringing
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 1
+Uniqueid: 1796984659.64
+Linkedid: 1796984658.62
+
+Event: NewConnectedLine
+Privilege: call,all
+Channel: Local/9901@cc-ami-capture-00000020;1
+ChannelState: 5
+ChannelStateDesc: Ringing
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 1
+Uniqueid: 1796984659.64
+Linkedid: 1796984658.62
+
+Event: DialState
+Privilege: call,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+DestChannel: Local/9901@cc-ami-capture-00000020;1
+DestChannelState: 5
+DestChannelStateDesc: Ringing
+DestCallerIDNum: 5550101
+DestCallerIDName: AMI Capture
+DestConnectedLineNum: 5550101
+DestConnectedLineName: AMI Capture
+DestLanguage: es
+DestAccountCode: 
+DestContext: cc-ami-capture
+DestExten: queue
+DestPriority: 1
+DestUniqueid: 1796984659.64
+DestLinkedid: 1796984658.62
+DialStatus: RINGING
+
+Event: MusicOnHoldStop
+Privilege: call,all
+Channel: Local/agent@cc-ami-capture-0000001e;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: agent
+Priority: 1
+Uniqueid: 1796984650.61
+Linkedid: 1796984650.60
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Local/9901@cc-ami-capture
+State: INUSE
+
+Event: BridgeLeave
+Privilege: call,all
+BridgeUniqueid: 04c4b16f-c4d1-4528-b93b-b9c982dd9c70
+BridgeType: agent_hold
+BridgeTechnology: holding_bridge
+BridgeCreator: AgentPool
+BridgeName: <unknown>
+BridgeNumChannels: 0
+BridgeVideoSourceMode: none
+Channel: Local/agent@cc-ami-capture-0000001e;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: agent
+Priority: 1
+Uniqueid: 1796984650.61
+Linkedid: 1796984650.60
+
+Event: BridgeEnter
+Privilege: call,all
+BridgeUniqueid: 60c2aaec-c6e6-4609-8f67-7312db9abde4
+BridgeType: basic
+BridgeTechnology: simple_bridge
+BridgeCreator: <unknown>
+BridgeName: <unknown>
+BridgeNumChannels: 2
+BridgeVideoSourceMode: none
+Channel: Local/agent@cc-ami-capture-0000001e;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: agent
+Priority: 1
+Uniqueid: 1796984650.61
+Linkedid: 1796984650.60
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/9901@cc-ami-capture-00000020;2
+ChannelState: 4
+ChannelStateDesc: Ring
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: 9901
+Priority: 1
+Uniqueid: 1796984659.65
+Linkedid: 1796984650.60
+Variable: BRIDGEPEER
+Value: Local/agent@cc-ami-capture-0000001e;2
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/agent@cc-ami-capture-0000001e;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: agent
+Priority: 1
+Uniqueid: 1796984650.61
+Linkedid: 1796984650.60
+Variable: BRIDGEPEER
+Value: Local/9901@cc-ami-capture-00000020;2
+
+Event: NewConnectedLine
+Privilege: call,all
+Channel: Local/9901@cc-ami-capture-00000020;2
+ChannelState: 4
+ChannelStateDesc: Ring
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: 9901
+Priority: 1
+Uniqueid: 1796984659.65
+Linkedid: 1796984650.60
+
+Event: Newstate
+Privilege: call,all
+Channel: Local/9901@cc-ami-capture-00000020;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: 9901
+Priority: 1
+Uniqueid: 1796984659.65
+Linkedid: 1796984650.60
+
+Event: Newstate
+Privilege: call,all
+Channel: Local/9901@cc-ami-capture-00000020;1
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 1
+Uniqueid: 1796984659.64
+Linkedid: 1796984658.62
+
+Event: NewCallerid
+Privilege: call,all
+Channel: Local/9901@cc-ami-capture-00000020;1
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 1
+Uniqueid: 1796984659.64
+Linkedid: 1796984658.62
+CID-CallingPres: 0 (Presentation Allowed, Not Screened)
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Local/9901@cc-ami-capture
+State: INUSE
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Local/9901@cc-ami-capture
+State: INUSE
+
+Event: DialEnd
+Privilege: call,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+DestChannel: Local/9901@cc-ami-capture-00000020;1
+DestChannelState: 6
+DestChannelStateDesc: Up
+DestCallerIDNum: 5550100
+DestCallerIDName: AMI Capture
+DestConnectedLineNum: 5550101
+DestConnectedLineName: AMI Capture
+DestLanguage: es
+DestAccountCode: 
+DestContext: cc-ami-capture
+DestExten: queue
+DestPriority: 1
+DestUniqueid: 1796984659.64
+DestLinkedid: 1796984658.62
+DialStatus: ANSWER
+
+Event: NewConnectedLine
+Privilege: call,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+
+Event: MusicOnHoldStop
+Privilege: call,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Queue:default
+State: NOT_INUSE
+
+Event: QueueCallerLeave
+Privilege: agent,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+Queue: default
+Position: 1
+Count: 0
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+Variable: QUEUEPOSITION
+Value: 1
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+Variable: QUEUEWAIT
+Value: 0
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+Variable: QUEUEWAIT_MS
+Value: 0
+
+Event: AgentConnect
+Privilege: agent,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+DestChannel: Local/9901@cc-ami-capture-00000020;1
+DestChannelState: 6
+DestChannelStateDesc: Up
+DestCallerIDNum: 5550100
+DestCallerIDName: AMI Capture
+DestConnectedLineNum: 5550101
+DestConnectedLineName: AMI Capture
+DestLanguage: es
+DestAccountCode: 
+DestContext: cc-ami-capture
+DestExten: queue
+DestPriority: 1
+DestUniqueid: 1796984659.64
+DestLinkedid: 1796984658.62
+Queue: default
+Interface: Local/9901@cc-ami-capture
+MemberName: Agent 9901
+HoldTime: 0
+RingTime: 0
+
+Event: BridgeCreate
+Privilege: call,all
+BridgeUniqueid: 3af0a112-4274-48f3-8ab6-d348b9328624
+BridgeType: basic
+BridgeTechnology: simple_bridge
+BridgeCreator: <unknown>
+BridgeName: <unknown>
+BridgeNumChannels: 0
+BridgeVideoSourceMode: none
+
+Event: BridgeEnter
+Privilege: call,all
+BridgeUniqueid: 3af0a112-4274-48f3-8ab6-d348b9328624
+BridgeType: basic
+BridgeTechnology: simple_bridge
+BridgeCreator: <unknown>
+BridgeName: <unknown>
+BridgeNumChannels: 1
+BridgeVideoSourceMode: none
+Channel: Local/9901@cc-ami-capture-00000020;1
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 1
+Uniqueid: 1796984659.64
+Linkedid: 1796984658.62
+
+Event: BridgeEnter
+Privilege: call,all
+BridgeUniqueid: 3af0a112-4274-48f3-8ab6-d348b9328624
+BridgeType: basic
+BridgeTechnology: simple_bridge
+BridgeCreator: <unknown>
+BridgeName: <unknown>
+BridgeNumChannels: 2
+BridgeVideoSourceMode: none
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/9901@cc-ami-capture-00000020;1
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 1
+Uniqueid: 1796984659.64
+Linkedid: 1796984658.62
+Variable: BRIDGEPEER
+Value: Local/queue@cc-ami-capture-0000001f;2
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+Variable: BRIDGEPEER
+Value: Local/9901@cc-ami-capture-00000020;1
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/9901@cc-ami-capture-00000020;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: 9901
+Priority: 1
+Uniqueid: 1796984659.65
+Linkedid: 1796984650.60
+Variable: BRIDGEPEER
+Value: Local/agent@cc-ami-capture-0000001e;2
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/agent@cc-ami-capture-0000001e;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: agent
+Priority: 1
+Uniqueid: 1796984650.61
+Linkedid: 1796984650.60
+Variable: BRIDGEPEER
+Value: Local/9901@cc-ami-capture-00000020;2
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/9901@cc-ami-capture-00000020;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: 9901
+Priority: 1
+Uniqueid: 1796984659.65
+Linkedid: 1796984650.60
+Variable: AGENT_STATUS
+Value: 
+
+Event: HangupRequest
+Privilege: call,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+Cause: 0
+
+Event: Hangup
+Privilege: call,all
+Channel: Local/queue@cc-ami-capture-0000001f;1
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 1
+Uniqueid: 1796984658.62
+Linkedid: 1796984658.62
+Cause: 0
+Cause-txt: Unknown
+
+Event: NewCallerid
+Privilege: call,all
+Channel: Local/queue@cc-ami-capture-0000001f;1
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 1
+Uniqueid: 1796984658.62
+Linkedid: 1796984658.62
+CID-CallingPres: 0 (Presentation Allowed, Not Screened)
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+Variable: BRIDGEPEER
+Value: 
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/9901@cc-ami-capture-00000020;1
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 1
+Uniqueid: 1796984659.64
+Linkedid: 1796984658.62
+Variable: BRIDGEPEER
+Value: 
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Local/queue@cc-ami-capture
+State: NOT_INUSE
+
+Event: BridgeLeave
+Privilege: call,all
+BridgeUniqueid: 3af0a112-4274-48f3-8ab6-d348b9328624
+BridgeType: basic
+BridgeTechnology: simple_bridge
+BridgeCreator: <unknown>
+BridgeName: <unknown>
+BridgeNumChannels: 1
+BridgeVideoSourceMode: none
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+Variable: ANSWEREDTIME
+Value: 5
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+Variable: ANSWEREDTIME_MS
+Value: 5058
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+Variable: DIALEDTIME
+Value: 6
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+Variable: DIALEDTIME_MS
+Value: 6007
+
+Event: BridgeLeave
+Privilege: call,all
+BridgeUniqueid: 3af0a112-4274-48f3-8ab6-d348b9328624
+BridgeType: basic
+BridgeTechnology: simple_bridge
+BridgeCreator: <unknown>
+BridgeName: <unknown>
+BridgeNumChannels: 0
+BridgeVideoSourceMode: none
+Channel: Local/9901@cc-ami-capture-00000020;1
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 1
+Uniqueid: 1796984659.64
+Linkedid: 1796984658.62
+
+Event: HangupRequest
+Privilege: call,all
+Channel: Local/9901@cc-ami-capture-00000020;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: 9901
+Priority: 1
+Uniqueid: 1796984659.65
+Linkedid: 1796984650.60
+Cause: 16
+
+Event: Hangup
+Privilege: call,all
+Channel: Local/9901@cc-ami-capture-00000020;1
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 1
+Uniqueid: 1796984659.64
+Linkedid: 1796984658.62
+Cause: 16
+Cause-txt: Normal Clearing
+
+Event: SoftHangupRequest
+Privilege: call,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+Cause: 16
+
+Event: BridgeDestroy
+Privilege: call,all
+BridgeUniqueid: 3af0a112-4274-48f3-8ab6-d348b9328624
+BridgeType: basic
+BridgeTechnology: simple_bridge
+BridgeCreator: <unknown>
+BridgeName: <unknown>
+BridgeNumChannels: 0
+BridgeVideoSourceMode: none
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/9901@cc-ami-capture-00000020;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: 9901
+Priority: 1
+Uniqueid: 1796984659.65
+Linkedid: 1796984650.60
+Variable: BRIDGEPEER
+Value: 
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/agent@cc-ami-capture-0000001e;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: agent
+Priority: 1
+Uniqueid: 1796984650.61
+Linkedid: 1796984650.60
+Variable: BRIDGEPEER
+Value: 
+
+Event: AgentComplete
+Privilege: agent,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+DestChannel: Local/9901@cc-ami-capture-00000020;1
+DestChannelState: 6
+DestChannelStateDesc: Up
+DestCallerIDNum: 5550100
+DestCallerIDName: AMI Capture
+DestConnectedLineNum: 5550101
+DestConnectedLineName: AMI Capture
+DestLanguage: es
+DestAccountCode: 
+DestContext: cc-ami-capture
+DestExten: queue
+DestPriority: 1
+DestUniqueid: 1796984659.64
+DestLinkedid: 1796984658.62
+Queue: default
+Interface: Local/9901@cc-ami-capture
+MemberName: Agent 9901
+HoldTime: 0
+TalkTime: 5
+Reason: caller
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Local/9901@cc-ami-capture
+State: NOT_INUSE
+
+Event: Hangup
+Privilege: call,all
+Channel: Local/queue@cc-ami-capture-0000001f;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: queue
+Priority: 2
+Uniqueid: 1796984658.63
+Linkedid: 1796984658.62
+Cause: 16
+Cause-txt: Normal Clearing
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Local/queue@cc-ami-capture
+State: NOT_INUSE
+
+Event: BridgeLeave
+Privilege: call,all
+BridgeUniqueid: 60c2aaec-c6e6-4609-8f67-7312db9abde4
+BridgeType: basic
+BridgeTechnology: simple_bridge
+BridgeCreator: <unknown>
+BridgeName: <unknown>
+BridgeNumChannels: 1
+BridgeVideoSourceMode: none
+Channel: Local/9901@cc-ami-capture-00000020;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: 9901
+Priority: 1
+Uniqueid: 1796984659.65
+Linkedid: 1796984650.60
+
+Event: BridgeLeave
+Privilege: call,all
+BridgeUniqueid: 60c2aaec-c6e6-4609-8f67-7312db9abde4
+BridgeType: basic
+BridgeTechnology: simple_bridge
+BridgeCreator: <unknown>
+BridgeName: <unknown>
+BridgeNumChannels: 0
+BridgeVideoSourceMode: none
+Channel: Local/agent@cc-ami-capture-0000001e;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550101
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: agent
+Priority: 1
+Uniqueid: 1796984650.61
+Linkedid: 1796984650.60
+
+Event: SoftHangupRequest
+Privilege: call,all
+Channel: Local/9901@cc-ami-capture-00000020;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: 9901
+Priority: 1
+Uniqueid: 1796984659.65
+Linkedid: 1796984650.60
+Cause: 16
+
+Event: Hangup
+Privilege: call,all
+Channel: Local/9901@cc-ami-capture-00000020;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550101
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: 9901
+Priority: 1
+Uniqueid: 1796984659.65
+Linkedid: 1796984650.60
+Cause: 16
+Cause-txt: Normal Clearing
+
+Event: BridgeDestroy
+Privilege: call,all
+BridgeUniqueid: 60c2aaec-c6e6-4609-8f67-7312db9abde4
+BridgeType: basic
+BridgeTechnology: simple_bridge
+BridgeCreator: <unknown>
+BridgeName: <unknown>
+BridgeNumChannels: 0
+BridgeVideoSourceMode: none
+
+Event: NewConnectedLine
+Privilege: call,all
+Channel: Local/agent@cc-ami-capture-0000001e;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: agent
+Priority: 1
+Uniqueid: 1796984650.61
+Linkedid: 1796984650.60
+
+Event: BridgeEnter
+Privilege: call,all
+BridgeUniqueid: 04c4b16f-c4d1-4528-b93b-b9c982dd9c70
+BridgeType: agent_hold
+BridgeTechnology: holding_bridge
+BridgeCreator: AgentPool
+BridgeName: <unknown>
+BridgeNumChannels: 1
+BridgeVideoSourceMode: none
+Channel: Local/agent@cc-ami-capture-0000001e;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: agent
+Priority: 1
+Uniqueid: 1796984650.61
+Linkedid: 1796984650.60
+
+Event: MusicOnHoldStart
+Privilege: call,all
+Channel: Local/agent@cc-ami-capture-0000001e;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: agent
+Priority: 1
+Uniqueid: 1796984650.61
+Linkedid: 1796984650.60
+Class: default
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Agent:9901
+State: NOT_INUSE
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Local/9901@cc-ami-capture
+State: NOT_INUSE
+
+Event: QueueMemberStatus
+Privilege: agent,all
+Queue: default
+MemberName: Agent 9901
+Interface: Local/9901@cc-ami-capture
+StateInterface: Agent:9901
+Membership: dynamic
+Penalty: 0
+CallsTaken: 1
+LastCall: 1796984664
+LastPause: 0
+LoginTime: 1796984658
+InCall: 0
+Status: 1
+Paused: 0
+PausedReason: 
+Ringinuse: 1
+Wrapuptime: 0
+

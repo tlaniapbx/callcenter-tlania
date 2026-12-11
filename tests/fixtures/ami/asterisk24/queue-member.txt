@@ -1,0 +1,107 @@
+Response: Success
+ActionID: qadd-queue-member
+Message: Added interface to queue
+
+Event: QueueMemberAdded
+Privilege: agent,all
+Queue: default
+MemberName: Agent 9901
+Interface: Local/9901@cc-ami-capture
+StateInterface: Agent:9901
+Membership: dynamic
+Penalty: 0
+CallsTaken: 0
+LastCall: 0
+LastPause: 0
+LoginTime: 1796984654
+InCall: 0
+Status: 5
+Paused: 0
+PausedReason: 
+Ringinuse: 1
+Wrapuptime: 0
+
+Response: Success
+ActionID: qpause-true-queue-member
+Message: Interface paused successfully
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Queue:default_pause_Local/9901@cc-ami-capture
+State: INUSE
+
+Event: QueueMemberPause
+Privilege: agent,all
+Queue: default
+MemberName: Agent 9901
+Interface: Local/9901@cc-ami-capture
+StateInterface: Agent:9901
+Membership: dynamic
+Penalty: 0
+CallsTaken: 0
+LastCall: 0
+LastPause: 1796984655
+LoginTime: 1796984654
+InCall: 0
+Status: 5
+Paused: 1
+PausedReason: ami-capture
+Ringinuse: 1
+Wrapuptime: 0
+
+Response: Success
+ActionID: qpause-false-queue-member
+Message: Interface unpaused successfully
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Queue:default_pause_Local/9901@cc-ami-capture
+State: NOT_INUSE
+
+Event: QueueMemberPause
+Privilege: agent,all
+Queue: default
+MemberName: Agent 9901
+Interface: Local/9901@cc-ami-capture
+StateInterface: Agent:9901
+Membership: dynamic
+Penalty: 0
+CallsTaken: 0
+LastCall: 0
+LastPause: 1796984655
+LoginTime: 1796984654
+InCall: 0
+Status: 5
+Paused: 0
+PausedReason: ami-capture
+Ringinuse: 1
+Wrapuptime: 0
+
+Response: Success
+ActionID: qremove-queue-member
+Message: Removed interface from queue
+
+Event: QueueMemberRemoved
+Privilege: agent,all
+Queue: default
+MemberName: Agent 9901
+Interface: Local/9901@cc-ami-capture
+StateInterface: Agent:9901
+Membership: dynamic
+Penalty: 0
+CallsTaken: 0
+LastCall: 0
+LastPause: 1796984655
+LoginTime: 1796984654
+InCall: 0
+Status: 5
+Paused: 0
+PausedReason: 
+Ringinuse: 1
+Wrapuptime: 0
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Agent:9901
+State: NOT_INUSE
+

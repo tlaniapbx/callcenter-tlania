@@ -1,0 +1,171 @@
+Response: Success
+ActionID: agent-logoff
+Message: Agent logged out
+
+Event: SoftHangupRequest
+Privilege: call,all
+Channel: Local/agent@cc-ami-capture-0000001e;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: agent
+Priority: 1
+Uniqueid: 1796984650.61
+Linkedid: 1796984650.60
+Cause: 32
+
+Event: MusicOnHoldStop
+Privilege: call,all
+Channel: Local/agent@cc-ami-capture-0000001e;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: agent
+Priority: 1
+Uniqueid: 1796984650.61
+Linkedid: 1796984650.60
+
+Event: BridgeLeave
+Privilege: call,all
+BridgeUniqueid: 04c4b16f-c4d1-4528-b93b-b9c982dd9c70
+BridgeType: agent_hold
+BridgeTechnology: holding_bridge
+BridgeCreator: AgentPool
+BridgeName: <unknown>
+BridgeNumChannels: 0
+BridgeVideoSourceMode: none
+Channel: Local/agent@cc-ami-capture-0000001e;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: agent
+Priority: 1
+Uniqueid: 1796984650.61
+Linkedid: 1796984650.60
+
+Event: AgentLogoff
+Privilege: agent,all
+Channel: Local/agent@cc-ami-capture-0000001e;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: agent
+Priority: 1
+Uniqueid: 1796984650.61
+Linkedid: 1796984650.60
+Agent: 9901
+Logintime: 26
+
+Event: SoftHangupRequest
+Privilege: call,all
+Channel: Local/agent@cc-ami-capture-0000001e;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: agent
+Priority: 1
+Uniqueid: 1796984650.61
+Linkedid: 1796984650.60
+Cause: 16
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Agent:9901
+State: UNAVAILABLE
+
+Event: HangupRequest
+Privilege: call,all
+Channel: Local/agent@cc-ami-capture-0000001e;1
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: agent
+Priority: 1
+Uniqueid: 1796984650.60
+Linkedid: 1796984650.60
+Cause: 16
+
+Event: Hangup
+Privilege: call,all
+Channel: Local/agent@cc-ami-capture-0000001e;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: agent
+Priority: 1
+Uniqueid: 1796984650.61
+Linkedid: 1796984650.60
+Cause: 16
+Cause-txt: Normal Clearing
+
+Event: Hangup
+Privilege: call,all
+Channel: Local/agent@cc-ami-capture-0000001e;1
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550100
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550100
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: agent
+Priority: 1
+Uniqueid: 1796984650.60
+Linkedid: 1796984650.60
+Cause: 16
+Cause-txt: Normal Clearing
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Local/agent@cc-ami-capture
+State: NOT_INUSE
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Local/agent@cc-ami-capture
+State: NOT_INUSE
+

@@ -1,0 +1,318 @@
+Response: Success
+ActionID: orig-answered
+Message: Originate successfully queued
+
+Event: Newchannel
+Privilege: call,all
+Channel: Local/answer@cc-ami-capture-00000023;1
+ChannelState: 0
+ChannelStateDesc: Down
+CallerIDNum: <unknown>
+CallerIDName: <unknown>
+ConnectedLineNum: <unknown>
+ConnectedLineName: <unknown>
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: answer
+Priority: 1
+Uniqueid: 1796984680.70
+Linkedid: 1796984680.70
+
+Event: Newchannel
+Privilege: call,all
+Channel: Local/answer@cc-ami-capture-00000023;2
+ChannelState: 4
+ChannelStateDesc: Ring
+CallerIDNum: <unknown>
+CallerIDName: <unknown>
+ConnectedLineNum: <unknown>
+ConnectedLineName: <unknown>
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: answer
+Priority: 1
+Uniqueid: 1796984680.71
+Linkedid: 1796984680.70
+
+Event: NewCallerid
+Privilege: call,all
+Channel: Local/answer@cc-ami-capture-00000023;1
+ChannelState: 0
+ChannelStateDesc: Down
+CallerIDNum: 5550104
+CallerIDName: AMI Capture
+ConnectedLineNum: <unknown>
+ConnectedLineName: <unknown>
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: answer
+Priority: 1
+Uniqueid: 1796984680.70
+Linkedid: 1796984680.70
+CID-CallingPres: 0 (Presentation Allowed, Not Screened)
+
+Event: NewConnectedLine
+Privilege: call,all
+Channel: Local/answer@cc-ami-capture-00000023;1
+ChannelState: 0
+ChannelStateDesc: Down
+CallerIDNum: 5550104
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550104
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: answer
+Priority: 1
+Uniqueid: 1796984680.70
+Linkedid: 1796984680.70
+
+Event: NewCallerid
+Privilege: call,all
+Channel: Local/answer@cc-ami-capture-00000023;2
+ChannelState: 4
+ChannelStateDesc: Ring
+CallerIDNum: 5550104
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550104
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: answer
+Priority: 1
+Uniqueid: 1796984680.71
+Linkedid: 1796984680.70
+CID-CallingPres: 0 (Presentation Allowed, Not Screened)
+
+Event: NewConnectedLine
+Privilege: call,all
+Channel: Local/answer@cc-ami-capture-00000023;2
+ChannelState: 4
+ChannelStateDesc: Ring
+CallerIDNum: 5550104
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550104
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: answer
+Priority: 1
+Uniqueid: 1796984680.71
+Linkedid: 1796984680.70
+
+Event: LocalBridge
+Privilege: call,all
+LocalOneChannel: Local/answer@cc-ami-capture-00000023;1
+LocalOneChannelState: 0
+LocalOneChannelStateDesc: Down
+LocalOneCallerIDNum: 5550104
+LocalOneCallerIDName: AMI Capture
+LocalOneConnectedLineNum: 5550104
+LocalOneConnectedLineName: AMI Capture
+LocalOneLanguage: es
+LocalOneAccountCode: 
+LocalOneContext: cc-ami-capture
+LocalOneExten: answer
+LocalOnePriority: 1
+LocalOneUniqueid: 1796984680.70
+LocalOneLinkedid: 1796984680.70
+LocalTwoChannel: Local/answer@cc-ami-capture-00000023;2
+LocalTwoChannelState: 4
+LocalTwoChannelStateDesc: Ring
+LocalTwoCallerIDNum: 5550104
+LocalTwoCallerIDName: AMI Capture
+LocalTwoConnectedLineNum: 5550104
+LocalTwoConnectedLineName: AMI Capture
+LocalTwoLanguage: es
+LocalTwoAccountCode: 
+LocalTwoContext: cc-ami-capture
+LocalTwoExten: answer
+LocalTwoPriority: 1
+LocalTwoUniqueid: 1796984680.71
+LocalTwoLinkedid: 1796984680.70
+Context: cc-ami-capture
+Exten: answer
+LocalOptimization: No
+
+Event: Newstate
+Privilege: call,all
+Channel: Local/answer@cc-ami-capture-00000023;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550104
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550104
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: answer
+Priority: 1
+Uniqueid: 1796984680.71
+Linkedid: 1796984680.70
+
+Event: DialBegin
+Privilege: call,all
+DestChannel: Local/answer@cc-ami-capture-00000023;1
+DestChannelState: 0
+DestChannelStateDesc: Down
+DestCallerIDNum: 5550104
+DestCallerIDName: AMI Capture
+DestConnectedLineNum: 5550104
+DestConnectedLineName: AMI Capture
+DestLanguage: es
+DestAccountCode: 
+DestContext: cc-ami-capture
+DestExten: answer
+DestPriority: 1
+DestUniqueid: 1796984680.70
+DestLinkedid: 1796984680.70
+DialString: answer@cc-ami-capture/n
+
+Event: Newstate
+Privilege: call,all
+Channel: Local/answer@cc-ami-capture-00000023;1
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550104
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550104
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: answer
+Priority: 1
+Uniqueid: 1796984680.70
+Linkedid: 1796984680.70
+
+Event: DialEnd
+Privilege: call,all
+DestChannel: Local/answer@cc-ami-capture-00000023;1
+DestChannelState: 6
+DestChannelStateDesc: Up
+DestCallerIDNum: 5550104
+DestCallerIDName: AMI Capture
+DestConnectedLineNum: 5550104
+DestConnectedLineName: AMI Capture
+DestLanguage: es
+DestAccountCode: 
+DestContext: cc-ami-capture
+DestExten: answer
+DestPriority: 1
+DestUniqueid: 1796984680.70
+DestLinkedid: 1796984680.70
+DialStatus: ANSWER
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Local/answer@cc-ami-capture
+State: INUSE
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Local/answer@cc-ami-capture
+State: INUSE
+
+Event: OriginateResponse
+Privilege: call,all
+ActionID: orig-answered
+Response: Success
+Channel: Local/answer@cc-ami-capture-00000023;1
+Application: Wait
+Data: 1
+Reason: 4
+Uniqueid: 1796984680.70
+CallerIDNum: 5550104
+CallerIDName: AMI Capture
+
+Event: HangupRequest
+Privilege: call,all
+Channel: Local/answer@cc-ami-capture-00000023;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550104
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550104
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: answer
+Priority: 2
+Uniqueid: 1796984680.71
+Linkedid: 1796984680.70
+Cause: 0
+
+Event: Hangup
+Privilege: call,all
+Channel: Local/answer@cc-ami-capture-00000023;1
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550104
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550104
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: answer
+Priority: 1
+Uniqueid: 1796984680.70
+Linkedid: 1796984680.70
+Cause: 0
+Cause-txt: Unknown
+
+Event: SoftHangupRequest
+Privilege: call,all
+Channel: Local/answer@cc-ami-capture-00000023;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550104
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550104
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: answer
+Priority: 2
+Uniqueid: 1796984680.71
+Linkedid: 1796984680.70
+Cause: 16
+
+Event: Hangup
+Privilege: call,all
+Channel: Local/answer@cc-ami-capture-00000023;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550104
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550104
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: answer
+Priority: 2
+Uniqueid: 1796984680.71
+Linkedid: 1796984680.70
+Cause: 0
+Cause-txt: Unknown
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Local/answer@cc-ami-capture
+State: NOT_INUSE
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Local/answer@cc-ami-capture
+State: NOT_INUSE
+

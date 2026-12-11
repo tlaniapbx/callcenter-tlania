@@ -1,0 +1,4 @@
+Agent-ID Name                 State       Channel                        Talking with
+9901     AMI Capture          UNAVAILABLE Local/agent@cc-ami-capture-0000001e;2 
+
+Defined agents: 1, Logged in: 1, Talking: 0
