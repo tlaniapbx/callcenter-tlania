@@ -82,7 +82,7 @@ function listarUsuarios($pDB, $smarty, $module_name, $local_templates_dir)
     ));
     
     // Manejar posible borrado de agentes
-    if (isset($_POST['delete']) && isset($_POST['id']) && ctype_digit($_POST['id'])) {
+    if (isset($_POST['delete']) && isset($_POST['id']) && is_string($_POST['id']) && ctype_digit($_POST['id'])) {
     	$bExito = $oUsuarios->borrarUsuario($_POST['id']);
         if (!$bExito) {
             $smarty->assign(array(
@@ -136,7 +136,7 @@ function nuevoUsuario($pDB, $smarty, $module_name, $local_templates_dir)
 function editarUsuario($pDB, $smarty, $module_name, $local_templates_dir)
 {
     $id = NULL;
-    if (isset($_GET['id']) && ctype_digit($_GET['id']))
+    if (isset($_GET['id']) && is_string($_GET['id']) && ctype_digit($_GET['id']))
         $id = $_GET['id'];
     if (is_null($id)) {
         Header("Location: ?menu=$module_name");

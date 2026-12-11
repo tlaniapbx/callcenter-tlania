@@ -158,14 +158,16 @@ function agregarNumeros($pDB, $smarty, $module_name, $local_templates_dir)
     if (isset($_POST['apply_changes'])) {
         $mb = NULL;
         $oDataForm = new paloSantoDontCall($pDB);
+        $sAccion = (isset($_POST['new_accion']) && is_string($_POST['new_accion'])) ? $_POST['new_accion'] : '';
         if (!$oForm->validateForm($_POST)) {
             $mb = array(
                 'mb_title'      =>  _tr('Validation Error'),
                 'mb_message'    =>  '<b>'._tr('The following fields contain errors').':</b><br/>'
                     .implode(', ', array_keys($oForm->arrErroresValidacion)),
             );
-        } elseif ($_POST['new_accion'] == 'text') {
-            if (!$oDataForm->insertarNumero($_POST['txt_new_number'])) {
+        } elseif ($sAccion == 'text') {
+            $sNumero = (isset($_POST['txt_new_number']) && is_string($_POST['txt_new_number'])) ? $_POST['txt_new_number'] : '';
+            if (!$oDataForm->insertarNumero($sNumero)) {
                 $mb = array(
                     'mb_title'      =>  _tr('Error'),
                     'mb_message'    =>  $oDataForm->errMsg,
@@ -177,9 +179,10 @@ function agregarNumeros($pDB, $smarty, $module_name, $local_templates_dir)
                 );
                 
             }
-        } elseif ($_POST['new_accion'] == 'file') {
-            if ($_FILES['file_number']['error'] != UPLOAD_ERR_OK) {
-                $uperr = $_FILES['file_number']['error'];
+        } elseif ($sAccion == 'file') {
+            // A POST without the file field has no $_FILES entry: report it as no file uploaded
+            $uperr = isset($_FILES['file_number']['error']) ? $_FILES['file_number']['error'] : UPLOAD_ERR_NO_FILE;
+            if ($uperr != UPLOAD_ERR_OK) {
                 $msgmap = array(
                     UPLOAD_ERR_INI_SIZE     =>  _tr('Upload exceeds server side limit'),
                     UPLOAD_ERR_FORM_SIZE    =>  _tr('Upload exceeds client side limit'),
@@ -229,8 +232,9 @@ function calcularMaxSubida()
     $max_upload = NULL;
     
     foreach (array('upload_max_filesize', 'post_max_size') as $k) {
-        $v = strtolower(trim(ini_get($k)));
-        switch ($v[strlen($v) - 1]) {
+        $s = strtolower(trim(ini_get($k)));
+        $v = (int)$s;   // "1024M" -> 1024, the suffix is applied below
+        switch (substr($s, -1)) {
         case 'g': $v *= 1024;
         case 'm': $v *= 1024;
         case 'k': $v *= 1024;

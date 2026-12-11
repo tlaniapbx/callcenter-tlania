@@ -131,7 +131,8 @@ function listadoLoginLogout($pDB, $smarty, $module_name, $local_templates_dir)
         'queue'         =>  '',
     );
     foreach (array_keys($paramFiltro) as $k) {
-        if (!is_null(getParameter($k))){
+        // Array-valued parameters (k[]=...) are ignored: the form validator and trim() need strings
+        if (is_string(getParameter($k))){
             $paramFiltro[$k] = getParameter($k);
         }
     }

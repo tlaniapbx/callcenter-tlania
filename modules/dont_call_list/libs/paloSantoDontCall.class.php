@@ -153,8 +153,9 @@ class paloSantoDontCall
         );
 
         while (!feof($hArchivo)) {
-            $t = fgetcsv($hArchivo);
-            if (count($t) > 0 && trim($t[0]) != '') {
+            // fgetcsv() returns FALSE at end of file and array(NULL) for a blank line
+            $t = fgetcsv($hArchivo, 0, ',', '"', '\\');
+            if (is_array($t) && count($t) > 0 && trim((string)$t[0]) != '') {
                 if (ctype_digit($t[0])) {
                     if (!$this->_insertarNumero($t[0], $loadReport)) {
                         $loadReport = NULL;
