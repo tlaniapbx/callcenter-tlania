@@ -124,7 +124,7 @@ function manejarMonitoreo_HTML($module_name, $smarty, $sDirLocalPlantillas, $oPa
         $arrData[] = $tupla;
     }
     $tupla = array('<b>'.strtoupper(_tr('Total')).'</b>');
-    foreach ($keylist as $k) $tupla[] = '<b><span style="'.manejarMonitoreo_HTML_estiloestado($k).'" id="total-'.$k.'">'.$tuplaTotal[$k].'</span></b>';
+    foreach ($keylist as $k) $tupla[] = '<b><span style="'.manejarMonitoreo_HTML_estiloestado($k).'" id="total-'.$k.'">'.(isset($tuplaTotal[$k]) ? $tuplaTotal[$k] : '').'</span></b>';
     $arrData[] = $tupla;
 
     // Extraer la información que el navegador va a usar para actualizar
@@ -236,7 +236,7 @@ function manejarMonitoreo_checkStatus($module_name, $smarty, $sDirLocalPlantilla
     initSSE($bSSE);
 
     // Verificar hash correcto
-    if (!is_null($estadoHash) && $estadoHash != $_SESSION[$module_name]['estadoClienteHash']) {
+    if (!is_null($estadoHash) && $estadoHash != (isset($_SESSION[$module_name]['estadoClienteHash']) ? $_SESSION[$module_name]['estadoClienteHash'] : NULL)) {
     	$respuesta['estadoClienteHash'] = 'mismatch';
         jsonflush($bSSE, $respuesta);
         $oPaloConsola->desconectarTodo();

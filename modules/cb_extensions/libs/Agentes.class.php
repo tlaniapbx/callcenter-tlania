@@ -85,7 +85,7 @@ class Agentes
             'SELECT id, type, number, name, password, estatus, eccp_password '.
             'FROM agent WHERE '.implode(' AND ', $where).' ORDER BY number';
 
-        $arr_result =& $this->_DB->fetchTable($sQuery, true, $paramQuery);
+        $arr_result = $this->_DB->fetchTable($sQuery, true, $paramQuery);
 
         if (is_array($arr_result)) {
             if (is_null($id) || count($arr_result) <= 0) {

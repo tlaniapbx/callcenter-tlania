@@ -1274,8 +1274,12 @@ class PaloSantoConsola
             $estadosAgentes = $oECCP->getmultipleagentstatus($agentlist);
             $agenteEstado = array();
             foreach ($agentlist as $sAgente) $agenteEstado[$sAgente] = array();  // array_fill_keys
-            foreach ($estadosAgentes->agents->agent as $xml_agent) {
-                $agenteEstado[(string)$xml_agent->agent_number] = $xml_agent;
+            // EN: A failure reply (e.g. an agent the dialer has not loaded
+            // yet) has no agents element.
+            if (isset($estadosAgentes->agents->agent)) {
+                foreach ($estadosAgentes->agents->agent as $xml_agent) {
+                    $agenteEstado[(string)$xml_agent->agent_number] = $xml_agent;
+                }
             }
 
 
@@ -1293,7 +1297,7 @@ class PaloSantoConsola
                 $infoAgente = array(
                     'agentchannel'          =>  (string)$xml_agent->agentchannel,
                     'agentname'             =>  (string)$xml_agent->agentname,
-                    'agentstatus'           =>  (string)$estadoAgente->status,  // offline online oncall paused
+                    'agentstatus'           =>  isset($estadoAgente->status) ? (string)$estadoAgente->status : '',  // offline online oncall paused
                     'logintime'             =>  (int)$xml_agent->logintime,
                     'sec_calls'             =>  0,  // a llenar según la cola // EN: to fill according to queue
                     'num_calls'             =>  0,  // a llenar según la cola // EN: to fill according to queue

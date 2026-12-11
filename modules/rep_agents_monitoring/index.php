@@ -89,9 +89,9 @@ function manejarMonitoreo_HTML($module_name, $smarty, $sDirLocalPlantillas, $oPa
     // filter is used, so a bare reload keeps the window the user applied.
     $shiftFrom = getParameter('shift_from');
     $shiftTo = getParameter('shift_to');
-    if (!is_null($shiftFrom) && $shiftFrom !== '' && ctype_digit("$shiftFrom")
+    if (is_string($shiftFrom) && $shiftFrom !== '' && ctype_digit($shiftFrom)
         && (int)$shiftFrom <= 23
-        && !is_null($shiftTo) && $shiftTo !== '' && ctype_digit("$shiftTo")
+        && is_string($shiftTo) && $shiftTo !== '' && ctype_digit($shiftTo)
         && (int)$shiftTo <= 23) {
         $_SESSION[$module_name]['shift_from'] = (int)$shiftFrom;
         $_SESSION[$module_name]['shift_to'] = (int)$shiftTo;
@@ -259,6 +259,18 @@ function manejarMonitoreo_HTML($module_name, $smarty, $sDirLocalPlantillas, $oPa
         $sPrevQueue = $sQueue;
     }
     // Emitir fila de totales para la cola ÚLTIMA
+    // EN: With no agent rows the totals were never started; keep the empty
+    // agent and call counts the row has always shown.
+    if (is_null($tuplaTotal)) {
+        $tuplaTotal = array(
+            'num_agents'    =>  '',
+            'logintime'     =>  0,
+            'num_calls'     =>  '',
+            'sec_calls'     =>  0,
+            'sec_breaks'    =>  0,
+            'sec_holds'     =>  0,
+        );
+    }
     $jsTotalKey = 'queue-'.$sPrevQueue;
     $arrData[] = array(
         '<b>'._tr('TOTAL').'</b>',
@@ -323,7 +335,13 @@ JSON_INITIALIZE;
             'start'     =>  1,
             'end'       =>  1,
             'total'     =>  1,
-            'url'       =>  array('menu' => $module_name),
+            // EN: construirURL() merges $_GET and cannot encode array values;
+            // NULL drops an array-valued shift parameter, scalars stay as sent.
+            'url'       =>  array(
+                'menu'          =>  $module_name,
+                'shift_from'    =>  (isset($_GET['shift_from']) && is_scalar($_GET['shift_from'])) ? $_GET['shift_from'] : NULL,
+                'shift_to'      =>  (isset($_GET['shift_to']) && is_scalar($_GET['shift_to'])) ? $_GET['shift_to'] : NULL,
+            ),
             'columns'   =>  array(
                 array('name'    =>  _tr('Queue')),
                 array('name'    =>  _tr('Number')),
@@ -780,17 +798,24 @@ function manejarMonitoreo_checkStatus($module_name, $smarty, $sDirLocalPlantilla
         $estadoCliente = getParameter('clientstate');
         if (!is_array($estadoCliente)) return;
     }
-    foreach (array_keys($estadoCliente) as $k)
+    foreach (array_keys($estadoCliente) as $k) {
+        // EN: Drop malformed rows and default missing fields of a submitted state
+        if (!is_array($estadoCliente[$k])) {
+            unset($estadoCliente[$k]);
+            continue;
+        }
+        $estadoCliente[$k] += array('status' => NULL, 'oncallupdate' => NULL, 'onhold' => NULL);
         $estadoCliente[$k]['oncallupdate'] = ($estadoCliente[$k]['oncallupdate'] == 'true');
+    }
 
     // The server owns the shift filter (default: full day 00-23). Valid GET
     // parameters are stored in the session; otherwise the session's stored
     // filter is used, so a bare reload keeps the window the user applied.
     $shiftFrom = getParameter('shift_from');
     $shiftTo = getParameter('shift_to');
-    if (!is_null($shiftFrom) && $shiftFrom !== '' && ctype_digit("$shiftFrom")
+    if (is_string($shiftFrom) && $shiftFrom !== '' && ctype_digit($shiftFrom)
         && (int)$shiftFrom <= 23
-        && !is_null($shiftTo) && $shiftTo !== '' && ctype_digit("$shiftTo")
+        && is_string($shiftTo) && $shiftTo !== '' && ctype_digit($shiftTo)
         && (int)$shiftTo <= 23) {
         $_SESSION[$module_name]['shift_from'] = (int)$shiftFrom;
         $_SESSION[$module_name]['shift_to'] = (int)$shiftTo;
@@ -809,7 +834,7 @@ function manejarMonitoreo_checkStatus($module_name, $smarty, $sDirLocalPlantilla
     initSSE($bSSE);
 
     // Verificar hash correcto
-    if (!is_null($estadoHash) && $estadoHash != $_SESSION[$module_name]['estadoClienteHash']) {
+    if (!is_null($estadoHash) && $estadoHash != (isset($_SESSION[$module_name]['estadoClienteHash']) ? $_SESSION[$module_name]['estadoClienteHash'] : NULL)) {
     	$respuesta['estadoClienteHash'] = 'mismatch';
         jsonflush($bSSE, $respuesta);
         $oPaloConsola->desconectarTodo();

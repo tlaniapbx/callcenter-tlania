@@ -125,9 +125,9 @@ function newURL($pDB, $smarty, $module_name, $local_templates_dir)
 function editURL($pDB, $smarty, $module_name, $local_templates_dir)
 {
     $id_url = NULL;
-    if (isset($_GET['id_url']) && ctype_digit($_GET['id_url']))
+    if (isset($_GET['id_url']) && is_string($_GET['id_url']) && ctype_digit($_GET['id_url']))
         $id_url = (int)$_GET['id_url'];
-    if (isset($_POST['id_url']) && ctype_digit($_GET['id_url']))
+    if (isset($_POST['id_url']) && is_string($_POST['id_url']) && ctype_digit($_POST['id_url']))
         $id_url = $_POST['id_url'];
     if (is_null($id_url)) {
         Header("Location: ?menu=$module_name");

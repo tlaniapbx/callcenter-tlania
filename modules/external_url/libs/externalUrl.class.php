@@ -48,7 +48,7 @@ class externalUrl
     function countURLs()
     {
     	$sql = 'SELECT COUNT(*) FROM campaign_external_url';
-        $tupla =& $this->_DB->getFirstRowQuery($sql);
+        $tupla = $this->_DB->getFirstRowQuery($sql);
         if (!is_array($tupla)) {
             $this->errMsg = $this->_DB->errMsg;
             return FALSE;
