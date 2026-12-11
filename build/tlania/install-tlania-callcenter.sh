@@ -157,6 +157,21 @@ What it installs (dialer path):
     ${MODULE_LOG_DIR}/debug.log), root:root 0644, copied only when their
     content changed.
 
+Firewall (ECCP, TCP 20005): no firewall rule is added or removed, and there
+is no firewall option. The dialer listens on 0.0.0.0:20005 (TLS); the
+agent console and the reports reach it over loopback. The Tlania firewall
+(tlania-security: unit tlania-firewall, /usr/share/tlania/privileged/fwconfig,
+rules in /var/www/db/iptables.db, nftables table inet tlania) accepts
+loopback and rejects every other port not defined in its rules, so by
+default 20005 is reachable from this host only. The installer only reports
+the firewall state at the end (a WARNING when the firewall is disabled,
+since 20005 is then reachable from any host). Never open 20005 to the WAN.
+To allow an external ECCP client, add the rule in the web interface:
+Security > Firewall > Define Ports: name ECCP, protocol TCP, port 20005;
+Security > Firewall > Firewall Rules: INPUT, source <client CIDR>,
+protocol TCP, destination port ECCP, target ACCEPT, ordered above the final
+REJECT rule. See docs/tlania-firewall.md.
+
 To uninstall, run build/tlania/remove-tlania-callcenter.sh (see its --help;
 the database is kept unless --purge is given).
 
@@ -962,6 +977,30 @@ install_logrotate() {
 }
 install_logrotate "$SRC_LOGROTATE_DIALER" "$LOGROTATE_DIALER"
 install_logrotate "$SRC_LOGROTATE_MODULES" "$LOGROTATE_MODULES"
+
+# ---------------------------------------------------------------------------
+# 12. Firewall report (ECCP, TCP 20005)
+# ---------------------------------------------------------------------------
+# Read-only: tlania-security owns the firewall (rules in
+# /var/www/db/iptables.db, loaded by fwconfig into the nftables table
+# inet tlania). Its tlania_input chain accepts loopback and ends with a
+# reject, so 20005 is local-only unless an administrator adds a rule (see
+# docs/tlania-firewall.md). Nothing is added here, so there is nothing for
+# the remover to delete.
+FWCONFIG=/usr/share/tlania/privileged/fwconfig
+if [ ! -x "$FWCONFIG" ] || ! command -v nft >/dev/null 2>&1; then
+    warn "Tlania firewall (fwconfig/nft) not found: check that TCP 20005 (ECCP) is not reachable from untrusted networks"
+elif ! "$FWCONFIG" --isactive >/dev/null 2>&1; then
+    warn "Tlania firewall is disabled: TCP 20005 (ECCP) is reachable from any host; enable it in Security > Firewall (see docs/tlania-firewall.md)"
+else
+    FW_ECCP_RULES="$(nft list chain inet tlania tlania_input 2>/dev/null | grep -E 'dport ([^ ]*[{ ,])?20005([-, }]|$)' | sed 's/^[[:space:]]*//' || true)"
+    if [ -n "$FW_ECCP_RULES" ]; then
+        info "Tlania firewall enabled; existing rules for TCP 20005 (ECCP), not managed by this installer:"
+        printf '%s\n' "$FW_ECCP_RULES" | while IFS= read -r line; do info "  $line"; done
+    else
+        info "Tlania firewall enabled; TCP 20005 (ECCP) is reachable from this host only (no rule added)"
+    fi
+fi
 
 unset MYSQL_ROOT_PWD AMI_ADMIN_PWD DB_PWD STORED_PWD
 if [ "$DRY_RUN" = true ]; then
