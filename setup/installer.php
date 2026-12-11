@@ -74,12 +74,16 @@ if (file_exists($path_script_db))
 {
     //STEP 1: Create database call_center and load its schema. Done here
     //rather than through a stock library helper so that the root password
-    //travels in the MYSQL_PWD environment only - never on the mysql command
+    //travels in the MYSQL_PWD environment only - never on the client command
     //line, where the process list would show it - and so that every
     //statement is checked: a failed step must fail the install, not print.
-    $pDBRoot = new paloDB('mysql://root:'.MYSQL_ROOT_PASSWORD.'@localhost/mysql');
-    if ($pDBRoot->errMsg != '') {
-        ccStepFail("could not open the root MySQL connection - ".$pDBRoot->errMsg." | Es: no se pudo abrir la conexión root de MySQL");
+    //Root access and the client binary come from ccRootDB() and
+    //ccRootClient() (Tlania: unix_socket or mysqlrootpwd, mariadb or mysql;
+    //Issabel: MYSQL_ROOT_PASSWORD and mysql, as before).
+    $sErrRoot = '';
+    $pDBRoot = ccRootDB('mysql', $sErrRoot);
+    if (is_null($pDBRoot)) {
+        ccStepFail("could not open the root MySQL connection - ".$sErrRoot." | Es: no se pudo abrir la conexión root de MySQL");
     } elseif (!$pDBRoot->genQuery("CREATE DATABASE IF NOT EXISTS call_center")) {
         ccStepFail("could not create the call_center database - ".$pDBRoot->errMsg." | Es: no se pudo crear la base de datos call_center");
     } else {
@@ -117,22 +121,40 @@ if (file_exists($path_script_db))
         // EXISTS, so this is safe to re-run over a database that was kept
         // through a removal.
         $salidaImport = array();
-        putenv('MYSQL_PWD='.MYSQL_ROOT_PASSWORD);
-        exec('mysql -u root call_center < '.escapeshellarg($path_script_db).' 2>&1', $salidaImport, $rv);
-        putenv('MYSQL_PWD');
-        if ($rv != 0) {
-            ccStepFail("loading call_center.sql failed (mysql exit $rv): ".implode(' | ', array_slice($salidaImport, 0, 3))." | Es: falló la carga de call_center.sql (mysql exit $rv)");
+        $rv = 1;
+        $sClient = ccRootClient();
+        if (is_null($sClient)) {
+            ccStepFail("no MariaDB/MySQL client found on PATH (mariadb, mysql) | Es: no se encontró un cliente MariaDB/MySQL en el PATH (mariadb, mysql)");
         } else {
-            fputs(STDERR, "INFO: call_center.sql loaded into call_center | Es: call_center.sql cargado en call_center\n");
-            $bBaseLista = true;
+            $sClientPwd = ccRootClientPassword();
+            if (is_null($sClientPwd)) {
+                putenv('MYSQL_PWD');
+            } else {
+                putenv('MYSQL_PWD='.$sClientPwd);
+            }
+            exec(escapeshellcmd($sClient).' -u root call_center < '.escapeshellarg($path_script_db).' 2>&1', $salidaImport, $rv);
+            putenv('MYSQL_PWD');
+            unset($sClientPwd);
+            if ($rv != 0) {
+                ccStepFail("loading call_center.sql failed (".basename($sClient)." exit $rv): ".implode(' | ', array_slice($salidaImport, 0, 3))." | Es: falló la carga de call_center.sql (".basename($sClient)." exit $rv)");
+            } else {
+                fputs(STDERR, "INFO: call_center.sql loaded into call_center | Es: call_center.sql cargado en call_center\n");
+                $bBaseLista = true;
+            }
         }
         $return = $rv;
     }
-    $pDBRoot->disconnect();
+    if (!is_null($pDBRoot)) $pDBRoot->disconnect();
 }
 
 if ($bBaseLista) {
-    $pDB = new paloDB ('mysql://root:'.MYSQL_ROOT_PASSWORD.'@localhost/call_center');
+    $pDB = ccRootDB('call_center', $sErrRoot);
+    if (is_null($pDB)) {
+        ccStepFail("could not open the root MySQL connection to call_center - ".$sErrRoot." | Es: no se pudo abrir la conexión root de MySQL a call_center");
+        $bBaseLista = false;
+    }
+}
+if ($bBaseLista) {
     quitarColumnaSiExiste($pDB, 'call_center', 'agent', 'queue');
     crearColumnaSiNoExiste($pDB, 'call_center', 'calls',
         'dnc',
@@ -337,6 +359,135 @@ function ccStepFail($msg)
     global $installFailed;
     $installFailed = true;
     fputs(STDERR, "ERR: $msg\n");
+}
+
+/* Value of $sKey in the first readable credentials file that sets it
+ * (/etc/tlania.conf, then /etc/issabel.conf), or NULL. Same format as the
+ * Debian installer's read_cred: key=value lines, the value is everything
+ * after the first '=' with surrounding blanks removed. */
+function ccReadCredential($sKey)
+{
+    foreach (array(CC_TLANIA_MARKER_FILE, '/etc/issabel.conf') as $sFile) {
+        if (!is_readable($sFile)) continue;
+        $lineas = file($sFile, FILE_IGNORE_NEW_LINES);
+        if (!is_array($lineas)) continue;
+        foreach ($lineas as $sLinea) {
+            if (preg_match('/^\s*'.preg_quote($sKey, '/').'\s*=\s*(.*?)\s*$/', $sLinea, $m)) {
+                if ($m[1] !== '') return $m[1];
+                break;
+            }
+        }
+    }
+    return NULL;
+}
+
+/* Root access to MariaDB on Tlania, resolved once: array('mode' => 'socket'
+ * or 'password', 'password' => string). Same order as the Debian installer:
+ * unix_socket first (OS root, no password), then the root password from
+ * mysqlrootpwd in /etc/tlania.conf, /etc/issabel.conf, or the framework's
+ * MYSQL_ROOT_PASSWORD. NULL when neither works; $sErr gets the reason. The
+ * password is never printed. */
+function ccTlaniaRootAccess(&$sErr)
+{
+    static $acceso = NULL;
+    static $sErrPrevio = '';
+
+    if (!is_null($acceso)) return $acceso;
+    if ($sErrPrevio !== '') {
+        $sErr = $sErrPrevio;
+        return NULL;
+    }
+
+    $sDsn = 'mysql:dbname=mysql;host=localhost;charset=utf8mb4';
+    try {
+        new PDO($sDsn, 'root', '');
+        $acceso = array('mode' => 'socket', 'password' => '');
+    } catch (PDOException $e) {
+        $sPwd = ccReadCredential('mysqlrootpwd');
+        if (is_null($sPwd) && defined('MYSQL_ROOT_PASSWORD') && is_string(MYSQL_ROOT_PASSWORD)) {
+            $sPwd = MYSQL_ROOT_PASSWORD;
+        }
+        if (is_null($sPwd) || $sPwd === '') {
+            $sErrPrevio = 'unix_socket failed and no mysqlrootpwd in /etc/tlania.conf or /etc/issabel.conf';
+        } else {
+            try {
+                new PDO($sDsn, 'root', $sPwd);
+                $acceso = array('mode' => 'password', 'password' => $sPwd);
+            } catch (PDOException $e) {
+                $sErrPrevio = 'unix_socket failed and mysqlrootpwd from /etc/tlania.conf or /etc/issabel.conf did not work - '.$e->getMessage();
+            }
+        }
+    }
+    if (is_null($acceso)) {
+        $sErr = $sErrPrevio;
+        return NULL;
+    }
+    fputs(STDERR, "INFO: MariaDB root access: {$acceso['mode']} | Es: acceso root a MariaDB: {$acceso['mode']}\n");
+    return $acceso;
+}
+
+/* paloDB connected as the MySQL root user to $sDatabase, or NULL with the
+ * reason in $sErr. Issabel (no /etc/tlania.conf): the historical DSN built
+ * from MYSQL_ROOT_PASSWORD. Tlania: ccTlaniaRootAccess(), through a PDO
+ * handed to paloDB so the password never goes into a DSN string. */
+function ccRootDB($sDatabase, &$sErr)
+{
+    global $bTlania;
+
+    $sErr = '';
+    if (!$bTlania) {
+        $pDB = new paloDB('mysql://root:'.MYSQL_ROOT_PASSWORD.'@localhost/'.$sDatabase);
+        if ($pDB->errMsg != '') {
+            $sErr = $pDB->errMsg;
+            return NULL;
+        }
+        return $pDB;
+    }
+
+    $acceso = ccTlaniaRootAccess($sErr);
+    if (is_null($acceso)) return NULL;
+    try {
+        $conn = new PDO("mysql:dbname=$sDatabase;host=localhost;charset=utf8mb4", 'root', $acceso['password']);
+    } catch (PDOException $e) {
+        $sErr = "Error de conexion a la base de datos - ".$e->getMessage();
+        return NULL;
+    }
+    return new paloDB($conn);
+}
+
+/* Password the command-line client must get through MYSQL_PWD as root, or
+ * NULL when MYSQL_PWD must be unset (Tlania unix_socket access). */
+function ccRootClientPassword()
+{
+    global $bTlania;
+
+    if (!$bTlania) return MYSQL_ROOT_PASSWORD;
+    $sErr = '';
+    $acceso = ccTlaniaRootAccess($sErr);
+    return (!is_null($acceso) && $acceso['mode'] == 'password') ? $acceso['password'] : NULL;
+}
+
+/* Command-line client to load SQL files with. Issabel: 'mysql', as before.
+ * Tlania: the first of mariadb, mysql found on PATH (absolute path), or NULL
+ * when there is none. */
+function ccRootClient()
+{
+    global $bTlania;
+
+    if (!$bTlania) return 'mysql';
+    $sPath = getenv('PATH');
+    $dirs = explode(':', ($sPath === FALSE || $sPath === '') ? '/usr/local/bin:/usr/bin:/bin' : $sPath);
+    foreach (array('mariadb', 'mysql') as $sNombre) {
+        foreach ($dirs as $sDir) {
+            if ($sDir === '') continue;
+            $sRuta = rtrim($sDir, '/').'/'.$sNombre;
+            if (is_file($sRuta) && is_executable($sRuta)) {
+                fputs(STDERR, "INFO: MariaDB client: $sRuta | Es: cliente MariaDB: $sRuta\n");
+                return $sRuta;
+            }
+        }
+    }
+    return NULL;
 }
 
 /* Asterisk major the rest of this file works for, from the output of
@@ -982,7 +1133,9 @@ function convertirAgentsConf($astMajor)
     $agentPasswords = array();
     if ($bUsaChanAgent) {
         try {
-            $pDB = new paloDB('mysql://root:'.MYSQL_ROOT_PASSWORD.'@localhost/call_center');
+            $sErrRoot = '';
+            $pDB = ccRootDB('call_center', $sErrRoot);
+            if (is_null($pDB)) throw new Exception($sErrRoot);
             $result = $pDB->fetchTable("SELECT number, password FROM agent WHERE estatus = 'A'", TRUE);
             if (is_array($result)) {
                 foreach ($result as $row) {
