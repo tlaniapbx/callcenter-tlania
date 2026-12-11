@@ -144,7 +144,7 @@ function listarFormularios($pDB, $smarty, $module_name, $local_templates_dir)
             ($tuplaForm['estatus'] == 'I' ? _tr('Inactive') : _tr('Active')),
     	    ($tuplaForm['estatus'] == 'I'
     	        ? '&nbsp;'
-                : "<a href='".construirURL(array('menu' => $module_name, 'action' => 'edit', 'id' => $tuplaForm['id']))."'>"._tr('Edit')."</a>"),
+                : "<a href='".construirURL(array_merge($url, array('action' => 'edit', 'id' => $tuplaForm['id'])))."'>"._tr('Edit')."</a>"),
         );
     }
 
@@ -206,7 +206,7 @@ function modificarFormulario($pDB, $smarty, $module_name, $local_templates_dir)
     $camposForm = array();
     if (isset($_REQUEST['id'])) {
         $oDataForm = new paloSantoDataForm($pDB);
-        $tupla = $oDataForm->leerFormulario($_REQUEST['id']);
+        $tupla = is_string($_REQUEST['id']) ? $oDataForm->leerFormulario($_REQUEST['id']) : NULL;
         if (!is_array($tupla) || count($tupla) <= 0) {
             Header('Location: ?menu='.$module_name);
             return;
@@ -270,9 +270,9 @@ function guardarFormulario($pDB, $smarty, $module_name, $local_templates_dir)
     $oDataForm = new paloSantoDataForm($pDB);
     if (!$oDataForm->guardarFormulario(
         isset($_POST['id']) ? $_POST['id'] : NULL,
-        isset($_POST['nombre']) ? $_POST['nombre'] : '',
-        isset($_POST['descripcion']) ? $_POST['descripcion'] : '',
-        isset($_POST['formfields']) ? $_POST['formfields'] : array()
+        (isset($_POST['nombre']) && is_string($_POST['nombre'])) ? $_POST['nombre'] : '',
+        (isset($_POST['descripcion']) && is_string($_POST['descripcion'])) ? $_POST['descripcion'] : '',
+        (isset($_POST['formfields']) && is_array($_POST['formfields'])) ? $_POST['formfields'] : array()
     )) {
         $respuesta['action'] = 'error';
         $respuesta['message']['title'] = _tr('Form could not be updated');

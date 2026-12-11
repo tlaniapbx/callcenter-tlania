@@ -190,7 +190,7 @@ function manejarMonitoreo_getCampaignDetail($module_name, $smarty, $sDirLocalPla
     if (is_null($sTipoCampania) || !in_array($sTipoCampania, array('incoming', 'outgoing', 'incomingqueue'))) {
         $respuesta['status'] = 'error';
         $respuesta['message'] = _tr('Invalid campaign type');
-    } elseif (is_null($sIdCampania) || !ctype_digit($sIdCampania)) {
+    } elseif (!is_string($sIdCampania) || !ctype_digit($sIdCampania)) {
         $respuesta['status'] = 'error';
         $respuesta['message'] = _tr('Invalid campaign ID');
     } else {
@@ -351,12 +351,12 @@ function manejarMonitoreo_loadPreviousLogEntries($module_name, $smarty, $sDirLoc
     $sTipoCampania = getParameter('campaigntype');
     $sIdCampania = getParameter('campaignid');
     $idBefore = getParameter('beforeid');
-    if (is_null($idBefore) || !ctype_digit($idBefore))
+    if (!is_string($idBefore) || !ctype_digit($idBefore))
         $idBefore = NULL;
     if (is_null($sTipoCampania) || !in_array($sTipoCampania, array('incoming', 'outgoing', 'incomingqueue'))) {
         $respuesta['status'] = 'error';
         $respuesta['message'] = _tr('Invalid campaign type');
-    } elseif (is_null($sIdCampania) || !ctype_digit($sIdCampania)) {
+    } elseif (!is_string($sIdCampania) || !ctype_digit($sIdCampania)) {
         $respuesta['status'] = 'error';
         $respuesta['message'] = _tr('Invalid campaign ID');
     } else {
@@ -403,7 +403,8 @@ function manejarMonitoreo_checkStatus($module_name, $smarty, $sDirLocalPlantilla
     initSSE($bSSE);
 
     // Verificar hash correcto
-    if (!is_null($estadoHash) && $estadoHash != $_SESSION[$module_name]['estadoClienteHash']) {
+    if (!is_null($estadoHash) && (!isset($_SESSION[$module_name]['estadoClienteHash']) ||
+        $estadoHash != $_SESSION[$module_name]['estadoClienteHash'])) {
         $respuesta['estadoClienteHash'] = 'mismatch';
         $respuesta['hashRecibido'] = $estadoHash;
         jsonflush($bSSE, $respuesta);
@@ -886,8 +887,8 @@ function formatoAgente($agent)
     return array(
         'agent'         =>  $agent['agentchannel'],
         'status'        =>  $sEtiquetaStatus,
-        'callnumber'    =>  is_null($agent['callinfo']['callnumber']) ? '-' : $agent['callinfo']['callnumber'],
-        'trunk'         =>  is_null($agent['callinfo']['trunk']) ? '-' : $agent['callinfo']['trunk'],
+        'callnumber'    =>  !isset($agent['callinfo']['callnumber']) ? '-' : $agent['callinfo']['callnumber'],
+        'trunk'         =>  !isset($agent['callinfo']['trunk']) ? '-' : $agent['callinfo']['trunk'],
         'desde'         =>  $sDesde,
     );
 }
@@ -914,7 +915,7 @@ function formatoLogCampania($entradaLog)
                 ($v - ($v % 3600)) / 3600,
                 (($v - ($v % 60)) / 60) % 60,
                 $v % 60);
-        $sMensaje = str_replace('{'.$k.'}', $v, $sMensaje);
+        $sMensaje = str_replace('{'.$k.'}', (string)$v, $sMensaje);
     }
 
     return array(

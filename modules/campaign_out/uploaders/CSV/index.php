@@ -45,7 +45,7 @@ class Uploader_CSV
         ));
 
         if (isset($_POST['save'])) {
-            if (!in_array($_POST['encoding'], mb_list_encodings())) {
+            if (!isset($_POST['encoding']) || !in_array($_POST['encoding'], mb_list_encodings())) {
                 $smarty->assign("mb_title", _tr('Validation Error'));
                 $smarty->assign("mb_message", _tr('Invalid character encoding'));
             } elseif (empty($_FILES['phonefile']['tmp_name'])) {
@@ -114,13 +114,13 @@ class Uploader_CSV
 
         $iNumLinea = 0;
         $clavesColumnas = array();
-        while ($tupla = fgetcsv($hArchivo, 8192, ',')) {
+        while ($tupla = fgetcsv($hArchivo, 8192, ',', '"', '\\')) {
             $iNumLinea++;
             if (function_exists('mb_convert_encoding')) {
                 foreach ($tupla as $k => $v)
-                    $tupla[$k] = mb_convert_encoding($tupla[$k], 'UTF-8', $sEncoding);
+                    $tupla[$k] = mb_convert_encoding((string)$tupla[$k], 'UTF-8', $sEncoding);
             }
-            $tupla[0] = trim($tupla[0]);
+            $tupla[0] = trim((string)$tupla[0]);
             if (count($tupla) == 1 && trim($tupla[0]) == '') {
                 // Línea vacía
             } elseif (strlen($tupla[0]) > 0 && $tupla[0][0] == '#') {

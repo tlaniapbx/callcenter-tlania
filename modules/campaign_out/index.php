@@ -95,7 +95,7 @@ function listCampaign($pDB, $smarty, $module_name, $local_templates_dir)
 
     // Recoger ID de campaña para operación
     $id_campaign = NULL;
-    if (isset($_POST['id_campaign']) && ctype_digit($_POST['id_campaign']))
+    if (isset($_POST['id_campaign']) && is_string($_POST['id_campaign']) && ctype_digit($_POST['id_campaign']))
         $id_campaign = $_POST['id_campaign'];
 
     // Revisar si se debe de borrar una campaña elegida
@@ -135,17 +135,18 @@ function listCampaign($pDB, $smarty, $module_name, $local_templates_dir)
 
     // Activar o desactivar campañas elegidas
     if (isset($_POST['change_status'])){
+        $sStatusSel = isset($_POST['status_campaing_sel']) ? $_POST['status_campaing_sel'] : '';
         if (is_null($id_campaign)) {
             // No se ha elegido ninguna campaña con el radio button
             // EN: No campaign has been chosen with the radio button
             $smarty->assign("mb_title",_tr('Change Status Error'));
             $smarty->assign("mb_message", _tr('You must select a campaign'));
-        } elseif($_POST['status_campaing_sel']=='activate'){
+        } elseif($sStatusSel=='activate'){
             if(!$oCampaign->activar_campaign($id_campaign, 'A')) {
                 $smarty->assign("mb_title", _tr('Activate Error'));
                 $smarty->assign("mb_message", _tr('Error when Activating the Campaign').': '.$oCampaign->errMsg);
             }
-        }elseif($_POST['status_campaing_sel']=='deactivate'){
+        }elseif($sStatusSel=='deactivate'){
             if(!$oCampaign->activar_campaign($id_campaign, 'I')) {
                 $smarty->assign("mb_title", _tr('Desactivate Error'));
                 $smarty->assign("mb_message", _tr('Error when desactivating the Campaign').': '.$oCampaign->errMsg);
@@ -161,10 +162,10 @@ function listCampaign($pDB, $smarty, $module_name, $local_templates_dir)
         "I" => _tr("Inactive")
     );
     $sEstado = 'all';
-    if (isset($_GET['cbo_estado']) && isset($estados[$_GET['cbo_estado']])) {
+    if (isset($_GET['cbo_estado']) && is_string($_GET['cbo_estado']) && isset($estados[$_GET['cbo_estado']])) {
         $sEstado = $_GET['cbo_estado'];
     }
-    if (isset($_POST['cbo_estado']) && isset($estados[$_POST['cbo_estado']])) {
+    if (isset($_POST['cbo_estado']) && is_string($_POST['cbo_estado']) && isset($estados[$_POST['cbo_estado']])) {
         $sEstado = $_POST['cbo_estado'];
     }
 
@@ -274,7 +275,7 @@ function newCampaign($pDB, $smarty, $module_name, $local_templates_dir)
 
 function editCampaign($pDB, $smarty, $module_name, $local_templates_dir)
 {
-    $id_campaign = (isset($_REQUEST['id_campaign']) && ctype_digit($_REQUEST['id_campaign']))
+    $id_campaign = (isset($_REQUEST['id_campaign']) && is_string($_REQUEST['id_campaign']) && ctype_digit($_REQUEST['id_campaign']))
         ? (int)$_REQUEST['id_campaign'] : NULL;
     if (is_null($id_campaign)) {
         Header("Location: ?menu=$module_name");
@@ -477,6 +478,10 @@ function formEditCampaign($pDB, $smarty, $module_name, $local_templates_dir, $id
                 $smarty->assign("mb_title", _tr("Validation Error"));
                 $smarty->assign("mb_message", _tr('Campaign must allow at least one call retry'));
             } else {
+                // Optional selects may be missing from the POST
+                foreach (array('trunk', 'external_url', 'external_url2', 'external_url3') as $k) {
+                    if (!isset($_POST[$k])) $_POST[$k] = '';
+                }
                 $time_ini = $_POST['hora_ini_HH'].":".$_POST['hora_ini_MM'];
                 $time_fin = $_POST['hora_fin_HH'].":".$_POST['hora_fin_MM'];
                 $iFechaIni = strtotime($_POST['fecha_ini']);
@@ -569,7 +574,7 @@ function formEditCampaign($pDB, $smarty, $module_name, $local_templates_dir, $id
     $smarty->assign('icon', 'images/kfaxview.png');
     $contenidoModulo = $oForm->fetchForm(
         "$local_templates_dir/new.tpl",
-        is_null($id_campaign) ? _tr("New Campaign") : _tr("Edit Campaign").' "'.$_POST['nombre'].'"',
+        is_null($id_campaign) ? _tr("New Campaign") : _tr("Edit Campaign").' "'.(isset($_POST['nombre']) ? $_POST['nombre'] : $arrCampaign[0]['name']).'"',
         $_POST);
     return $contenidoModulo;
 }
@@ -578,7 +583,7 @@ function loadCampaignContacts($pDB, $smarty, $module_name, $local_templates_dir)
 {
     require_once "modules/$module_name/libs/paloContactInsert.class.php";
 
-    $id_campaign = (isset($_REQUEST['id_campaign']) && ctype_digit($_REQUEST['id_campaign']))
+    $id_campaign = (isset($_REQUEST['id_campaign']) && is_string($_REQUEST['id_campaign']) && ctype_digit($_REQUEST['id_campaign']))
         ? (int)$_REQUEST['id_campaign'] : NULL;
     if (is_null($id_campaign)) {
         Header("Location: ?menu=$module_name");
@@ -644,7 +649,7 @@ function loadCampaignContacts($pDB, $smarty, $module_name, $local_templates_dir)
     if (!in_array($selected_uploader, $listuploaders)) $selected_uploader = 'CSV';
 
     $classname = 'Uploader_'.$selected_uploader;
-    $method = (isset($_REQUEST['uploader_action']) && method_exists($classname, 'handleJSON_'.$_REQUEST['uploader_action']))
+    $method = (isset($_REQUEST['uploader_action']) && is_string($_REQUEST['uploader_action']) && method_exists($classname, 'handleJSON_'.$_REQUEST['uploader_action']))
         ? 'handleJSON_'.$_REQUEST['uploader_action'] : 'main';
     $h = array($classname, $method);
     $r = call_user_func($h, $module_name, $smarty, realpath($local_templates_dir.'/../../uploaders/'.$selected_uploader.'/tpl'), $pDB);
@@ -886,7 +891,7 @@ function displayCampaignCSV($pDB, $smarty, $module_name, $local_templates_dir)
     $sDatosCSV = '';
 
     $id_campaign = NULL;
-    if (isset($_GET['id_campaign']) && preg_match('/^[[:digit:]]+$/', $_GET['id_campaign']))
+    if (isset($_GET['id_campaign']) && is_string($_GET['id_campaign']) && preg_match('/^[[:digit:]]+$/', $_GET['id_campaign']))
         $id_campaign = $_GET['id_campaign'];
     if (is_null($id_campaign)) {
         Header("Location: ?menu=$module_name");

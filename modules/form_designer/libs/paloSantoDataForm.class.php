@@ -272,16 +272,16 @@ class paloSantoDataForm
         // EN: Classify fields sent for update
         $camposRef = array();
         foreach ($formfields as $field) {
-            if (!in_array($field['tipo'], array('TEXT', 'LIST', 'DATE', 'TEXTAREA', 'LABEL'))) {
+            if (!isset($field['tipo']) || !in_array($field['tipo'], array('TEXT', 'LIST', 'DATE', 'TEXTAREA', 'LABEL'))) {
                 $this->errMsg = _tr('Invalid field type');
                 return FALSE;
             }
-            if (trim($field['etiqueta']) == '') {
+            if (!isset($field['etiqueta']) || !is_string($field['etiqueta']) || trim($field['etiqueta']) == '') {
                 $this->errMsg = _tr('Error Field Name is empty');
                 return FALSE;                
             }
             if ($field['tipo'] == 'LIST') {
-                if (!isset($field['value']) || count($field['value']) <= 0) {
+                if (!isset($field['value']) || !is_array($field['value']) || count($field['value']) <= 0) {
                     $this->errMsg = _tr('Error List is empty');
                     return FALSE;
                 }
@@ -290,7 +290,7 @@ class paloSantoDataForm
                 $field['value'] = '';
             }
             
-            if (isset($field['id']) && trim($field['id']) == '')
+            if (isset($field['id']) && is_string($field['id']) && trim($field['id']) == '')
                 unset($field['id']);
             
             if (isset($field['id'])) {

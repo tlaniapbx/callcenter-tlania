@@ -100,7 +100,7 @@ function listarFormularios($pDB, $smarty, $module_name, $local_templates_dir)
             htmlentities($tuplaForm['nombre'], ENT_COMPAT, 'UTF-8'),
             (empty($tuplaForm['descripcion']) ? '&nbsp;' : htmlentities($tuplaForm['descripcion'], ENT_COMPAT, 'UTF-8')),
             ($tuplaForm['estatus'] == 'I' ? _tr('Inactive') : _tr('Active')),
-            "<a href='".construirURL(array('menu' => $module_name, 'action' => 'preview', 'id' => $tuplaForm['id']))."'>"._tr('Preview')."</a>",
+            "<a href='".construirURL(array_merge($url, array('action' => 'preview', 'id' => $tuplaForm['id'])))."'>"._tr('Preview')."</a>",
         );
     }
 
@@ -138,7 +138,8 @@ function vistaPreviaFormulario($pDB, $smarty, $module_name, $local_templates_dir
     $smarty->assign('FRAMEWORK_TIENE_TITULO_MODULO', existeSoporteTituloFramework());    
     
     $oDataForm = new paloSantoDataFormList($pDB);
-    $formdata = $oDataForm->generarFormulario(getParameter('id'));
+    $id_form = getParameter('id');
+    $formdata = is_string($id_form) ? $oDataForm->generarFormulario($id_form) : NULL;
     if (!is_array($formdata) || count($formdata) <= 0) {
         Header("Location: ?menu=$module_name");
     	return;
