@@ -85,13 +85,13 @@ every gate below passes.
 | chan_sip | supported | **absent**; `chan_pjsip`, `chan_iax2`, `chan_dahdi` loaded |
 | Recording | MixMonitor (`app_monitor` legacy refs) | `app_mixmonitor` loaded, `app_monitor` absent |
 | AMI | `admin` user, port 5038 | `admin` user on `0.0.0.0:5038`, password `amiadminpwd` in `/etc/tlania.conf` |
-| PHP | 7.4 – 8.0 | 8.4.28; `pcntl`, `posix`, `pdo_mysql`, `mbstring`, `openssl`, `sockets`, `xml`, `sqlite3` present; **PEAR `Console_Getopt` absent** |
+| PHP | 7.4 – 8.0 | 8.4.28; `pcntl`, `posix`, `pdo_mysql`, `mbstring`, `openssl`, `sockets`, `xml`, `sqlite3` present; PEAR `Console_Getopt` **present** (`php-pear`, `/usr/share/php`), no longer used by `dialerd` |
 | Database | MariaDB (Rocky 8) | 11.8.9, `sql_mode=STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION`, utf8mb4, root via `mysql_native_password`; `mysql` client still available |
 | Web server | Apache `httpd`, php-fpm `/run/php-fpm/www.sock` | `apache2` with `conf-available/tlania.conf`, php-fpm socket **`/run/php/tlania-fpm.sock`** |
 | Web framework | Issabel framework, `/var/www/html` | `tlania-framework` 5.0.0.58, same `/var/www/html/libs` (`paloSanto*` + `Tlania*` classes), 66 modules |
 | Menu install | `issabel-menumerge`, `/usr/share/issabel/module_installer/` | `tlania-menumerge`, **`/usr/share/tlania/module_installer/<pkg>/`** with `menu.xml` + `module.conf` + `setup/db/db.info`, applied by `tlania-module-sync` through a dpkg trigger |
 | Credentials | `/etc/issabel.conf` (`mysqlrootpwd`), `/etc/amportal.conf` | **`/etc/tlania.conf`** (`mysqlrootpwd`, `amiadminpwd`), `/etc/amportal.conf` still present, `/etc/tlaniapbx.conf` |
-| Service control | `sudo service issabeldialer ...` | sudoers allows `asterisk` to run **`/usr/sbin/tlania-service <unit> start\|stop\|restart\|status...`** |
+| Service control | `sudo service issabeldialer ...` | sudoers allows `asterisk` to run **`/usr/sbin/tlania-service <unit> <verb>`**; `status`/`is-active`/`is-enabled` for any unit, but `start`/`stop`/`restart`/`reload`/`enable`/`disable` only for a hard-coded list (no dialer unit) |
 | AGI libs | `/var/lib/asterisk/agi-bin/phpagi-asmanager.php` | present (same path) |
 | Dashboard | `ProcessesStatus` applet patched with `sed` | `ProcessesStatus` applet present |
 | Dialplan hooks | `extensions_custom.conf`, `res_parking_custom_general.conf`, `agents.conf` | first two exist (empty); `agents.conf` absent; `from-internal` exists |
@@ -142,44 +142,45 @@ every gate below passes.
 **Goal:** replace every assumption in this plan with facts from the VM. No changes on the VM.
 
 OS and services
-- [ ] `cat /etc/os-release`, `uname -m`, `nproc`, `free -h`, `df -h`.
-- [ ] `systemctl list-units --type=service` — names of web server, php-fpm, MariaDB, Asterisk units.
-- [ ] `dpkg -l | rg -i 'tlania|asterisk|php|mariadb|apache|nginx'` — installed packages and versions.
+- [x] `cat /etc/os-release`, `uname -m`, `nproc`, `free -h`, `df -h`.
+- [x] `systemctl list-units --type=service` — names of web server, php-fpm, MariaDB, Asterisk units.
+- [x] `dpkg -l | rg -i 'tlania|asterisk|php|mariadb|apache|nginx'` — installed packages and versions.
 
 Asterisk 24
-- [ ] `asterisk -rx 'core show version'` — exact version string (feeds the installer version gate).
-- [ ] `asterisk -rx 'module show like agent_pool'` — **app_agent_pool loaded?** (agents depend on it).
-- [ ] `module show like` for: `app_queue`, `app_mixmonitor`, `res_parking`, `chan_pjsip`, `chan_iax2`,
+- [x] `asterisk -rx 'core show version'` — exact version string (feeds the installer version gate).
+- [x] `asterisk -rx 'module show like agent_pool'` — **app_agent_pool loaded?** (agents depend on it).
+- [x] `module show like` for: `app_queue`, `app_mixmonitor`, `res_parking`, `chan_pjsip`, `chan_iax2`,
       `chan_dahdi`, `func_db`, `res_agi`, `app_monitor` (expected absent), `chan_sip` (expected absent).
-- [ ] `manager show settings`, `manager show users`, `cat /etc/asterisk/manager.conf` — AMI port, users,
+- [x] `manager show settings`, `manager show users`, `cat /etc/asterisk/manager.conf` — AMI port, users,
       permissions, `displayconnects`; is `admin` still the AMI user?
-- [ ] Does `/etc/asterisk/extensions_custom.conf`, `res_parking_custom_general.conf`, `agents.conf`,
+- [x] Does `/etc/asterisk/extensions_custom.conf`, `res_parking_custom_general.conf`, `agents.conf`,
       `queues_additional.conf` exist, and who writes them (tlaniaPBX generator)?
-- [ ] Does `from-internal` exist in the dialplan (`dialplan show from-internal`)?
+- [x] Does `from-internal` exist in the dialplan (`dialplan show from-internal`)?
 
 PBX / framework
-- [ ] Web root: is it still `/var/www/html`? Do `/var/www/html/libs/paloSantoDB.class.php`,
+- [x] Web root: is it still `/var/www/html`? Do `/var/www/html/libs/paloSantoDB.class.php`,
       `paloSantoGrid`, `paloSantoForm`, `paloSantoACL`, `misc.lib.php` exist with the same API?
-- [ ] Menu tool: `command -v issabel-menumerge` or Tlania equivalent; where is `/usr/share/issabel/module_installer/`?
-- [ ] Credential files: `/etc/issabel.conf` (`mysqlrootpwd`) and `/etc/amportal.conf` (`AMPDB*`) — present,
+- [x] Menu tool: `command -v issabel-menumerge` or Tlania equivalent; where is `/usr/share/issabel/module_installer/`?
+- [x] Credential files: `/etc/issabel.conf` (`mysqlrootpwd`) and `/etc/amportal.conf` (`AMPDB*`) — present,
       renamed (e.g. `/etc/tlania*`), or replaced?
-- [ ] `/var/lib/asterisk/agi-bin/phpagi-asmanager.php` present?
-- [ ] Dashboard applet `/var/www/html/modules/dashboard/applets/ProcessesStatus/index.php` present?
-- [ ] `asterisk` DB tables used by the module exist: `trunks`, `devices`, `incoming`, `sip`, `iax`, `users`.
-- [ ] Inspect one Tlania module package (`tlania-reports`): `dpkg -L tlania-reports`,
+- [x] `/var/lib/asterisk/agi-bin/phpagi-asmanager.php` present?
+- [x] Dashboard applet `/var/www/html/modules/dashboard/applets/ProcessesStatus/index.php` present?
+- [x] `asterisk` DB tables used by the module exist: `trunks`, `devices`, `incoming`, `sip`, `iax`, `users`.
+- [x] Inspect one Tlania module package (`tlania-reports`): `dpkg -L tlania-reports`,
       `/var/lib/dpkg/info/tlania-reports.postinst` — how it installs `menu.xml` and runs its DB setup.
 - [ ] Theme: `themes/tlania` templates — which Smarty variables/blocks modules must provide.
+      _Not probed in the 2026-12-11 inventory (not needed by the installer); deferred to Phase 8._
 
 PHP 8.4
-- [ ] `php -v`, `php -m` — need `pcntl`, `posix`, `pdo_mysql`, `mbstring`, `openssl`, `sockets`, `xml`, `json`.
-- [ ] `pcntl` for the **CLI** SAPI (dialer) — enabled in `/etc/php/8.4/cli/`?
-- [ ] PEAR `Console/Getopt.php` available? (`php -r "require 'Console/Getopt.php';"`).
-- [ ] php-fpm socket path and pool user.
+- [x] `php -v`, `php -m` — need `pcntl`, `posix`, `pdo_mysql`, `mbstring`, `openssl`, `sockets`, `xml`, `json`.
+- [x] `pcntl` for the **CLI** SAPI (dialer) — enabled in `/etc/php/8.4/cli/`?
+- [x] PEAR `Console/Getopt.php` available? (`php -r "require 'Console/Getopt.php';"`).
+- [x] php-fpm socket path and pool user.
 
 MariaDB 11.8
-- [ ] `mariadb --version`; is the `mysql` client name still available? (installer shells out to `mysql`).
-- [ ] `SELECT @@sql_mode, @@character_set_server, @@collation_server;`
-- [ ] Root authentication method (`unix_socket` vs password) — `SELECT user,host,plugin FROM mysql.user;`
+- [x] `mariadb --version`; is the `mysql` client name still available? (installer shells out to `mysql`).
+- [x] `SELECT @@sql_mode, @@character_set_server, @@collation_server;`
+- [x] Root authentication method (`unix_socket` vs password) — `SELECT user,host,plugin FROM mysql.user;`
 
 **Exit:** every `VERIFY ON VM` item above has an answer in the Findings log, and this plan is updated.
 
@@ -405,3 +406,17 @@ plus a SIP trunk or a local "fake trunk" extension for outbound.
 | 2026-12-11 | — | Proxmox | API token scoped to pool `ci` only; loop uses root SSH on the host instead |
 | 2026-12-11 | local | PHP | Operator machine has PHP 8.5.4 for local lint; no git hooks installed |
 | 2026-12-11 | 211 | dialerd startup (PHP 8.4) | PEAR `Console_Getopt` replaced by native `getopt('d')` (invalid option prints usage, exit 1); `E_STRICT` and `mysql_errno()` removed. Also needed to start: `AbstractProcess::inicioPostDemonio()`/`limpiezaDemonio()` signatures aligned with subclasses (PHP 8 fatal), `getIterator(): Traversable` in `ListaAgentes`/`ListaLlamadas`, optional 5th arg in error handlers, `exit()` no longer receives null and the error handler no longer writes to the closed log on shutdown. `dialerd -d` as `asterisk` from a copy of the dialer dir: monitor, HubProcess and AMIEventProcess start with no PHP fatal or deprecation; CampaignProcess/SQLWorkerProcess/ECCPWorkerProcess fail with `1045 Access denied for user 'callcenter'@'localhost'` (DB user not created yet), ECCPProcess fails reading `/etc/issabel/dialer/eccp.pem` (cert not installed), AMIEventProcess waits for AMI credentials. Pre-existing, not fixed: dialerd refuses root with exit 0; config is `dialerd.conf` next to the script, not `/etc/dialerd.conf`; `stream_select()` EINTR warning on SIGINT; ECCPProcess `finalizarServidor() on null` on failed startup |
+| 2026-12-11 | 211 | Inventory: OS | Debian GNU/Linux 13 (trixie), `x86_64`; packages `apache2` 2.4.71-1~deb13u1, `php8.4-cli`/`php8.4-fpm` 8.4.28-1~deb13u1, `mariadb-server` 1:11.8.9+ds-0+deb13u1, `tlania-asterisk` 24.0.0-13, `tlania-framework` 5.0.0.58, `tlania-reports` 5.0.0.18, `tlania-pbx` 5.0.0.27; `nginx` absent |
+| 2026-12-11 | 211 | Inventory: units | Web `apache2.service` (no nginx), `php8.4-fpm.service`, `mariadb.service` (aliases `mysql.service`, `mysqld.service`), `asterisk.service` (`Type=simple`, `User=asterisk`, `asterisk -f`). Tlania units: `tlania-dahdi`, `tlania-firewall`, `tlania-portknock` (active, oneshot), `tlania-firstboot`, `tlania-module-sync` (oneshot, `ConditionPathExistsGlob=/var/lib/tlania/modules/*.queued`), `tlania-geoip-update`/`tlania-postfix-stats` (timers). `platform_unit` in `/usr/share/tlania/platform.sh` maps apache→`apache2.service`, mariadb→`mariadb.service`, asterisk→`asterisk.service` |
+| 2026-12-11 | 211 | Inventory: web / php-fpm | `DocumentRoot /var/www/html` (`000-default.conf`, `tlania-ssl.conf`); Apache runs as `www-data`; `conf-enabled/tlania.conf` sends `*.php` to pool `[tlania]` (`/etc/php/8.4/fpm/pool.d/tlania.conf`): `user/group = asterisk`, `listen = /run/php/tlania-fpm.sock` (owner `www-data:www-data`, 0660). Default `[www]` pool disabled by `zz-tlania-www-off.conf` (socket `/run/php/php8.4-fpm-www-disabled.sock`, root 0600) |
+| 2026-12-11 | 211 | Inventory: module framework | `/usr/share/tlania/module_installer/<pkg>/` holds `module.conf` + `menu.xml` + `setup/db/db.info` (+ `install/`, `update/<db>/version_sql/`); `/usr/share/issabel/module_installer` and `issabel-menumerge` absent. `module.conf` keys: `menu_remove`, `menu_obsolete`, `installer=always\|install\|none` (runs `setup/installer.php` as `asterisk`), `db=<dir with db.info>`; unknown keys fail the module. Applied by `/usr/sbin/tlania-module-sync [--check\|--rearm]` (POSIX sh) through the `tlania-framework` dpkg file trigger (`interest-noawait /usr/share/tlania/module_installer`, `/var/www/html`); it calls `/usr/bin/tlania-menumerge` (PHP) and `/usr/bin/tlania-dbprocess`, state in `/var/lib/tlania/modules/<pkg>.version`/`.d`. **It takes the version from `dpkg-query`: a directory whose package dpkg does not know fails with "dpkg-query knows no version for it"**, so `install-tlania-callcenter.sh -l` must either install a `.deb` or call `tlania-menumerge`/`installer.php` itself. `tlania-reports` ships no postinst/prerm; its postrm `purge` only touches `/var/lib/tlania/modules/tlania-reports.purge` and fires the trigger. `tlania-reports` module.conf: `menu_remove=reports`, `installer=none`, `db=setup/db` (sqlite3 db in `/var/www/db`); `installer=always` is used by `tlania-pbx`, `tlania-security`, `tlania-email-admin`, `tlania-my-extension` |
+| 2026-12-11 | 211 | Inventory: framework libs | `/var/www/html/libs/`: `paloSantoDB`, `paloSantoGrid`, `paloSantoForm`, `paloSantoACL`, `paloSantoConfig`, `paloSantoInstaller`, `paloSantoNavigation` `.class.php` and `misc.lib.php` present; `paloSantoModuloXML.class.php` absent (API compatibility is Phase 6). `/var/lib/asterisk/agi-bin/phpagi-asmanager.php` and `phpagi.php` present (`asterisk:asterisk`, not owned by any package). `modules/dashboard/applets/ProcessesStatus/index.php` present. `asterisk` DB tables `trunks`, `devices`, `incoming`, `sip`, `iax`, `users` exist; no `call_center` DB |
+| 2026-12-11 | 211 | Inventory: service control | `/etc/sudoers.d/tlania`: `asterisk` may run `/sbin/shutdown`, `/usr/sbin/tlania-helper` and `/usr/sbin/tlania-service <unit> <verb>`. `tlania-service` allows `status`/`is-active`/`is-enabled` on any unit but `start`/`stop`/`restart`/`reload`/`enable`/`disable` only for `asterisk`, `httpd`/`apache2`, `postfix`, `mariadb`/`mysqld`, `prosody`, `openfire`, `hylafax`, `tlania-portknock`; any other unit exits 2. **The dialer unit cannot be started/stopped from the GUI through it as shipped** (affects Phase 6 `callcenter_config`) |
+| 2026-12-11 | 211 | Inventory: credentials | `/etc/tlania.conf` present (`asterisk:asterisk` 0600), keys `mysqlrootpwd`, `amiadminpwd`, `cyrususerpwd`, `pbxapijwtsecret`. `/etc/issabel.conf` absent. `/etc/amportal.conf` present (`asterisk:asterisk` 0660), relevant keys `AMPDBHOST`, `AMPDBNAME`, `AMPDBUSER`, `AMPDBPASS`, `AMPDBENGINE`, `AMPMGRUSER`, `AMPMGRPASS`, `ASTMANAGERHOST`, `ASTMANAGERPORT`, `ASTETCDIR`, `ASTAGIDIR`, `ASTSPOOLDIR`, `MIXMON_DIR`, `AMPASTERISKUSER`, `AMPWEBROOT`. `/etc/tlaniapbx.conf` present (0660), PHP file setting `$amp_conf['AMPDBUSER'\|'AMPDBPASS'\|'AMPDBHOST'\|'AMPDBNAME'\|'AMPDBENGINE'\|'datasource']`. `/etc/elastix.conf` absent. Values not recorded |
+| 2026-12-11 | 211 | Inventory: MariaDB | `mysql` and `mariadb` both in `/usr/bin` (client 15.2 from 11.8.9). `mysql.user`: `root`, `mysql`, `mariadb.sys`, `asteriskuser`, `roundcube` @`localhost`, plugin `mysql_native_password`; root also has an `auth_or` alternative, and `mariadb -uroot` without password succeeds as OS root (unix_socket). `@@sql_mode = STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION` (no `ONLY_FULL_GROUP_BY`), `utf8mb4` / `utf8mb4_general_ci`. Databases: `asterisk`, `asteriskcdrdb`, `endpointconfig`, `meetme`, `roundcubedb` |
+| 2026-12-11 | 211 | Inventory: Asterisk | `core show version`: `Asterisk 24.0.0 built by tlania @ tlania on a x86_64 running Linux on 2026-12-04 22:42:32 UTC`. Loaded: `app_queue`, `app_mixmonitor`, `res_parking`, `chan_pjsip`, `chan_iax2`, `chan_dahdi`, `func_db`, `res_agi`. Not loaded: `app_agent_pool` (`.so` present, `noload` at `modules.conf:103`); `app_monitor` and `chan_sip` absent (no `.so`). `from-internal` exists (includes `from-internal-noxfer`, `from-internal-xfer`). Default parking lot: ext 70, spaces 71-78 |
+| 2026-12-11 | 211 | Inventory: AMI | `manager.conf`: `enabled = yes`, `bindaddr = 0.0.0.0`, `port = 5038`, single user `[admin]` (`permit=127.0.0.1/255.255.255.0`, read/write include `system,call,agent,user,config,command,dialplan,originate,...`), no `displayconnects` key; includes `manager_general_additional.conf`, `manager_additional.conf`, `manager_custom.conf` (empty). `manager show users` → `admin` only; TLS disabled |
+| 2026-12-11 | 211 | Inventory: dialplan files | `extensions.conf` includes `extensions_override_tlaniapbx.conf`, `extensions_additional.conf`, `extensions_custom.conf`. `res_parking.conf`: `[general]` `#include res_parking_custom_general.conf`; `[default]` `#include res_parking_custom.conf`, `#include res_parking_additional.conf`. 32 `*_custom*.conf` files exist, all empty, `asterisk:asterisk`, among them `extensions_custom.conf`, `res_parking_custom.conf`, `res_parking_custom_general.conf`, `queues_custom.conf`, `modules_custom.conf`, `manager_custom.conf`. `*_additional.conf` are generated by TlaniaPBX ("Do NOT edit"); `agents.conf` absent |
+| 2026-12-11 | 211 | Inventory: PHP CLI | PHP 8.4.28 (cli, NTS); `pcntl support => enabled` (built in, no ini), `posix` via `20-posix.ini`, `disable_functions` empty; `json mbstring openssl pcntl pdo_mysql pdo_sqlite posix sockets sqlite3 xml` loaded. **Correction:** PEAR is installed (`php-pear` 1:1.10.16, `/usr/bin/pear`), `Console/Getopt.php` resolves to `/usr/share/php/Console/Getopt.php`; the earlier "absent" note was wrong (`dialerd` no longer needs it) |
+| 2026-12-11 | 211 | Inventory: asterisk user | `asterisk:x:988:988:Asterisk PBX:/var/lib/asterisk:/bin/bash`; groups `asterisk`, `www-data` (shell already `/bin/bash`, no change needed) |
+| 2026-12-11 | 211 | Phase 1 summary | All read-only Phase 1 items answered on VM 211 after `tests/lab/lab.sh rollback`; PHP 8.4.28 lint clean (170 files). Theme item deferred to Phase 8. Installer must handle the `dpkg-query` requirement and the dialer unit gap in `tlania-service` (see rows above) |
