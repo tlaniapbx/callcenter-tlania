@@ -81,6 +81,8 @@ class AMIClientConn extends MultiplexConn
 
     // Definiciones de los comandos AMI conocidos
     // Definitions of known AMI commands
+    // SIPPeers, SIPnotify, IAXPeers, Zap*, MeetmeList and Monitor were removed:
+    // nothing calls them and most no longer exist on Asterisk 24.
     private $_ami_cmds = array(
         'AbsoluteTimeout' =>
             array('Channel' => TRUE, 'Timeout' => TRUE),
@@ -122,8 +124,6 @@ class AMIClientConn extends MultiplexConn
             array('Channel' => TRUE),
         //'Hold' =>
         //    array(),
-        'IAXPeers' =>
-            array(),
         'IAXpeerlist' =>
             array('ActionID' => FALSE),
         'ListCommands' =>
@@ -136,8 +136,6 @@ class AMIClientConn extends MultiplexConn
             array('Mailbox' => TRUE, 'ActionID' => FALSE),
         'MailboxStatus' =>
             array('Mailbox' => TRUE, 'ActionID' => FALSE),
-        'MeetmeList' =>
-            array('Conference' => FALSE, 'ActionID' => FALSE),
         'MixMonitor' =>
             array('Channel' => TRUE, 'File' => FALSE, 'Options' => FALSE, 'ActionID' => FALSE),
         'MixMonitorMute' =>
@@ -145,10 +143,6 @@ class AMIClientConn extends MultiplexConn
                 'State' => array('required' => TRUE, 'cast' => 'bool'),
                 'Direction' => array('required' => FALSE, 'default' => 'read'),
                 'ActionID' => FALSE),
-        'Monitor' =>
-            array('Channel' => TRUE, 'File' => FALSE, 'Format' => FALSE,
-                'Mix' => array('depends' => 'File', 'required' => TRUE, 'default' => FALSE, 'cast' => 'bool'),
-            ),
         'Originate' =>
             array('Channel' => TRUE, 'Exten' => FALSE, 'Context' => FALSE,
                 'Priority' => FALSE, 'Application' => FALSE, 'Data' => FALSE,
@@ -191,29 +185,12 @@ class AMIClientConn extends MultiplexConn
             array('UserField' => TRUE, 'Channel' => TRUE, 'Append' => FALSE),
         'SetVar' =>
             array('Channel' => TRUE, 'Variable' => TRUE, 'Value' => TRUE),
-        'SIPnotify' =>
-            array('Channel' => TRUE, 'Variable' => array('required' => TRUE, 'cast' => 'sipnotify'),
-                'ActionID' => FALSE),
-        'SIPPeers' =>
-            array('ActionID' => FALSE),
         'Status' =>
             array('Channel' => TRUE, 'ActionID' => FALSE),
         'StopMixMonitor' =>
             array('Channel' => TRUE, 'MixMonitorID' => FALSE, 'ActionID' => FALSE),
         'StopMonitor' =>
             array('Channel' => TRUE),
-        'ZapDialOffhook' =>
-            array('ZapChannel' => TRUE, 'Number' => TRUE),
-        'ZapDNDoff' =>
-            array('ZapChannel' => TRUE),
-        'ZapDNDon' =>
-            array('ZapChannel' => TRUE),
-        'ZapHangup' =>
-            array('ZapChannel' => TRUE),
-        'ZapTransfer' =>
-            array('ZapChannel' => TRUE),
-        'ZapShowChannels' =>
-            array('ActionID' => FALSE),
     );
 
     function __construct($dialSrv, $oMainLog)

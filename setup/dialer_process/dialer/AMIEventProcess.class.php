@@ -353,7 +353,7 @@ class AMIEventProcess extends TuberiaProcess
             // Instalación de los manejadores de eventos
             // Installation of event handlers
             foreach (array('Newchannel', 'Dial', 'OriginateResponse', 'Join',
-                'Link', 'Hangup', 'Agentlogin', 'Agentlogoff',
+                'Hangup', 'Agentlogin', 'Agentlogoff',
                 'PeerStatus', 'QueueMemberAdded','QueueMemberRemoved','VarSet',
                 'QueueMemberStatus', 'QueueParams', 'QueueMember', 'QueueEntry',
                 'QueueStatusComplete', 'Leave', 'Reload', 'Agents', 'AgentsComplete',
@@ -364,8 +364,10 @@ class AMIEventProcess extends TuberiaProcess
             ) as $k)
                 $astman->add_event_handler($k, array($this, "msg_$k"));
 
-            $astman->add_event_handler('Bridge', array($this, "msg_Link")); // Visto en Asterisk 1.6.2.x
-            // Seen in Asterisk 1.6.2.x
+            /* Link y Bridge (Bridgestate) no existen en Asterisk 12+: msg_Link
+             * se invoca desde msg_BridgeEnter.
+             * Link and Bridge (Bridgestate) do not exist on Asterisk 12+:
+             * msg_Link is invoked from msg_BridgeEnter. */
             $astman->add_event_handler('DialBegin', array($this, "msg_Dial"));
             $astman->add_event_handler('QueueCallerJoin', array($this, "msg_Join"));
             // Asterisk 12+ renamed QueueMemberPaused to QueueMemberPause
@@ -2952,10 +2954,12 @@ Uniqueid: 1429642067.241008
                 );
         }
 
-        // Asterisk 11 no emite evento Unlink sino Bridge con Bridgestate=Unlink
-        if (isset($params['Bridgestate']) && $params['Bridgestate'] == 'Unlink')
-            return FALSE;
-
+        /* Solo se llega desde msg_BridgeEnter(). Asterisk 12+ no emite
+         * Link/Unlink ni Bridge con Bridgestate; el fin del puente
+         * (BridgeLeave) no requiere acción, el Hangup cierra la llamada.
+         * Only reached from msg_BridgeEnter(). Asterisk 12+ never emits
+         * Link/Unlink nor Bridge with Bridgestate; the end of the bridge
+         * (BridgeLeave) needs no action, Hangup closes the call. */
         $llamada = NULL;
 
         // Recuperar el agente local y el canal remoto
