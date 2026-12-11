@@ -204,10 +204,10 @@ MariaDB 11.8
 **Goal:** zero fatal errors and zero deprecations on PHP 8.4 in modules and dialer.
 
 - [ ] Run `tests/lint.sh` on the VM's PHP 8.4; fix every parse error.
-- [ ] Replace PEAR `Console_Getopt` / `PEAR::isError` in `setup/dialer_process/dialer/dialerd:52-57` with native `getopt()` (PEAR is **not** installed on Tlania — the dialer cannot start without this fix).
+- [x] Replace PEAR `Console_Getopt` / `PEAR::isError` in `setup/dialer_process/dialer/dialerd:52-57` with native `getopt()` (PEAR is **not** installed on Tlania — the dialer cannot start without this fix).
 - [ ] Replace `PEAR::isError` in `modules/agent_console/libs/JSON.php:769` (or drop `JSON.php` and use `json_encode`/`json_decode`).
-- [ ] Fix `mysql_errno()` in `setup/dialer_process/dialer/phpagi.php:1731`.
-- [ ] Remove `E_STRICT` usage in `dialerd` (constant deprecated in PHP 8.4).
+- [x] Fix `mysql_errno()` in `setup/dialer_process/dialer/phpagi.php:1731`.
+- [x] Remove `E_STRICT` usage in `dialerd` (constant deprecated in PHP 8.4).
 - [ ] Implicit nullable parameters (`Type $x = null`) — convert to `?Type $x = null` (deprecated in 8.4).
 - [ ] Dynamic properties (deprecated since 8.2): run dialer and modules with `error_reporting=E_ALL` and
       declare every property found; avoid `#[AllowDynamicProperties]` except as a temporary marker.
@@ -404,3 +404,4 @@ plus a SIP trunk or a local "fake trunk" extension for outbound.
 | 2026-12-11 | 205–208 | Reachability | Running in Proxmox but unreachable on .212–.215 and no guest-agent IP; not used yet |
 | 2026-12-11 | — | Proxmox | API token scoped to pool `ci` only; loop uses root SSH on the host instead |
 | 2026-12-11 | local | PHP | Operator machine has PHP 8.5.4 for local lint; no git hooks installed |
+| 2026-12-11 | 211 | dialerd startup (PHP 8.4) | PEAR `Console_Getopt` replaced by native `getopt('d')` (invalid option prints usage, exit 1); `E_STRICT` and `mysql_errno()` removed. Also needed to start: `AbstractProcess::inicioPostDemonio()`/`limpiezaDemonio()` signatures aligned with subclasses (PHP 8 fatal), `getIterator(): Traversable` in `ListaAgentes`/`ListaLlamadas`, optional 5th arg in error handlers, `exit()` no longer receives null and the error handler no longer writes to the closed log on shutdown. `dialerd -d` as `asterisk` from a copy of the dialer dir: monitor, HubProcess and AMIEventProcess start with no PHP fatal or deprecation; CampaignProcess/SQLWorkerProcess/ECCPWorkerProcess fail with `1045 Access denied for user 'callcenter'@'localhost'` (DB user not created yet), ECCPProcess fails reading `/etc/issabel/dialer/eccp.pem` (cert not installed), AMIEventProcess waits for AMI credentials. Pre-existing, not fixed: dialerd refuses root with exit 0; config is `dialerd.conf` next to the script, not `/etc/dialerd.conf`; `stream_select()` EINTR warning on SIGINT; ECCPProcess `finalizarServidor() on null` on failed startup |

@@ -27,8 +27,8 @@ ini_set('memory_limit', -1);        // Permitir al programa usar toda la memoria
                                     // Allow program to use all needed memory
 ini_set('display_errors', 0);       // Impedir que los errores de STDERR se copien en STDOUT
                                     // Prevent STDERR errors from being copied to STDOUT
-ini_set('error_reporting', E_ALL & ~E_STRICT);  // Mostrar advertencias además de errores
-                                                    // Show warnings in addition to errors
+ini_set('error_reporting', E_ALL);  // Mostrar advertencias además de errores
+                                    // Show warnings in addition to errors
 
 // Agregar directorio de script a la lista de rutas a buscar para require()
 // Add script directory to list of paths to search for require()
@@ -46,29 +46,33 @@ spl_autoload_register(function ($sNombreClase) {
     }
 });
 
-require_once('Console/Getopt.php');     // Parseo de opciones de línea de comando
-                                        // Parsing of command line options
-
 $gsNombreSignal = NULL; // Número de la señal atrapada
                         // Number of caught signal
 $goAppLog = NULL;
 
-$opt = Console_Getopt::getopt($argv, 'd');
-if (PEAR::isError($opt)) {
+// Parseo de opciones de línea de comando con getopt() nativo.
+// Command line option parsing with native getopt().
+// The only accepted option is -d (stay in foreground for debugging).
+$iOptIndex = 1;
+$aOpciones = getopt('d', array(), $iOptIndex);
+$bOpcionesValidas = ($aOpciones !== FALSE && $iOptIndex == $argc);
+for ($i = 1; $bOpcionesValidas && $i < $iOptIndex; $i++) {
+    if (!preg_match('/^-d+$/', $argv[$i])) $bOpcionesValidas = FALSE;
+}
+if (!$bOpcionesValidas) {
     // Se ha especificado una operación no reconocida
     // An unrecognized operation has been specified
-    fwrite(STDERR, $opt->getMessage()."\n");
-    $opt = NULL;
-/*
-} else if (count($opt[0]) == 0) {
-    $opt = NULL;
-*/
+    fwrite(STDERR, "Usage: ".basename($argv[0])." [-d]\n".
+        "  -d    do not daemonize, stay in the foreground (debug)\n");
+    exit(1);
 }
+// Option structure expected by main(): array(array(array(option, value)), array())
+$opt = isset($aOpciones['d']) ? array(array(array('d', NULL)), array()) : NULL;
 $iRes = main($opt,
     'Marcador predictivo en PHP',
     'dialerd',
     'HubProcess');
-exit($iRes);
+exit(is_int($iRes) ? $iRes : 0);
 
 function load_default_timezone()
 {
@@ -287,6 +291,7 @@ BANNEREND;
         $oMainLog->output("PID = ".posix_getpid().", process terminated normally.");
         $oMainLog->close();
         $oMainLog = NULL;
+        $goAppLog = NULL;   // The error handler must not write to the closed log
     }
 
     // Borrar el PID del proceso actual
@@ -507,7 +512,7 @@ function iniciarTarea($sNombreDemonio, $sNombreTarea, $infoConfig, &$oMainLog)
 
 // Procedimiento que usa el log abierto para reportar el error que haya ocurrido
 // Procedure that uses open log to report any error that occurred
-function daemonErrorHandler($errno, $errmsg, $filename, $linenum, $vars)
+function daemonErrorHandler($errno, $errmsg, $filename, $linenum, $vars = NULL)
 {
     global $goAppLog;
     $errortype = array (
@@ -522,12 +527,14 @@ function daemonErrorHandler($errno, $errmsg, $filename, $linenum, $vars)
         E_USER_ERROR         => 'User Error',
         E_USER_WARNING       => 'User Warning',
         E_USER_NOTICE        => 'User Notice',
-        E_STRICT             => 'Runtime Notice',
+        E_DEPRECATED         => 'Deprecated',
+        E_USER_DEPRECATED    => 'User Deprecated',
 //        E_RECOVERABLE_ERROR  => 'Catchable Fatal Error'
 //                              'Catchable Fatal Error'
         );
-    if (!is_null($goAppLog) && $errno != E_STRICT) {
-        $goAppLog->output("$errortype[$errno]: $filename line $linenum - $errmsg");
+    if (!is_null($goAppLog)) {
+        $sTipo = isset($errortype[$errno]) ? $errortype[$errno] : "Error #$errno";
+        $goAppLog->output("$sTipo: $filename line $linenum - $errmsg");
     }
 }
 ?>

@@ -24,7 +24,7 @@
 
 class AbstractProcess
 {
-    function inicioPostDemonio()
+    function inicioPostDemonio($infoConfig, &$oMainLog)
     {
         throw new Exception("AbstractProcess::inicioPostDemonio() llamado sin sobrecarga");
                                 // called without overload
@@ -36,7 +36,7 @@ class AbstractProcess
                                     // called without overload
     }
 
-    function limpiezaDemonio()
+    function limpiezaDemonio($signum)
     {
         throw new Exception("AbstractProcess::limpiezaDemonio() llamado sin sobrecarga");
                                 // called without overload

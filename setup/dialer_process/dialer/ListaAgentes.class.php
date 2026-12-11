@@ -55,7 +55,7 @@ class ListaAgentes implements IteratorAggregate
         return $o;
     }
 
-    function getIterator() {
+    function getIterator(): Traversable {
         return new ArrayIterator($this->_agentes);
     }
 

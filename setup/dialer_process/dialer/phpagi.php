@@ -1697,7 +1697,7 @@
  * @param integer $line line number of error
  * @param array $context variables in the current scope
  */
-  function phpagi_error_handler($level, $message, $file, $line, $context)
+  function phpagi_error_handler($level, $message, $file, $line, $context = NULL)
   {
     if(ini_get('error_reporting') == 0) return; // this happens with an @
 
@@ -1726,9 +1726,6 @@
       $basefile = basename($file);
       $subject = "$basefile/$line/$level: $message";
       $message = "$level: $message in $file on line $line\n\n";
-
-      if(function_exists('mysql_errno') && strpos(' '.strtolower($message), 'mysql'))
-        $message .= 'MySQL error ' . mysql_errno() . ": " . mysql_error() . "\n\n";
 
       // figure out who we are
       if(function_exists('socket_create'))
