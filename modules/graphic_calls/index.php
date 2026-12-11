@@ -221,7 +221,7 @@ function listHistogram($pDB, $smarty, $module_name, $local_templates_dir)
     $oGrid->showFilter(
         $oForm->fetchForm(
             "$local_templates_dir/filter-graphic-calls.tpl",
-            NULL,
+            "",
             $_POST)
     );
     $oGrid->enableExport();
@@ -299,6 +299,13 @@ function getFormFilter($arrDataTipo, $arrDataEstado, $arrDataQueues)
 function graphHistogram($pDB, $smarty, $module_name, $local_templates_dir)
 {
     require_once 'libs/paloSantoGraphImage.lib.php';
+
+    // Tlania ships no JpGraph (libs/paloSantoGraphImage.lib.php is a stub):
+    // answer the <img> request with its placeholder instead of a fatal error.
+    if (!class_exists('Graph')) {
+        if (function_exists('paloGraphUnavailable')) paloGraphUnavailable();
+        return '';
+    }
 
     // Tipo de llamada Entrante o Saliente
     if (!isset($_GET['tipo'])) return '';

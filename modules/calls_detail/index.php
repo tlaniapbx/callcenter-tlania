@@ -240,7 +240,7 @@ function reportCallsDetail($smarty, $module_name, $pDB, $local_templates_dir)
                 foreach ($recordset as $cdr) {
                     $tupla = array(
                         $cdr[0],
-                        htmlentities($cdr[1], ENT_COMPAT, "UTF-8"),
+                        htmlentities((string)$cdr[1], ENT_COMPAT, "UTF-8"),
                         $cdr[2], $cdr[3],
                         is_null($cdr[4]) ? '-' : formatoSegundos($cdr[4]),
                         is_null($cdr[5]) ? '-' : formatoSegundos($cdr[5]),
@@ -280,6 +280,10 @@ function reportCallsDetail($smarty, $module_name, $pDB, $local_templates_dir)
             }
         }
     }
+
+    // The filter did not validate: describe the submitted values in the
+    // filter controls below instead of reading offsets of NULL.
+    if (!is_array($paramLista)) $paramLista = $paramFiltro;
 
     $arrColumnas = array(_tr("No.Agent"), _tr("Agent"),
         _tr('Start Time'), _tr('End Time'),

@@ -292,7 +292,7 @@ class paloSantoCallsDetail
      *     10   estado final de la llamada
      *          EN: final call status
      */
-    function & leerDetalleLlamadas($param, $limit = NULL, $offset = 0)
+    function leerDetalleLlamadas($param, $limit = NULL, $offset = 0)
     {
         if (!is_array($param)) {
             $this->errMsg = '(internal) Invalid parameter array';
