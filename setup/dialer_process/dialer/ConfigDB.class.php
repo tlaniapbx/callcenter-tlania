@@ -226,6 +226,10 @@ class ConfigDB
     // AMI credentials from the [asterisk] section of dialerd.conf, or NULL
     private $_credAstArchivo = NULL;
 
+    // Último error al leer manager.conf, para no repetirlo en el log
+    // Last error reading manager.conf, to avoid repeating it in the log
+    private $_errorConfigManager = NULL;
+
 	// Constructor del objeto de configuración
 	// Constructor of the configuration object
     function __construct(&$dbConn, &$log, $infoConfigArchivo = NULL)
@@ -358,61 +362,22 @@ class ConfigDB
      * que puede usar el dialer. Devuelve NULL en caso de error, o tupla
      * user,password para conexión en localhost.
      *
-     * Read the status of /etc/asterisk/manager.conf and obtain the first user
-     * that can use the dialer. Returns NULL on error, or tuple
-     * user,password for localhost connection. */
+     * Read the status of /etc/asterisk/manager.conf (and its #include files)
+     * and obtain the first user that can use the dialer. Returns NULL on
+     * error, or tuple user,password for localhost connection. The error is
+     * logged once until it changes. */
     private function _leerConfigManager()
     {
-		$log = $this->_log;
-
-    	$sNombreArchivo = '/etc/asterisk/manager.conf';
-        if (!file_exists($sNombreArchivo)) {
-        	$log->output("WARN: $sNombreArchivo no se encuentra. | EN: $sNombreArchivo not found.");
+        $sError = NULL;
+        $amiConfig = AMIManagerConf::firstUser('/etc/asterisk/manager.conf', $sError);
+        if (is_null($amiConfig)) {
+            if ($sError !== $this->_errorConfigManager)
+                $this->_log->output("ERR: no se pudo obtener usuario AMI de manager.conf | EN: cannot get AMI user from manager.conf: $sError");
+            $this->_errorConfigManager = $sError;
             return NULL;
         }
-        if (!is_readable($sNombreArchivo)) {
-            $log->output("WARN: $sNombreArchivo no puede leerse por usuario de marcador. | EN: $sNombreArchivo cannot be read by dialer user.");
-            return NULL;        	
-        }
-        //$infoConfig = parse_ini_file($sNombreArchivo, TRUE);
-        $infoConfig = $this->parse_ini_file_literal($sNombreArchivo);
-        if (is_array($infoConfig)) {
-            foreach ($infoConfig as $login => $infoLogin) {
-            	if ($login != 'general') {
-            		if (isset($infoLogin['secret']) && 
-            			isset($infoLogin['read']) && 
-            			isset($infoLogin['write'])) {
-            			return array($login, $infoLogin['secret']);
-            		}
-            	}
-            }
-        } else {
-            $log->output("ERR: $sNombreArchivo no puede parsearse correctamente. | EN: $sNombreArchivo cannot be parsed correctly.");
-        }
-        return NULL;
-    }
-
-    private function parse_ini_file_literal($sNombreArchivo)
-    {
-    	$h = fopen($sNombreArchivo, 'r');
-        if (!$h) return FALSE;
-        $r = array();
-        $seccion = NULL;
-        while (!feof($h)) {
-        	$s = fgets($h);
-            $s = rtrim($s, " \r\n");
-            $regs = NULL;
-            if (preg_match('/^\s*\[(\w+)\]/', $s, $regs)) {
-            	$seccion = $regs[1];
-            } elseif (preg_match('/^(\w+)\s*=\s*(.*)/', $s, $regs)) {
-            	if (is_null($seccion))
-                    $r[$regs[1]] = $regs[2];
-                else
-                    $r[$seccion][$regs[1]] = $regs[2];
-            }
-        }
-        fclose($h);
-        return $r;
+        $this->_errorConfigManager = NULL;
+        return $amiConfig;
     }
 
 	// Reporte de la lista de variables cambiadas
