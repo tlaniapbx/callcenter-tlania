@@ -131,10 +131,14 @@ function reportReportsBreak($smarty, $module_name, $local_templates_dir, &$pDB)
             (isset( $_GET['exportpdf'] ) && $_GET['exportpdf'] == 'yes')
           ) ;
     $datosBreaks = $oReportsBreak->getReportesBreak($sFechaInicio, $sFechaFinal);
+    if (!is_array($datosBreaks)) {
+        // Invalid date or query error: render an empty report instead of warnings
+        $datosBreaks = array('breaks' => array(), 'reporte' => array());
+    }
     $mapa = array();    // Columna del break dado su ID
     $sTagInicio = (!$bExportando) ? '<b>' : '';
     $sTagFinal = ($sTagInicio != '') ? '</b>' : '';
-    $filaTotales = array($sTagInicio._tr('Total').$sTagFinal, '');
+    $filaTotales = array($sTagInicio._tr('Total').$sTagFinal, '', 0); // Break Counts is column 2
     foreach ($datosBreaks['breaks'] as $idBreak => $sNombreBreak) {
         $mapa[$idBreak] = count($arrColumnas);
         $arrColumnas[] = $sNombreBreak;

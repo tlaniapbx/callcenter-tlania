@@ -22,6 +22,8 @@
   $Id: paloSantoCDR.class.php,v 1.1.1.1 2007/07/06 21:31:55 gcarrillo Exp $ */
 
 class paloSantoCallsAgent {
+    var $_DB; // paloDB instance
+    var $errMsg;
 
     function __construct(&$pDB)
     {

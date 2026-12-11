@@ -73,7 +73,7 @@ class paloSantoReportsBreak
                             GROUP BY agent.id, audit.id_break
                             LEER_SUMARIO_BREAK;
         
-        $recordset =& $this->_DB->fetchTable($sPeticionSQL, TRUE, array($fecha_init.' 00:00:00', $fecha_end.' 23:59:59'));
+        $recordset = $this->_DB->fetchTable($sPeticionSQL, TRUE, array($fecha_init.' 00:00:00', $fecha_end.' 23:59:59'));
         if (!is_array($recordset)) {
             $this->errMsg = $this->_DB->errMsg;
             return NULL;
@@ -104,7 +104,7 @@ class paloSantoReportsBreak
             }
         }
         
-        $recordset =& $this->_DB->fetchTable('SELECT id, name FROM break ORDER BY id', TRUE);
+        $recordset = $this->_DB->fetchTable('SELECT id, name FROM break ORDER BY id', TRUE);
         if (!is_array($recordset)) {
             $this->errMsg = $this->_DB->errMsg;
             return NULL;

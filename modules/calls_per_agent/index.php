@@ -94,7 +94,7 @@ function _moduleContent(&$smarty, $module_name)
     );
     $arrFilterExtraVars = $defaultExtraVars;
     foreach (array_keys($arrFilterExtraVars) as $k) {
-        $v = trim(getParameter($k));
+        $v = trim((string)getParameter($k));
         $arrFilterExtraVars[$k] = (is_null($v) || $v == '') ? $arrFilterExtraVars[$k] : $v;
     }
     
@@ -144,11 +144,13 @@ function _moduleContent(&$smarty, $module_name)
     
     // Bloque comun
     $arrData = array();
+    $inbound = $outbound = FALSE;
+    $arrDataInbound = $arrDataOutbound = array();
     $sumCallAnswered = $sumDuration = $timeMayor = 0;
     foreach($arrCallsAgentTmp as $cdr) {
         $arrData[] = array(
             $cdr['agent_number'],
-            htmlspecialchars($cdr['agent_name'], ENT_COMPAT, 'UTF-8'),
+            htmlspecialchars((string)$cdr['agent_name'], ENT_COMPAT, 'UTF-8'),
             $cdr['type'],
             $cdr['queue'],
             $cdr['num_answered'],
@@ -161,7 +163,7 @@ function _moduleContent(&$smarty, $module_name)
         $inbound = TRUE;
         $arrDataInbound[] = array(
             $cdr['agent_number'],
-            htmlspecialchars($cdr['agent_name'], ENT_COMPAT, 'UTF-8'),
+            htmlspecialchars((string)$cdr['agent_name'], ENT_COMPAT, 'UTF-8'),
             $cdr['type'],
             $cdr['queue'],
             $cdr['num_answered'],
@@ -174,7 +176,7 @@ function _moduleContent(&$smarty, $module_name)
         $outbound = TRUE;
         $arrDataOutbound[] = array(
             $cdr['agent_number'],
-            htmlspecialchars($cdr['agent_name'], ENT_COMPAT, 'UTF-8'),
+            htmlspecialchars((string)$cdr['agent_name'], ENT_COMPAT, 'UTF-8'),
             $cdr['type'],
             $cdr['queue'],
             $cdr['num_answered'],
@@ -252,7 +254,7 @@ function callsGraphics($callsInfo, $type){
     foreach ($callsInfo as $data) {
         $count++;
         $totalCalls     += (int) $data[4];
-        $label          = "(" . $data[0] . ")  " . htmlspecialchars($data[1], ENT_QUOTES, 'UTF-8');
+        $label          = "(" . $data[0] . ")  " . htmlspecialchars((string)$data[1], ENT_QUOTES, 'UTF-8');
 
         if (!isset($accumulatedAnswers[$label])) {
             // Si la etiqueta no existe en el array, la inicializa con el valor actual

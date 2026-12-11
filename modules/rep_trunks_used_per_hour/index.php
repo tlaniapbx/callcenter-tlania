@@ -118,7 +118,8 @@ function reportReportedeTroncalesusadasporHoraeneldia($smarty, $module_name, $lo
     // para setear la trunk la primera vez
     $filter_value = getParameter("filter_value");
     if (!isset($filter_value)) {
-        $trunk = array_shift(array_keys($arrTrunk));//Trunks
+        $trunkKeys = array_keys($arrTrunk);
+        $trunk = array_shift($trunkKeys);//Trunks
         $_POST["filter_value"] = $trunk;
         $filter_value = $trunk;
     }
@@ -144,7 +145,7 @@ function reportReportedeTroncalesusadasporHoraeneldia($smarty, $module_name, $lo
     if (!is_array($recordset)) {
         $smarty->assign(array(
             'mb_title'      =>  _tr('Query Error'),
-            'mb_message'    =>  $oCalls->errMsg,
+            'mb_message'    =>  $pReportedeTroncalesusadasporHoraeneldia->errMsg,
         ));
         $recordset = array();
     }

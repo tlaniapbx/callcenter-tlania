@@ -216,7 +216,7 @@ function listHistogram($pDB, $smarty, $module_name, $local_templates_dir)
     $oGrid->showFilter(
         $oForm->fetchForm(
             "$local_templates_dir/filter-calls.tpl", 
-            NULL,
+            '',
             $_POST)
     );
     $oGrid->enableExport();

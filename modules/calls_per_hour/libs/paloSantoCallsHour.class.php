@@ -152,7 +152,7 @@ class paloSantoCallsHour
         +-------+------+----+
         10 rows in set (0.00 sec)
         */
-        $recordset =& $this->_DB->fetchTable($sqlLlamadas, TRUE, $sqlParams);
+        $recordset = $this->_DB->fetchTable($sqlLlamadas, TRUE, $sqlParams);
         if (!is_array($recordset)) {
             $this->errMsg = 'Unable to read call information - '.$this->_DB->errMsg;
             return NULL;
