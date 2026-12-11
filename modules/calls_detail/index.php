@@ -86,6 +86,7 @@ function reportCallsDetail($smarty, $module_name, $pDB, $local_templates_dir)
     }
     // Combo de colas a partir de lista de colas
     $comboColas = array('' => '('._tr('All Queues').')');
+    if (!is_array($listaColas)) $listaColas = array();
     foreach ($listaColas as $tuplaCola) {
         $comboColas[$tuplaCola[0]] = $tuplaCola[1];
     }
@@ -102,6 +103,7 @@ function reportCallsDetail($smarty, $module_name, $pDB, $local_templates_dir)
     $listaAgentes = $oCallsDetail->getAgents(); // Para llenar el select de agentes
     // Combo de agentes a partir de lista de agentes
     $comboAgentes = array('' => '('._tr('All Agents').')');
+    if (!is_array($listaAgentes)) $listaAgentes = array();
     foreach ($listaAgentes as $tuplaAgente) {
         if (!isset($comboAgentes[$tuplaAgente['number']])) {
             $sDesc = $tuplaAgente['number'].' - '.$tuplaAgente['name'];
@@ -113,6 +115,9 @@ function reportCallsDetail($smarty, $module_name, $pDB, $local_templates_dir)
     // Para poder consultar campañas entrantes y salientes
     $campaignIn = $oCallsDetail->getCampaigns('incoming');
     $campaignOut = $oCallsDetail->getCampaigns('outgoing');
+    // EN: Treat a DB error (NULL) as an empty campaign list
+    if (!is_array($campaignIn)) $campaignIn = array();
+    if (!is_array($campaignOut)) $campaignOut = array();
 
     // Status combo options
     $callStatus = array(
