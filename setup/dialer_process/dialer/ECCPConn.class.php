@@ -1608,6 +1608,8 @@ class ECCPConn
                 $listaExtensiones[$tupla['extension']] = $tupla['dial'];
             }
         } catch (PDOException $e) {
+            // NULL (not an undefined variable) so the caller reports the failure
+            $listaExtensiones = NULL;
         	$this->_log->output('ERR: (interno) No se pueden listar extensiones - '.$e->getMessage().' | EN: ERR: (internal) Cannot list extensions - '.$e->getMessage());
         }
         $oDB = NULL;
@@ -4632,8 +4634,26 @@ LOG_CAMPANIA_SALIENTE;
 
         $bRegistered = FALSE;
 
+        /* chan_sip no existe desde Asterisk 21 (Tlania usa 22/24): "sip show
+         * peer" falla con "No such command" y un agente callback SIP/xxx se
+         * reportaba siempre como no registrado, por lo que no podía hacer
+         * login. Sin chan_sip, la extensión SIP/xxx se verifica como el
+         * endpoint PJSIP del mismo número (decisión D5: SIP se mapea a PJSIP).
+         * Con chan_sip (Issabel, Asterisk < 21) o versión desconocida se
+         * conserva la consulta original.
+         * EN: chan_sip is gone since Asterisk 21 (Tlania runs 22/24): "sip
+         * show peer" fails with "No such command" and a SIP/xxx callback
+         * agent was always reported as unregistered, so it could not log in.
+         * Without chan_sip, a SIP/xxx extension is checked as the PJSIP
+         * endpoint with the same number (decision D5: SIP maps to PJSIP).
+         * With chan_sip (Issabel, Asterisk < 21) or an unknown version the
+         * original query is kept. */
+        $sTechConsulta = $sTech;
+        if ($sTech == 'SIP' && !is_null($this->_compat) && !$this->_compat->hasChanSip())
+            $sTechConsulta = 'PJSIP';
+
         // Check registration based on technology
-        switch ($sTech) {
+        switch ($sTechConsulta) {
             case 'SIP':
                 $result = $this->_ami->Command("sip show peer $sPeer");
                 if (isset($result['data']) && strpos($result['data'], 'Status') !== false) {
@@ -4668,8 +4688,12 @@ LOG_CAMPANIA_SALIENTE;
                      * registered. Compare token by token instead.
                      * NOTE: 'NONQUAL' (qualify disabled) still counts as not
                      * registered, same as before. Add it to this array if
-                     * extensions with qualify turned off should be accepted. */
-                    $estadosRegistrado = array('AVAIL');
+                     * extensions with qualify turned off should be accepted.
+                     * Asterisk 24 (Tlania) prints the same tokens (Avail,
+                     * Unavail, NonQual) and "Unable to find object <id>." with
+                     * no Contact line for a missing endpoint. 'REACHABLE' (the
+                     * AMI ContactStatus name of Avail) is accepted too. */
+                    $estadosRegistrado = array('AVAIL', 'REACHABLE');
                     $lines = explode("\n", $result['data']);
                     foreach ($lines as $line) {
                         if (stripos($line, 'Contact:') === false) continue;

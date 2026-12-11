@@ -43,12 +43,14 @@ class AsteriskCompat
     private $_version = self::DEFAULT_VERSION;
     private $_hasAppAgentPool;   // Asterisk >= 12
     private $_hasCommaSeparator; // Asterisk >= 1.6
+    private $_hasChanSip;        // Asterisk < 21
 
     public function __construct(array $version)
     {
         $this->_version = array_map('intval', array_values($version));
         $this->_hasAppAgentPool   = $this->_versionAtLeast(array(12, 0, 0));
         $this->_hasCommaSeparator = $this->_versionAtLeast(array(1, 6, 0));
+        $this->_hasChanSip        = !$this->_versionAtLeast(array(21, 0, 0));
     }
 
     /**
@@ -107,6 +109,18 @@ class AsteriskCompat
     public function hasChanAgent()
     {
         return !$this->_hasAppAgentPool;
+    }
+
+    /**
+     * TRUE if this Asterisk version can still ship chan_sip (before 21).
+     * chan_sip was removed in Asterisk 21, so on Tlania (22/24) every SIP
+     * device is a chan_pjsip endpoint and the "sip ..." CLI commands do not
+     * exist. Same version rule as Tlania's core_chan_sip_available(), which
+     * below 21 also asks the manager whether chan_sip is loaded.
+     */
+    public function hasChanSip()
+    {
+        return $this->_hasChanSip;
     }
 
     /**
