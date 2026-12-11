@@ -1,0 +1,550 @@
+Response: Success
+ActionID: orig-parkto
+Message: Originate successfully queued
+
+Event: Newchannel
+Privilege: call,all
+Channel: Local/parkto@cc-ami-capture-0000000c;1
+ChannelState: 0
+ChannelStateDesc: Down
+CallerIDNum: <unknown>
+CallerIDName: <unknown>
+ConnectedLineNum: <unknown>
+ConnectedLineName: <unknown>
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: parkto
+Priority: 1
+Uniqueid: 1796986626.24
+Linkedid: 1796986626.24
+
+Event: Newchannel
+Privilege: call,all
+Channel: Local/parkto@cc-ami-capture-0000000c;2
+ChannelState: 4
+ChannelStateDesc: Ring
+CallerIDNum: <unknown>
+CallerIDName: <unknown>
+ConnectedLineNum: <unknown>
+ConnectedLineName: <unknown>
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: parkto
+Priority: 1
+Uniqueid: 1796986626.25
+Linkedid: 1796986626.24
+
+Event: NewCallerid
+Privilege: call,all
+Channel: Local/parkto@cc-ami-capture-0000000c;1
+ChannelState: 0
+ChannelStateDesc: Down
+CallerIDNum: 5550110
+CallerIDName: AMI Capture
+ConnectedLineNum: <unknown>
+ConnectedLineName: <unknown>
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: parkto
+Priority: 1
+Uniqueid: 1796986626.24
+Linkedid: 1796986626.24
+CID-CallingPres: 0 (Presentation Allowed, Not Screened)
+
+Event: NewConnectedLine
+Privilege: call,all
+Channel: Local/parkto@cc-ami-capture-0000000c;1
+ChannelState: 0
+ChannelStateDesc: Down
+CallerIDNum: 5550110
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550110
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: parkto
+Priority: 1
+Uniqueid: 1796986626.24
+Linkedid: 1796986626.24
+
+Event: NewCallerid
+Privilege: call,all
+Channel: Local/parkto@cc-ami-capture-0000000c;2
+ChannelState: 4
+ChannelStateDesc: Ring
+CallerIDNum: 5550110
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550110
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: parkto
+Priority: 1
+Uniqueid: 1796986626.25
+Linkedid: 1796986626.24
+CID-CallingPres: 0 (Presentation Allowed, Not Screened)
+
+Event: NewConnectedLine
+Privilege: call,all
+Channel: Local/parkto@cc-ami-capture-0000000c;2
+ChannelState: 4
+ChannelStateDesc: Ring
+CallerIDNum: 5550110
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550110
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: parkto
+Priority: 1
+Uniqueid: 1796986626.25
+Linkedid: 1796986626.24
+
+Event: OriginateResponse
+Privilege: call,all
+ActionID: orig-parkto
+Response: Success
+Channel: Local/parkto@cc-ami-capture-0000000c;1
+Application: Wait
+Data: 15
+Reason: 4
+Uniqueid: 1796986626.24
+CallerIDNum: 5550110
+CallerIDName: AMI Capture
+
+Event: LocalBridge
+Privilege: call,all
+LocalOneChannel: Local/parkto@cc-ami-capture-0000000c;1
+LocalOneChannelState: 0
+LocalOneChannelStateDesc: Down
+LocalOneCallerIDNum: 5550110
+LocalOneCallerIDName: AMI Capture
+LocalOneConnectedLineNum: 5550110
+LocalOneConnectedLineName: AMI Capture
+LocalOneLanguage: es
+LocalOneAccountCode: 
+LocalOneContext: cc-ami-capture
+LocalOneExten: parkto
+LocalOnePriority: 1
+LocalOneUniqueid: 1796986626.24
+LocalOneLinkedid: 1796986626.24
+LocalTwoChannel: Local/parkto@cc-ami-capture-0000000c;2
+LocalTwoChannelState: 4
+LocalTwoChannelStateDesc: Ring
+LocalTwoCallerIDNum: 5550110
+LocalTwoCallerIDName: AMI Capture
+LocalTwoConnectedLineNum: 5550110
+LocalTwoConnectedLineName: AMI Capture
+LocalTwoLanguage: es
+LocalTwoAccountCode: 
+LocalTwoContext: cc-ami-capture
+LocalTwoExten: parkto
+LocalTwoPriority: 1
+LocalTwoUniqueid: 1796986626.25
+LocalTwoLinkedid: 1796986626.24
+Context: cc-ami-capture
+Exten: parkto
+LocalOptimization: No
+
+Event: DialBegin
+Privilege: call,all
+DestChannel: Local/parkto@cc-ami-capture-0000000c;1
+DestChannelState: 0
+DestChannelStateDesc: Down
+DestCallerIDNum: 5550110
+DestCallerIDName: AMI Capture
+DestConnectedLineNum: 5550110
+DestConnectedLineName: AMI Capture
+DestLanguage: es
+DestAccountCode: 
+DestContext: cc-ami-capture
+DestExten: parkto
+DestPriority: 1
+DestUniqueid: 1796986626.24
+DestLinkedid: 1796986626.24
+DialString: parkto@cc-ami-capture/n
+
+Event: Newstate
+Privilege: call,all
+Channel: Local/parkto@cc-ami-capture-0000000c;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550110
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550110
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: parkto
+Priority: 1
+Uniqueid: 1796986626.25
+Linkedid: 1796986626.24
+
+Event: Newstate
+Privilege: call,all
+Channel: Local/parkto@cc-ami-capture-0000000c;1
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550110
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550110
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: parkto
+Priority: 1
+Uniqueid: 1796986626.24
+Linkedid: 1796986626.24
+
+Event: DialEnd
+Privilege: call,all
+DestChannel: Local/parkto@cc-ami-capture-0000000c;1
+DestChannelState: 6
+DestChannelStateDesc: Up
+DestCallerIDNum: 5550110
+DestCallerIDName: AMI Capture
+DestConnectedLineNum: 5550110
+DestConnectedLineName: AMI Capture
+DestLanguage: es
+DestAccountCode: 
+DestContext: cc-ami-capture
+DestExten: parkto
+DestPriority: 1
+DestUniqueid: 1796986626.24
+DestLinkedid: 1796986626.24
+DialStatus: ANSWER
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Local/parkto@cc-ami-capture
+State: INUSE
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Local/parkto@cc-ami-capture
+State: INUSE
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: park:70001@parkedcalls
+State: INUSE
+
+Event: BridgeEnter
+Privilege: call,all
+BridgeUniqueid: 5f911391-7af4-400d-be93-585567163de6
+BridgeType: parking
+BridgeTechnology: holding_bridge
+BridgeCreator: Parking
+BridgeName: callcenter_hold
+BridgeNumChannels: 1
+BridgeVideoSourceMode: none
+Channel: Local/parkto@cc-ami-capture-0000000c;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550110
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550110
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: parkto
+Priority: 2
+Uniqueid: 1796986626.25
+Linkedid: 1796986626.24
+
+Event: ParkedCall
+Privilege: call,all
+ParkeeChannel: Local/parkto@cc-ami-capture-0000000c;2
+ParkeeChannelState: 6
+ParkeeChannelStateDesc: Up
+ParkeeCallerIDNum: 5550110
+ParkeeCallerIDName: AMI Capture
+ParkeeConnectedLineNum: 5550110
+ParkeeConnectedLineName: AMI Capture
+ParkeeLanguage: es
+ParkeeAccountCode: 
+ParkeeContext: cc-ami-capture
+ParkeeExten: parkto
+ParkeePriority: 2
+ParkeeUniqueid: 1796986626.25
+ParkeeLinkedid: 1796986626.24
+ParkerDialString: Local/parkto@cc-ami-capture
+Parkinglot: callcenter_hold
+ParkingSpace: 70001
+ParkingTimeout: 3
+ParkingDuration: 0
+
+Event: MusicOnHoldStart
+Privilege: call,all
+Channel: Local/parkto@cc-ami-capture-0000000c;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550110
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550110
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: parkto
+Priority: 2
+Uniqueid: 1796986626.25
+Linkedid: 1796986626.24
+Class: default
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/parkto@cc-ami-capture-0000000c;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550110
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550110
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: parkto
+Priority: 2
+Uniqueid: 1796986626.25
+Linkedid: 1796986626.24
+Variable: PARKING_SPACE
+Value: 70001
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/parkto@cc-ami-capture-0000000c;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550110
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550110
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: parkto
+Priority: 2
+Uniqueid: 1796986626.25
+Linkedid: 1796986626.24
+Variable: PARKEDLOT
+Value: callcenter_hold
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/parkto@cc-ami-capture-0000000c;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550110
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550110
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: parkto
+Priority: 2
+Uniqueid: 1796986626.25
+Linkedid: 1796986626.24
+Variable: PARKER
+Value: Local/parkto@cc-ami-capture
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/parkto@cc-ami-capture-0000000c;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550110
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550110
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: parkto
+Priority: 2
+Uniqueid: 1796986626.25
+Linkedid: 1796986626.24
+Variable: PARKER_FLAT
+Value: Local_parkto@cc-ami-capture
+
+Event: VarSet
+Privilege: dialplan,all
+Channel: Local/parkto@cc-ami-capture-0000000c;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550110
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550110
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: parkto
+Priority: 2
+Uniqueid: 1796986626.25
+Linkedid: 1796986626.24
+Variable: BRIDGE_FEATURES
+Value: tk
+
+Event: ParkedCallTimeOut
+Privilege: call,all
+ParkeeChannel: Local/parkto@cc-ami-capture-0000000c;2
+ParkeeChannelState: 6
+ParkeeChannelStateDesc: Up
+ParkeeCallerIDNum: 5550110
+ParkeeCallerIDName: AMI Capture
+ParkeeConnectedLineNum: 5550110
+ParkeeConnectedLineName: AMI Capture
+ParkeeLanguage: es
+ParkeeAccountCode: 
+ParkeeContext: cc-ami-capture
+ParkeeExten: parkret
+ParkeePriority: 1
+ParkeeUniqueid: 1796986626.25
+ParkeeLinkedid: 1796986626.24
+ParkerDialString: Local/parkto@cc-ami-capture
+Parkinglot: callcenter_hold
+ParkingSpace: 70001
+ParkingTimeout: 0
+ParkingDuration: 3
+
+Event: MusicOnHoldStop
+Privilege: call,all
+Channel: Local/parkto@cc-ami-capture-0000000c;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550110
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550110
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: parkto
+Priority: 2
+Uniqueid: 1796986626.25
+Linkedid: 1796986626.24
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: park:70001@parkedcalls
+State: NOT_INUSE
+
+Event: BridgeLeave
+Privilege: call,all
+BridgeUniqueid: 5f911391-7af4-400d-be93-585567163de6
+BridgeType: parking
+BridgeTechnology: holding_bridge
+BridgeCreator: Parking
+BridgeName: callcenter_hold
+BridgeNumChannels: 0
+BridgeVideoSourceMode: none
+Channel: Local/parkto@cc-ami-capture-0000000c;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550110
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550110
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: parkto
+Priority: 2
+Uniqueid: 1796986626.25
+Linkedid: 1796986626.24
+
+Event: SoftHangupRequest
+Privilege: call,all
+Channel: Local/parkto@cc-ami-capture-0000000c;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550110
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550110
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: parkret
+Priority: 2
+Uniqueid: 1796986626.25
+Linkedid: 1796986626.24
+Cause: 16
+
+Event: HangupRequest
+Privilege: call,all
+Channel: Local/parkto@cc-ami-capture-0000000c;1
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550110
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550110
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: parkto
+Priority: 1
+Uniqueid: 1796986626.24
+Linkedid: 1796986626.24
+Cause: 16
+
+Event: Hangup
+Privilege: call,all
+Channel: Local/parkto@cc-ami-capture-0000000c;2
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550110
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550110
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: parkret
+Priority: 2
+Uniqueid: 1796986626.25
+Linkedid: 1796986626.24
+Cause: 16
+Cause-txt: Normal Clearing
+
+Event: Hangup
+Privilege: call,all
+Channel: Local/parkto@cc-ami-capture-0000000c;1
+ChannelState: 6
+ChannelStateDesc: Up
+CallerIDNum: 5550110
+CallerIDName: AMI Capture
+ConnectedLineNum: 5550110
+ConnectedLineName: AMI Capture
+Language: es
+AccountCode: 
+Context: cc-ami-capture
+Exten: parkto
+Priority: 1
+Uniqueid: 1796986626.24
+Linkedid: 1796986626.24
+Cause: 16
+Cause-txt: Normal Clearing
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Local/parkto@cc-ami-capture
+State: NOT_INUSE
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: Local/parkto@cc-ami-capture
+State: NOT_INUSE
+

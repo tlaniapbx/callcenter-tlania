@@ -23,6 +23,9 @@
  *
  * The test also checks, from the handler registration code, that each
  * audited event is routed to the handler the field list was derived from.
+ * A rule with a NULL handler is an event the dialer deliberately does not
+ * consume: the test checks that it stays unregistered, and its fields are
+ * the ones a handler would key on.
  *
  * Exit code: 0 when every check passes, 1 otherwise. One PASS/FAIL line is
  * printed per audited event type. Any PHP notice, warning or deprecation is
@@ -100,14 +103,33 @@ $rules = array(
     // MIXMONITOR_FILENAME path (generic VarSet fields)
     'VarSet'             => array('msg_VarSet', array('Variable', 'Channel',
         'Uniqueid', 'Value')),
+    // msg_AgentDump -> QueueShadow::msg_AgentDump (queue lookup only)
+    'AgentDump'          => array('msg_AgentDump', array('Queue')),
+    // msg_ParkedCall: parked channel (call lookup by actualchannel), then
+    // parking space and parked uniqueid for llamadaEnviadaHold(); 12+ names
+    // first, pre-12 names as fallbacks
+    'ParkedCall'         => array('msg_ParkedCall', array('ParkeeChannel|Channel',
+        'ParkingSpace|Exten', 'ParkeeUniqueid|Uniqueid')),
+    // msg_ParkedCallGiveUp: call lookup by the parked uniqueid
+    'ParkedCallGiveUp'   => array('msg_ParkedCallGiveUp', array('ParkeeUniqueid|UniqueID')),
+    // Not consumed. msg_Dial is registered for Dial and DialBegin only. Its
+    // "SubEvent: End" skip is for the pre-12 Dial event; a 12+ DialEnd has
+    // no SubEvent and the same Channel/Uniqueid/DestUniqueid/DestChannel as
+    // its DialBegin, so routing it to msg_Dial would rerun the DialBegin
+    // bookkeeping. DialStatus is what a DialEnd handler would read. Guard as
+    // for DialBegin: an AMI Originate's DialEnd has no caller Channel.
+    'DialEnd'            => array(NULL, array('Channel', 'Uniqueid',
+        'DestUniqueid', 'DestChannel', 'DialStatus'), 'Channel'),
+    // Not consumed: the ParkedCallTimeOut registration and handler are
+    // commented out in AMIEventProcess. The timed-out parkee leaves through
+    // the lot's comeback context and the dialer follows it by uniqueid.
+    'ParkedCallTimeOut'  => array(NULL, array('ParkeeChannel', 'ParkeeUniqueid')),
 );
 
-/* Consumed events with no capture in the fixtures. Listed, not audited. */
-$notCaptured = array(
-    'AgentDump'        => 'needs an agent that rejects a ringing call (README "Not captured")',
-    'ParkedCall'       => 'needs DTMF park from a real phone (README "Not captured")',
-    'ParkedCallGiveUp' => 'needs DTMF park from a real phone (README "Not captured")',
-);
+/* Consumed events with no capture in the fixtures. Listed, not audited.
+ * Empty since tests/lab/ami-capture.sh captures AgentDump (agent-dump),
+ * ParkedCall, ParkedCallGiveUp, ParkedCallTimeOut (park-*) and DialEnd. */
+$notCaptured = array();
 
 /* Parse AMI packets as AMIClientConn::parseResponse() does: a line is a
  * field only when it contains ': '; a blank line ends the packet. Returns
@@ -187,9 +209,10 @@ foreach ($rules as $evName => $rule) {
 
     $registered = isset($handlers[$key]) ? $handlers[$key] : NULL;
     if ($registered !== $handler) {
-        $errors[] = "registered handler is ".var_export($registered, TRUE).", expected $handler";
+        $errors[] = "registered handler is ".var_export($registered, TRUE).
+            ", expected ".(is_null($handler) ? 'none' : $handler);
     }
-    if (!preg_match('/function\s+'.preg_quote($handler, '/').'\s*\(/', $source)) {
+    if (!is_null($handler) && !preg_match('/function\s+'.preg_quote($handler, '/').'\s*\(/', $source)) {
         $errors[] = "handler $handler not found in AMIEventProcess.class.php";
     }
 
@@ -223,7 +246,7 @@ foreach ($rules as $evName => $rule) {
         }
     }
 
-    $label = "$evName -> $handler (".count($captures).' captures'.
+    $label = "$evName -> ".(is_null($handler) ? '(not consumed)' : $handler)." (".count($captures).' captures'.
         ($guarded > 0 ? ", $guarded without $guard skipped" : '').
         '; fields: '.implode(', ', $fields).')';
     if (count($errors) == 0) {

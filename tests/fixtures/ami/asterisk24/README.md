@@ -27,7 +27,7 @@ Each scenario starts with a `UserEvent` marker (`UserEvent: AmiCapture`,
 - the markers are dropped; the `Response:` blocks of the script's own actions are kept;
 - the host name and non-loopback IPv4 addresses would be replaced by
   `tlania-host` / `192.0.2.10` (none occurred);
-- caller IDs are the fictitious `5550100`-`5550107`. There are no real numbers.
+- caller IDs are the fictitious `5550100`-`5550112`. There are no real numbers.
   `Uniqueid`/`Linkedid` are VM epoch timestamps.
 
 The queue member uses the same model the dialer uses on Asterisk 12+
@@ -51,6 +51,10 @@ extension that runs `AgentRequest(9901)`. The context is `cc-ami-capture`, not
 | `originate-answered.txt` | Async originate that is answered | `Originate Local/answer@...` (`Answer`, `Wait(3)`) |
 | `originate-failed.txt` | Async originates that fail: busy (`Reason: 5`) and a non-existent extension (`Reason: 0`) | `Originate Local/busy@...`, `Originate Local/nosuchexten@...` |
 | `bridged-dial.txt` | Two-party bridged call through `Dial()` | `Originate Local/dial@...` -> `Dial(Local/answer@.../n)` |
+| `park-pickup.txt` | A call parks itself in `callcenter_hold` (space 70001) and a second call retrieves it | `Originate Local/park@...` (`Park(callcenter_hold,st(60))`), then `Originate Local/unpark@...` (`ParkedCall(callcenter_hold)`) |
+| `park-timeout.txt` | A parked call times out after 3 s and goes to the `c()` comeback extension | `Originate Local/parkto@...` (`Park(callcenter_hold,st(3)c(cc-ami-capture,parkret,1))`) |
+| `park-giveup.txt` | The parked caller hangs up while parked | `Originate Local/park@...` with `Wait(4)` on the caller side |
+| `agent-dump.txt` | A plain Local member (`Local/dump@.../n`, `Answer`, `Wait(1)`, `Hangup`) answers and hangs up while the queue plays the member announcement; the queue retries it until the caller leaves | `QueueAdd`, `Originate Local/qdump@...` (`Queue(default,,,tt-monkeys,15)`), `QueueRemove` |
 
 ## Observed events, fields and consuming dialer handler
 
@@ -84,7 +88,11 @@ handlers also call the same-named `QueueShadow` method.
 | `OriginateResponse` | `ActionID, Response, Channel, Application, Data, Reason, Uniqueid, CallerIDNum, CallerIDName` | `msg_OriginateResponse` |
 | `DialBegin` | Dest block, `DialString`, Channel block | `msg_Dial` (registered for `DialBegin`) |
 | `DialState` | Channel block, Dest block, `DialStatus` | none |
-| `DialEnd` | Dest block, `DialStatus`, Channel block | none |
+| `DialEnd` | Dest block, `DialStatus`, Channel block | none (only `Dial`/`DialBegin` reach `msg_Dial`) |
+| `AgentDump` | Channel block, Dest block, `Queue, Interface, MemberName` | `msg_AgentDump` |
+| `ParkedCall` | `Parkee*` channel block, `ParkerDialString, Parkinglot, ParkingSpace, ParkingTimeout, ParkingDuration` | `msg_ParkedCall` |
+| `ParkedCallGiveUp`, `ParkedCallTimeOut` | same as `ParkedCall` | `msg_ParkedCallGiveUp`; `ParkedCallTimeOut` none (registration commented out) |
+| `UnParkedCall` | same as `ParkedCall` plus a `Retriever*` channel block | none |
 | `BridgeCreate`, `BridgeDestroy` | `BridgeUniqueid, BridgeType, BridgeTechnology, BridgeCreator, BridgeName, BridgeNumChannels, BridgeVideoSourceMode` | none (see mismatches) |
 | `BridgeEnter` | bridge fields as above, Channel block | `msg_BridgeEnter` |
 | `BridgeLeave` | bridge fields as above, Channel block | none |
@@ -136,10 +144,9 @@ during the call.
 
 | Scenario / event | Reason |
 |---|---|
-| `AgentDump` | Needs an agent that rejects a ringing call (`ackcall=yes` and a real phone). The Local login channel cannot do this. |
 | Outbound originate through a trunk (`Reason: 3` no answer, `1` hung up, congestion) | The lab has no trunk or reachable endpoint. Busy and invalid destination were captured instead. |
 | `PeerStatus`, `ContactStatus`, PJSIP `DeviceStateChange` | No registered PJSIP endpoint (only `dummy_endpoint`). |
-| Attended transfer, `ParkedCall`, `ParkedCallGiveUp`, `ParkedCallTimeOut` | Not part of this task's scenarios. They need DTMF feature codes from a real phone. Planned with the softphone tests (T-series). |
+| Attended transfer, DTMF one-touch parking | They need DTMF feature codes from a real phone. Planned with the softphone tests (T-series). The park events themselves are captured with `Park()` from the dialplan. |
 | `QueueParams`, `QueueMember`, `QueueEntry`, `QueueStatusComplete`, `Agents`, `AgentsComplete` | These are responses to the dialer's own `QueueStatus`/`Agents` actions, sent only to the session that asked. They are not broadcast events. |
 | `Reload` | No configuration reload happens inside the capture window. The `app_agent_pool` reload runs before login and after logoff. |
 | `UserEvent` from the Call Center dialplan (`ConsultationEnd`, `AtxferHoldWait`, ...) | The installer's dialplan contexts are not loaded on Tlania yet. The capture's own `UserEvent` markers are removed. |

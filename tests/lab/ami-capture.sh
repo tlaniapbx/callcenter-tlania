@@ -12,7 +12,10 @@
 # app_agent_pool agent:
 #   agent-login, queue-member, queue-caller-answered, queue-caller-abandon,
 #   queue-caller-timeout, agent-logout, originate-answered, originate-failed,
-#   bridged-dial
+#   bridged-dial, park-pickup, park-timeout, park-giveup, agent-dump
+# The park scenarios use the Call Center lot callcenter_hold (installer step 6,
+# res_parking). agent-dump uses a second, plain Local queue member that answers
+# and hangs up while the queue plays the member announcement.
 # Each scenario starts with a UserEvent marker; the stream is split on those
 # markers into <outdir>/<scenario>.txt (LF line endings, Newexten/RTCP events
 # dropped, host name and non-loopback IPv4 addresses replaced). The raw stream
@@ -35,6 +38,8 @@ QUEUE=default
 # carries the same AgentRequest() extension.
 MEMBER="Local/$AGENT@$CTX"
 STATE_IF="Agent:$AGENT"
+DUMP_MEMBER="Local/dump@$CTX/n"
+PARKLOT=callcenter_hold
 MARK_BEGIN='; BEGIN tests/lab/ami-capture.sh (temporary, removed on exit)'
 MARK_END='; END tests/lab/ami-capture.sh'
 RAW="$OUT/raw/stream.txt"
@@ -75,6 +80,7 @@ cleanup_state() {
     for _ in $(seq 1 15); do [ -z "$(test_channels)" ] && break; sleep 1; done
     [ -z "$(test_channels)" ] || echo "WARN: channels left in $CTX: $(test_channels | tr '\n' ' ')" >&2
     ast "queue remove member $MEMBER from $QUEUE" >/dev/null
+    ast "queue remove member $DUMP_MEMBER from $QUEUE" >/dev/null
     if grep -qF "$MARK_BEGIN" "$AGENTS_CONF" 2>/dev/null; then
         sed -i "\\|^${MARK_BEGIN}\$|,\\|^${MARK_END}\$|d" "$AGENTS_CONF"
         ast 'module reload app_agent_pool.so' >/dev/null
@@ -123,9 +129,10 @@ originate() { # originate <actionid> <exten> <wait seconds> <callerid> [extra he
         'Timeout: 15000' 'Async: true' "$@"
 }
 
-queue_add() {
-    send 'Action: QueueAdd' "ActionID: qadd-$SCENARIO" "Queue: $QUEUE" "Interface: $MEMBER" \
-        "StateInterface: $STATE_IF" "MemberName: Agent $AGENT" 'Paused: false'
+queue_add() { # queue_add [interface] (default: the agent member)
+    local hdr=("Interface: $MEMBER" "StateInterface: $STATE_IF" "MemberName: Agent $AGENT")
+    [ -n "${1:-}" ] && hdr=("Interface: $1" 'MemberName: dump')
+    send 'Action: QueueAdd' "ActionID: qadd-$SCENARIO" "Queue: $QUEUE" "${hdr[@]}" 'Paused: false'
     wait_for '^Event: QueueMemberAdded$'
 }
 queue_pause() { # queue_pause true|false
@@ -134,8 +141,8 @@ queue_pause() { # queue_pause true|false
         "Paused: $1" 'Reason: ami-capture'
     wait_for '^Event: QueueMemberPause$'
 }
-queue_remove() {
-    send 'Action: QueueRemove' "ActionID: qremove-$SCENARIO" "Queue: $QUEUE" "Interface: $MEMBER"
+queue_remove() { # queue_remove [interface]
+    send 'Action: QueueRemove' "ActionID: qremove-$SCENARIO" "Queue: $QUEUE" "Interface: ${1:-$MEMBER}"
     wait_for '^Event: QueueMemberRemoved$'
 }
 
@@ -169,7 +176,29 @@ add_ext qshort 2 Queue "$QUEUE,,,,3"
 add_ext qshort 3 Hangup
 add_ext dial 1 Dial "Local/answer@$CTX/n,10"
 add_ext dial 2 Hangup
-[[ $(ast "dialplan show $CTX") == *"'dial'"* ]] || { echo "could not create dialplan context $CTX" >&2; exit 1; }
+# Parking: park uses a 60 s timeout, well above the scenario length;
+# parkto times out after 3 s and comes back to parkret; unpark retrieves the
+# first call parked in the lot.
+add_ext park 1 Answer
+add_ext park 2 Park "$PARKLOT,st(60)"
+add_ext park 3 Hangup
+add_ext parkto 1 Answer
+add_ext parkto 2 Park "$PARKLOT,st(3)c($CTX,parkret,1)"
+add_ext parkto 3 Hangup
+add_ext parkret 1 Wait 1
+add_ext parkret 2 Hangup
+add_ext unpark 1 Answer
+add_ext unpark 2 ParkedCall "$PARKLOT"
+add_ext unpark 3 Hangup
+# AgentDump: the queue plays an announcement to the answering member (4th
+# Queue() argument); the member hangs up during it.
+add_ext qdump 1 Answer
+add_ext qdump 2 Queue "$QUEUE,,,tt-monkeys,15"
+add_ext qdump 3 Hangup
+add_ext dump 1 Answer
+add_ext dump 2 Wait 1
+add_ext dump 3 Hangup
+[[ $(ast "dialplan show $CTX") == *"'dump'"* ]] || { echo "could not create dialplan context $CTX" >&2; exit 1; }
 
 exec 3<>/dev/tcp/127.0.0.1/5038 || { echo "cannot connect to AMI on 127.0.0.1:5038" >&2; exit 1; }
 cat <&3 >> "$RAW" &
@@ -236,6 +265,32 @@ wait_for '^Event: BridgeEnter$'
 wait_for '^Event: BridgeLeave$' 20
 wait_idle 20
 
+mark park-pickup
+originate orig-park park 10 5550108
+wait_for '^Event: ParkedCall$'
+originate orig-unpark unpark 3 5550109
+wait_for '^Event: UnParkedCall$'
+wait_idle 30
+
+mark park-timeout
+originate orig-parkto parkto 15 5550110
+wait_for '^Event: ParkedCall$'
+wait_for '^Event: ParkedCallTimeOut$' 15
+wait_idle 30
+
+mark park-giveup
+originate orig-giveup park 4 5550111
+wait_for '^Event: ParkedCall$'
+wait_for '^Event: ParkedCallGiveUp$' 15
+wait_idle 20
+
+mark agent-dump
+queue_add "$DUMP_MEMBER"
+originate orig-dump qdump 15 5550112
+wait_for '^Event: AgentDump$' 20
+wait_idle 30
+queue_remove "$DUMP_MEMBER"
+
 mark end
 send 'Action: Logoff' 'ActionID: logoff'
 for _ in $(seq 1 10); do kill -0 "$READER" 2>/dev/null || break; sleep 0.5; done
@@ -292,6 +347,10 @@ expect agent-logout AgentLogoff Hangup
 expect originate-answered Newchannel OriginateResponse Hangup
 expect originate-failed OriginateResponse
 expect bridged-dial DialBegin DialEnd BridgeEnter BridgeLeave Hangup
+expect park-pickup ParkedCall UnParkedCall Hangup
+expect park-timeout ParkedCall ParkedCallTimeOut Hangup
+expect park-giveup ParkedCall ParkedCallGiveUp Hangup
+expect agent-dump QueueCallerJoin AgentCalled AgentDump QueueCallerLeave
 
 echo "== events per scenario"
 for f in "$OUT"/*.txt; do
