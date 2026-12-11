@@ -169,6 +169,37 @@ class AsteriskCompat
     }
 
     /**
+     * Channel or queue interface to send to Asterisk for a callback agent
+     * channel or device name. Decision D5: without chan_sip (Asterisk 21+)
+     * a SIP/<ext> agent or extension is the chan_pjsip endpoint with the
+     * same name, so SIP/<ext> becomes PJSIP/<ext>. Before 21, and for any
+     * other technology (PJSIP, IAX2, DAHDI, Agent, Local), the value is
+     * returned unchanged.
+     */
+    public function getChannelInterface($sChannel)
+    {
+        if (!$this->_hasChanSip && is_string($sChannel)
+            && preg_match('|^SIP/(.+)$|', $sChannel, $regs))
+            return 'PJSIP/'.$regs[1];
+        return $sChannel;
+    }
+
+    /**
+     * Inverse of getChannelInterface() for names reported by AMI events:
+     * on Asterisk 21+ PJSIP/<name> returns SIP/<name>, the logical name a
+     * SIP-typed agent keeps in the database and in ECCP. Returns NULL before
+     * 21 or when the name is not a PJSIP/ one, so callers try it only as a
+     * fallback after the exact name.
+     */
+    public function getSipAliasForChannel($sChannel)
+    {
+        if (!$this->_hasChanSip && is_string($sChannel)
+            && preg_match('|^PJSIP/(.+)$|', $sChannel, $regs))
+            return 'SIP/'.$regs[1];
+        return NULL;
+    }
+
+    /**
      * Get queue member interface for an Agent-type agent.
      * Asterisk 11:  Agent/XXXX
      * Asterisk 12+: Local/XXXX@agents

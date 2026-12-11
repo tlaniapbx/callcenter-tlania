@@ -1630,6 +1630,15 @@ class ECCPConn
      *
      * @return  VERDADERO en éxito, FALSE en error
      */
+    /* Canal o interfaz que se envía a Asterisk para un agente callback o una
+     * extensión: sin chan_sip (Asterisk 21+) SIP/XXX es PJSIP/XXX (D5).
+     * EN: Channel or interface sent to Asterisk for a callback agent or an
+     * extension: without chan_sip (Asterisk 21+) SIP/XXX is PJSIP/XXX (D5). */
+    private function _canalAsterisk($sCanal)
+    {
+        return is_null($this->_compat) ? $sCanal : $this->_compat->getChannelInterface($sCanal);
+    }
+
     private function _loginAgente($sExtension, $sAgente, $name, $iTimeout)
     {
         $r = NULL;
@@ -1640,7 +1649,7 @@ class ECCPConn
                 // chan_agent (Asterisk 11): Originate directly to AgentLogin application
                 // Asterisk prompts for the password configured in agents.conf
                 $r = $this->_ami->Originate(
-                    $sExtension,                    // channel (SIP/1064)
+                    $this->_canalAsterisk($sExtension), // channel (SIP/1064, PJSIP/1064 on Ast21+)
                     NULL, NULL, NULL,               // exten, context, priority (not used)
                     'AgentLogin',                   // application
                     $agentFields['number'],         // data (agent number)
@@ -1654,7 +1663,7 @@ class ECCPConn
                 // app_agent_pool (Asterisk 12+): Originate call to agent-login context
                 // The agent-login context runs AgentLogin() which does NOT prompt for password
                 $r = $this->_ami->Originate(
-                    $sExtension,                    // channel (SIP/1064)
+                    $this->_canalAsterisk($sExtension), // channel (SIP/1064, PJSIP/1064 on Ast21+)
                     $agentFields['number'],         // exten (agent number)
                     'agent-login',                  // context (runs AgentLogin app)
                     1,                              // priority
@@ -1700,7 +1709,7 @@ class ECCPConn
                 }
                 foreach ($listaColas[$sAgente][0] as $cola) {
                     // Lo saco de todas las colas ...
-                    $r = $this->_ami->QueueRemove($cola, $sAgente);
+                    $r = $this->_ami->QueueRemove($cola, $this->_canalAsterisk($sAgente));
                     if ($r['Response'] != 'Success') {
                         $this->_log->output('WARN: '.__METHOD__.': falla al quitar agente '.
                             $sAgente.' de cola '.$cola.': '.print_r($r, TRUE).
@@ -1710,7 +1719,7 @@ class ECCPConn
                 }
                 foreach ($listaColas[$sAgente][2] as $cola => $penalty) {
                     // Para volverlos a agregar aqui.
-                    $r = $this->_ami->QueueAdd($cola, $sAgente, $penalty, $name);
+                    $r = $this->_ami->QueueAdd($cola, $this->_canalAsterisk($sAgente), $penalty, $name);
                     if ($r['Response'] != 'Success') {
                         $this->_log->output('WARN: '.__METHOD__.': falla al ingresar agente '.
                             $sAgente.' a cola '.$cola.': '.print_r($r, TRUE).
@@ -1826,7 +1835,7 @@ class ECCPConn
             // Remove from all queues
             $listaColas = $this->_tuberia->AMIEventProcess_listarTotalColasTrabajoAgente(array($sAgente));
             foreach ($listaColas[$sAgente][0] as $cola) {
-                $r = $this->_ami->QueueRemove($cola, $sAgente);
+                $r = $this->_ami->QueueRemove($cola, $this->_canalAsterisk($sAgente));
             }
         }
         return $this->Response_LogoutAgentResponse('logged-out');
@@ -4088,7 +4097,7 @@ SQL_INSERTAR_AGENDAMIENTO;
 
                 // For Agent type agents, convert Agent/XXXX to Local/XXXX@agents
                 // because Agent/XXXX is not a valid channel for Originate
-                $sCanalOrigen = $sAgente;
+                $sCanalOrigen = $this->_canalAsterisk($sAgente);
                 if (preg_match('|^Agent/(\d+)$|', $sAgente, $regs)) {
                     $sCanalOrigen = 'Local/'.$regs[1].'@agents';
                 }

@@ -771,9 +771,18 @@ class Llamada
         $this->_timestamp_originateend = $timestamp;
 
         /* No se acepta un canal NULL ni el mismo canal del agente (para
-         * llamadas manuales). */
+         * llamadas manuales). En Asterisk 21+ el canal de un agente SIP/XXX
+         * es PJSIP/XXX-nnnn (decisión D5), por eso también se compara con su
+         * interfaz de cola.
+         * EN: Neither a NULL channel nor the agent's own channel (manual
+         * calls) is accepted. On Asterisk 21+ the channel of a SIP/XXX agent
+         * is PJSIP/XXX-nnnn (decision D5), so its queue interface is also
+         * compared. */
         if (is_null($this->channel) && !is_null($channel) &&
-            (is_null($this->agente_agendado) || strpos($channel, $this->agente_agendado->channel) !== 0)) {
+            (is_null($this->agente_agendado) ||
+                (strpos($channel, $this->agente_agendado->channel) !== 0 &&
+                    ($this->agente_agendado->type == 'Agent' ||
+                        strpos($channel, $this->agente_agendado->getQueueInterface()) !== 0)))) {
             $this->channel = $channel;
         }
 

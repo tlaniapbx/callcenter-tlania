@@ -752,7 +752,12 @@ PETICION_CAMPANIAS_ENTRANTES;
                         // EN: an agent reserved for a scheduled call is offered
                         // to no campaign: the queue's pause takes a cycle to
                         // reach this list.
-                        if (!in_array($normalizedAgent, $this->_reservadosCiclo))
+                        // On Ast21+ a reserved SIP/XXX agent is listed as its
+                        // PJSIP/XXX queue member (decision D5).
+                        $sAliasSip = is_null($this->_compat)
+                            ? NULL : $this->_compat->getSipAliasForChannel($normalizedAgent);
+                        if (!in_array($normalizedAgent, $this->_reservadosCiclo)
+                            && (is_null($sAliasSip) || !in_array($sAliasSip, $this->_reservadosCiclo)))
                             $normalizedAgents[] = $normalizedAgent;
                     }
                     $this->_campaignIntentions[$campaignData['id']] = $normalizedAgents;
@@ -1592,11 +1597,15 @@ SQL_LLAMADA_COLOCADA;
                  * Agent type agents, SIP/XXX or PJSIP/XXX for callback type. The
                  * llamada_agendada context dials this value as-is, and chan_agent
                  * no longer exists since Asterisk 12, so Agent/XXXX must be
-                 * translated to the app_agent_pool interface. */
+                 * translated to the app_agent_pool interface. Without chan_sip
+                 * (Asterisk 21+) SIP/XXX is dialed as PJSIP/XXX (decision D5). */
                 $sCanalMarcarAgente = $tupla['agent'];
-                if (!is_null($this->_compat) &&
-                    preg_match('|^Agent/(\d+)$|', $sCanalMarcarAgente, $regsAgente))
-                    $sCanalMarcarAgente = $this->_compat->getAgentQueueInterface($regsAgente[1]);
+                if (!is_null($this->_compat)) {
+                    if (preg_match('|^Agent/(\d+)$|', $sCanalMarcarAgente, $regsAgente))
+                        $sCanalMarcarAgente = $this->_compat->getAgentQueueInterface($regsAgente[1]);
+                    else
+                        $sCanalMarcarAgente = $this->_compat->getChannelInterface($sCanalMarcarAgente);
+                }
                 $listaVars['AGENTCHANNEL'] = $sCanalMarcarAgente;
                 if (is_null($queue_monitor_format))
                     $queue_monitor_format = $this->_formatoGrabacionCola($infoCampania['queue']);

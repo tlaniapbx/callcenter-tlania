@@ -26,6 +26,7 @@ class ListaAgentes implements IteratorAggregate
 {
     private $_tuberia;
     private $_log;
+    private $_compat = NULL; // AsteriskCompat, for the SIP/ -> PJSIP/ alias (D5)
 
     private $_agentes = array();
     private $_indices = array(
@@ -46,6 +47,8 @@ class ListaAgentes implements IteratorAggregate
     }
 
     function numLlamadas() { return count($this->_agentes); }
+
+    function setCompat($compat) { $this->_compat = $compat; }
 
     function nuevoAgente($idAgente, $iNumero, $sNombre, $bEstatus, $sType)
     {
@@ -73,12 +76,28 @@ class ListaAgentes implements IteratorAggregate
         unset($this->_indices[$sIndice][$key]);
     }
 
-    function buscar($sIndice, $key)
+    function buscar($sIndice, $key, $bExacto = FALSE)
     {
         if (!isset($this->_indices[$sIndice]))
             die(__METHOD__.' - índice no implementado: '.$sIndice);
-        return isset($this->_indices[$sIndice][$key])
-            ? $this->_indices[$sIndice][$key] : NULL;
+        if (isset($this->_indices[$sIndice][$key]))
+            return $this->_indices[$sIndice][$key];
+
+        /* Sin chan_sip (Asterisk 21+) un agente SIP/<ext> se agrega a las
+         * colas como PJSIP/<ext> (decisión D5), así que los eventos AMI lo
+         * reportan con ese nombre. Si no existe un agente con el nombre
+         * PJSIP/<ext> exacto, se prueba el nombre lógico SIP/<ext>.
+         * EN: Without chan_sip (Asterisk 21+) a SIP/<ext> agent is added to
+         * queues as PJSIP/<ext> (decision D5), so AMI events report it under
+         * that name. When no agent has the exact PJSIP/<ext> name, the
+         * logical SIP/<ext> name is tried. $bExacto skips this alias. */
+        if (!$bExacto && !is_null($this->_compat)
+            && ($sIndice == 'agentchannel' || $sIndice == 'extension')) {
+            $sAlias = $this->_compat->getSipAliasForChannel($key);
+            if (!is_null($sAlias) && isset($this->_indices[$sIndice][$sAlias]))
+                return $this->_indices[$sIndice][$sAlias];
+        }
+        return NULL;
     }
 
     function remover(Agente $obj)

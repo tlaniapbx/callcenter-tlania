@@ -174,6 +174,21 @@ class Agente
 
     public function setCompat($compat) { $this->_compat = $compat; }
 
+    /**
+     * Queue member interface of this agent as Asterisk knows it: the
+     * app_agent_pool/chan_agent interface for Agent type, and for callback
+     * agents the channel with SIP/ mapped to PJSIP/ on Asterisk 21+
+     * (decision D5). $this->channel keeps the logical name (SIP/1064) used
+     * by the database, ECCP and the agent index.
+     */
+    public function getQueueInterface()
+    {
+        if (is_null($this->_compat)) return $this->channel;
+        if ($this->type == 'Agent')
+            return $this->_compat->getAgentQueueInterface($this->number);
+        return $this->_compat->getChannelInterface($this->channel);
+    }
+
     private function _nul($i) { return is_null($i) ? '(ninguno/none)' : "$i"; }
 
     public function dump($log)
@@ -421,11 +436,8 @@ class Agente
 
     public function asyncQueuePause($ami, $nstate, $queue = NULL, $reason = '')
     {
-        // For Agent type, derive the correct queue interface from AsteriskCompat
-        $sInterface = $this->channel;
-        if ($this->type == 'Agent' && !is_null($this->_compat)) {
-            $sInterface = $this->_compat->getAgentQueueInterface($this->number);
-        }
+        // Derive the queue interface from AsteriskCompat (Agent type and SIP/ -> PJSIP/)
+        $sInterface = $this->getQueueInterface();
         $ami->asyncQueuePause(
             array($this, '_cb_QueuePause'),
             array($this->channel, $nstate, $reason, $ami),
@@ -744,7 +756,7 @@ class Agente
                 $ami->asyncQueueRemove(
                     array($this, '_cb_QueueRemove'),
                     array($log, $q),
-                    $q, $this->channel);
+                    $q, $this->getQueueInterface());
             }
         }
     }

@@ -300,6 +300,7 @@ class AMIEventProcess extends TuberiaProcess
             }
 
             $this->_compat = new AsteriskCompat($this->_asteriskVersion);
+            $this->_listaAgentes->setCompat($this->_compat);
             $this->_log->output('INFO: Modo de compatibilidad Asterisk: '.
                 ($this->_compat->hasAppAgentPool() ? 'app_agent_pool' : 'chan_agent').
                 ' (versión '.$this->_compat->getVersionString().')'.
@@ -1749,7 +1750,8 @@ class AMIEventProcess extends TuberiaProcess
             // id type number name estatus
             $sAgente = $tupla['type'].'/'.$tupla['number'];
 
-            $a = $this->_listaAgentes->buscar('agentchannel', $sAgente);
+            // Exact lookup: a PJSIP/<ext> agent is never the SIP/<ext> one
+            $a = $this->_listaAgentes->buscar('agentchannel', $sAgente, TRUE);
             if (is_null($a)) {
                 // Agente nuevo por registrar
                 // New agent to register
@@ -2780,7 +2782,8 @@ Uniqueid: 1429642067.241008
                     $this->_log->output("DEBUG: ".__METHOD__.": QueueMemberRemoved({$params['Location']}) todavía quedan colas pendientes, ignorando... | EN: there are still queues pending, ignoring...");
                 }
             } else {
-                $this->_ejecutarLogoffAgente($params['Location'], $a,
+                // $a->channel, not Location: on Ast21+ a SIP/XXX agent's member is PJSIP/XXX
+                $this->_ejecutarLogoffAgente($a->channel, $a,
                     $params['local_timestamp_received'], $params['Event']);
             }
         } else {
@@ -3321,6 +3324,18 @@ Uniqueid: 1429642067.241008
         }
         if (!is_null($r2) && preg_match('|^Agent/\d+$|', $r2[0]) && isset($params['ActualChannel2'])) {
             $r2[0] = $params['ActualChannel2'];
+        }
+
+        /* En Asterisk 21+ el canal de un agente SIP/XXX es PJSIP/XXX-nnnn
+         * (decisión D5). Se usa el nombre lógico del agente encontrado para
+         * que las comparaciones con $agente->channel sigan coincidiendo.
+         * EN: On Asterisk 21+ the channel of a SIP/XXX agent is
+         * PJSIP/XXX-nnnn (decision D5). The logical name of the agent found
+         * is used so comparisons with $agent->channel still match. */
+        foreach (array('r1', 'r2') as $sLado) {
+            if (is_null($$sLado)) continue;
+            $aLado = $this->_listaAgentes->buscar('agentchannel', ${$sLado}[1]);
+            if (!is_null($aLado)) ${$sLado}[1] = $aLado->channel;
         }
 
         // Casos fáciles de decidir
@@ -4237,11 +4252,9 @@ Uniqueid: 1429642067.241008
         /* Verification of agents that are logged in and should have queues,
          * but do not appear in the queue member enumeration. */
         foreach ($this->_listaAgentes as $a) {
-            // Derive queue interface using compat (Agent/XXXX on Ast11, Local/XXXX@agents on Ast12+)
-            $sInterface = $a->channel;
-            if ($a->type == 'Agent' && !is_null($this->_compat)) {
-                $sInterface = $this->_compat->getAgentQueueInterface($a->number);
-            }
+            // Derive queue interface using compat (Agent/XXXX on Ast11, Local/XXXX@agents on Ast12+,
+            // PJSIP/XXX for a SIP/XXX agent on Ast21+)
+            $sInterface = $a->getQueueInterface();
             if (!isset($this->_tmp_estadoAgenteCola[$sInterface])) {
                 $this->_evaluarPertenenciaColas($a, array());
             }
@@ -4303,11 +4316,11 @@ Uniqueid: 1429642067.241008
                                 NULL,
                                 $q, $interface, $p, $a->name, $bAgentePausado, $stateInterface);
                         } else {
-                            // SIP/IAX2/PJSIP: direct channel interface
+                            // SIP/IAX2/PJSIP: direct channel interface (SIP/ -> PJSIP/ on Ast21+)
                             $this->_ami->asyncQueueAdd(
                                 array($this, '_cb_QueueAdd'),
                                 NULL,
-                                $q, $sAgente, $p, $a->name, $bAgentePausado);
+                                $q, $a->getQueueInterface(), $p, $a->name, $bAgentePausado);
                         }
                     }
                 }
@@ -4328,7 +4341,7 @@ Uniqueid: 1429642067.241008
                             $this->_ami->asyncQueueRemove(
                                 array($this, '_cb_QueueRemove'),
                                 NULL,
-                                $q, $sAgente);
+                                $q, $a->getQueueInterface());
                         }
                     }
                 }
