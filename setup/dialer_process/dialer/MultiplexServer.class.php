@@ -181,6 +181,13 @@ class MultiplexServer
                 $bNuevosDatos = TRUE;
             }
             foreach ($this->_conexiones as $sKey => &$conexion) {
+                /* Una conexión cerrada en esta misma pasada (p. ej. por un
+                 * fallo de negociación TLS al aceptarla) queda en FALSE hasta
+                 * el array_filter() de abajo. */
+                /* A connection closed earlier in this same pass (e.g. by a TLS
+                 * negotiation failure when it was accepted) stays FALSE until
+                 * the array_filter() below. */
+                if (!is_array($conexion)) continue;
                 if (in_array($conexion['socket'], $listoEscribir)) {
                     // Escribir lo más que se puede de los datos pendientes por mostrar
                     // Write as much as possible of pending data to display
@@ -193,7 +200,7 @@ class MultiplexServer
                         $bNuevosDatos = TRUE;
                     }
                 }
-                if (in_array($conexion['socket'], $listoLeer)) {
+                if (is_array($conexion) && in_array($conexion['socket'], $listoLeer)) {
                     if (!empty($conexion['handshake_pendiente'])) {
                         // Todavía se está negociando TLS en esta conexión
                         // TLS is still being negotiated on this connection

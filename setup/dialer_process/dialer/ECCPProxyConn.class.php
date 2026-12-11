@@ -54,6 +54,10 @@ class ECCPProxyConn extends MultiplexConn
 
     private $_bFinalizando = FALSE;
 
+    // Asignado por ECCPServer::procesarInicial() al crear la conexión
+    // Set by ECCPServer::procesarInicial() when the connection is created
+    public $DEBUG = FALSE;
+
     function __construct($oMainLog, $tuberia)
     {
         $this->_log = $oMainLog;

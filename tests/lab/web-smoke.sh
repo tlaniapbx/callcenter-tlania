@@ -60,6 +60,8 @@ for m in "${MODULES[@]}"; do
         echo "FAIL $m: HTTP $code, $size bytes"; rc=1
     elif grep -qiE 'Fatal error|Parse error|Uncaught|Warning: |Deprecated: |Notice: ' "$WORK/$m.html"; then
         echo "FAIL $m: PHP error text in the page"; rc=1
+    elif grep -qi 'worker crash' "$WORK/$m.html"; then
+        echo "FAIL $m: ECCP worker crash reported in the page"; rc=1
     elif grep -q 'input_user' "$WORK/$m.html"; then
         echo "FAIL $m: got the login form (session not accepted)"; rc=1
     else

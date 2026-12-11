@@ -1623,6 +1623,7 @@ class ECCPConn
     private function _listarAgentes()
     {
         $sPeticion = "SELECT type, number, name FROM agent WHERE estatus = 'A'";
+        $listaAgentes = array();
         foreach ($this->_db->query($sPeticion) as $tupla) {
             $listaAgentes[$tupla['type'].'/'.$tupla['number']] = $tupla['number'].' - '.$tupla['name'];
         }
