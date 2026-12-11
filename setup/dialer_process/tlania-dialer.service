@@ -28,6 +28,19 @@ Restart=on-failure
 RestartSec=10
 RestartPreventExitStatus=0
 
+# Sandboxing. /usr, /boot, /efi and /etc are read-only for the dialer: it only
+# reads /etc (db.conf, manager.conf, asterisk.conf, the ECCP certificate under
+# /etc/tlania/dialer) and writes dialerd.log and dialerd.pid under
+# /opt/tlania/dialer, which ProtectSystem=full leaves writable. AMI and MariaDB
+# are reached over sockets, so no ReadWritePaths= entry is needed.
+ProtectSystem=full
+# The dialer gets its own /tmp and /var/tmp; it shares no files there with
+# Asterisk or the web modules.
+PrivateTmp=yes
+# The dialer never runs sudo or setuid helpers. callcenter_config starts and
+# stops it through the web user and sudo tlania-service, outside this unit.
+NoNewPrivileges=yes
+
 StandardOutput=journal
 StandardError=journal
 SyslogIdentifier=tlania-dialer
