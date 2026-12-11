@@ -35,8 +35,22 @@
 #                   be updated - see `renew`.
 #   ECCP_SRC_CERT / ECCP_SRC_KEY     source paths for copy/renew (default: the
 #                                    Issabel/Apache certificate below)
+#   ECCP_CERT_DIR                    certificate directory (default:
+#                                    /etc/tlania/dialer on Tlania, detected by
+#                                    /etc/tlania.conf, else /etc/issabel/dialer)
+#   ECCP_DIALER_UNIT                 systemd unit restarted by `renew`
+#                                    (default: tlania-dialer on Tlania, else
+#                                    issabeldialer)
 
-CERT_DIR="/etc/issabel/dialer"
+if [ -f /etc/tlania.conf ]; then
+    DEFAULT_CERT_DIR="/etc/tlania/dialer"
+    DEFAULT_DIALER_UNIT="tlania-dialer"
+else
+    DEFAULT_CERT_DIR="/etc/issabel/dialer"
+    DEFAULT_DIALER_UNIT="issabeldialer"
+fi
+CERT_DIR="${ECCP_CERT_DIR:-$DEFAULT_CERT_DIR}"
+DIALER_UNIT="${ECCP_DIALER_UNIT:-$DEFAULT_DIALER_UNIT}"
 CERT_FILE="$CERT_DIR/eccp.pem"
 KEY_FILE="$CERT_DIR/eccp.key"
 
@@ -187,11 +201,11 @@ do_renew() {
 
     # Put the new certificate into service; the running dialer holds the old one.
     if [ "$ECCP_CERT_NO_RESTART" = "1" ]; then
-        echo -e "${YELLOW}Not restarting (ECCP_CERT_NO_RESTART=1). Restart issabeldialer${NC}"
+        echo -e "${YELLOW}Not restarting (ECCP_CERT_NO_RESTART=1). Restart $DIALER_UNIT${NC}"
         echo -e "${YELLOW}to load the new certificate.${NC}"
-    elif systemctl is-active --quiet issabeldialer 2>/dev/null; then
-        echo "Restarting issabeldialer to load the new certificate..."
-        systemctl restart issabeldialer && echo -e "${GREEN}Dialer restarted${NC}"
+    elif systemctl is-active --quiet "$DIALER_UNIT" 2>/dev/null; then
+        echo "Restarting $DIALER_UNIT to load the new certificate..."
+        systemctl restart "$DIALER_UNIT" && echo -e "${GREEN}Dialer restarted${NC}"
     else
         echo "Dialer is not running; the new certificate loads on its next start."
     fi

@@ -68,7 +68,8 @@ cmd_sync() {
 
 cmd_install() {
     cmd_sync
-    vm "cd $LAB_SRC && bash $LAB_INSTALLER -l 2>&1 | tee /var/log/tlania-callcenter-install.log; exit \${PIPESTATUS[0]}"
+    # The installer appends its own output to /var/log/tlania-callcenter-install.log.
+    vm "cd $LAB_SRC && bash $LAB_INSTALLER -l"
 }
 
 cmd_logs() {

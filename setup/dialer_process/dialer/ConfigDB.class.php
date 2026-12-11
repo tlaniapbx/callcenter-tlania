@@ -30,6 +30,8 @@ define('ASTCONN_CRED_CONF', 1);         // Credenciales provienen de manager.con
                                          // Credentials come from manager.conf
 define('ASTCONN_CRED_DB', 2);           // Credenciales provienen de DB
                                          // Credentials come from DB
+define('ASTCONN_CRED_ARCHIVO', 3);      // Credenciales provienen de dialerd.conf
+                                         // Credentials come from dialerd.conf
 
 /**
  * La clase ConfigDB maneja las claves de configuración obtenidas desde la base
@@ -220,12 +222,24 @@ class ConfigDB
 
     private $_fuenteCredAst = ASTCONN_CRED_DESCONOCIDO;
 
+    // Credenciales AMI de la sección [asterisk] de dialerd.conf, o NULL
+    // AMI credentials from the [asterisk] section of dialerd.conf, or NULL
+    private $_credAstArchivo = NULL;
+
 	// Constructor del objeto de configuración
 	// Constructor of the configuration object
-    function __construct(&$dbConn, &$log)
+    function __construct(&$dbConn, &$log, $infoConfigArchivo = NULL)
     {
         $this->_dbConn = $dbConn;
         $this->_log = $log;
+        if (is_array($infoConfigArchivo) && isset($infoConfigArchivo['asterisk']['astuser']) &&
+            isset($infoConfigArchivo['asterisk']['astpass']) &&
+            $infoConfigArchivo['asterisk']['astuser'] !== '' &&
+            $infoConfigArchivo['asterisk']['astpass'] !== '') {
+            $this->_credAstArchivo = array(
+                (string)$infoConfigArchivo['asterisk']['astuser'],
+                (string)$infoConfigArchivo['asterisk']['astpass']);
+        }
 		$this->leerConfiguracionDesdeDB();
 		$this->limpiarCambios();
     }
@@ -269,17 +283,27 @@ class ConfigDB
             $this->_infoConfig['asterisk']['astuser']['valor_actual'] == '' && 
             $this->_infoConfig['asterisk']['astpass']['valor_actual'] == '') {
 
-            // Base de datos no tiene usuario explícito, se lee de manager.conf
-            // Database has no explicit user, read from manager.conf
-            if ($this->_fuenteCredAst != ASTCONN_CRED_CONF)
-                $log->output("INFO: AMI login no se ha configurado, se busca en configuración de Asterisk... | EN: AMI login not configured, searching in Asterisk configuration...");
-            $amiConfig = $this->_leerConfigManager();
-            if (is_array($amiConfig)) {
+            // Base de datos no tiene usuario explícito: se usa dialerd.conf si
+            // lo define, y si no se lee de manager.conf
+            // Database has no explicit user: use dialerd.conf when it defines
+            // one, otherwise read from manager.conf
+            if (!is_null($this->_credAstArchivo)) {
+                if ($this->_fuenteCredAst != ASTCONN_CRED_ARCHIVO)
+                    $log->output("INFO: usando dialerd.conf para AMI login. | EN: using dialerd.conf for AMI login.");
+                $this->_infoConfig['asterisk']['astuser']['valor_actual'] = $this->_credAstArchivo[0];
+                $this->_infoConfig['asterisk']['astpass']['valor_actual'] = $this->_credAstArchivo[1];
+                $this->_fuenteCredAst = ASTCONN_CRED_ARCHIVO;
+            } else {
                 if ($this->_fuenteCredAst != ASTCONN_CRED_CONF)
-                    $log->output("INFO: usando configuración de Asterisk para AMI login. | EN: using Asterisk configuration for AMI login.");
-                $this->_infoConfig['asterisk']['astuser']['valor_actual'] = $amiConfig[0];
-                $this->_infoConfig['asterisk']['astpass']['valor_actual'] = $amiConfig[1];
-                $this->_fuenteCredAst = ASTCONN_CRED_CONF;
+                    $log->output("INFO: AMI login no se ha configurado, se busca en configuración de Asterisk... | EN: AMI login not configured, searching in Asterisk configuration...");
+                $amiConfig = $this->_leerConfigManager();
+                if (is_array($amiConfig)) {
+                    if ($this->_fuenteCredAst != ASTCONN_CRED_CONF)
+                        $log->output("INFO: usando configuración de Asterisk para AMI login. | EN: using Asterisk configuration for AMI login.");
+                    $this->_infoConfig['asterisk']['astuser']['valor_actual'] = $amiConfig[0];
+                    $this->_infoConfig['asterisk']['astpass']['valor_actual'] = $amiConfig[1];
+                    $this->_fuenteCredAst = ASTCONN_CRED_CONF;
+                }
             }
         } else {
             if ($this->_fuenteCredAst == ASTCONN_CRED_DESCONOCIDO)

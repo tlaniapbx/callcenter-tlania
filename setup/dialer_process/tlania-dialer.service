@@ -1,0 +1,36 @@
+[Unit]
+Description=Tlania Call Center dialer (predictive dialer and ECCP server)
+After=network-online.target mariadb.service asterisk.service
+Wants=network-online.target
+Requires=mariadb.service asterisk.service
+
+[Service]
+# dialerd -d stays in the foreground, so systemd tracks the monitor process
+# directly instead of a fork plus PID file. dialerd still writes dialerd.pid
+# next to the script, which it uses to stop a previous instance.
+Type=simple
+User=asterisk
+Group=asterisk
+WorkingDirectory=/opt/tlania/dialer
+
+Environment="LANG=C.UTF-8"
+Environment="LC_ALL=C.UTF-8"
+
+ExecStart=/usr/bin/php8.4 /opt/tlania/dialer/dialerd -d
+TimeoutStopSec=30
+KillSignal=SIGTERM
+# Only dialerd gets the SIGTERM: it stops HubProcess, which tells every task
+# to finish (agents logged out) before signalling it. The SIGKILL at the
+# timeout still reaches the whole group.
+KillMode=mixed
+
+Restart=on-failure
+RestartSec=10
+RestartPreventExitStatus=0
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=tlania-dialer
+
+[Install]
+WantedBy=multi-user.target

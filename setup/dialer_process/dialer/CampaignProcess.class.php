@@ -156,7 +156,7 @@ class CampaignProcess extends TuberiaProcess
         // Leer el resto de la configuración desde la base de datos
         // Read the rest of the configuration from the database
         try {
-            $this->_configDB = new ConfigDB($this->_db, $this->_log);
+            $this->_configDB = new ConfigDB($this->_db, $this->_log, $infoConfig);
         } catch (PDOException $e) {
             $this->_log->output("FATAL: no se puede leer configuración DB - ".$e->getMessage()." | EN: cannot read DB configuration - ".$e->getMessage());
             return FALSE;

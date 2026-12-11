@@ -1,0 +1,397 @@
+#!/usr/bin/env bash
+# Tlania Call Center installer (Debian 13 / Tlania PBX).
+#
+# Port of build/5.0/install-issabel-callcenter.sh for Tlania: no dnf/rpm/Rocky
+# logic. This iteration installs the dialer path only: dependencies, the
+# call_center database and its callcenter user, the dialer under
+# /opt/tlania/dialer, the ECCP TLS certificate and the tlania-dialer systemd
+# unit. The web modules and the menu are installed by a later iteration.
+#
+# Run with --help for usage. Safe to run again: an existing database, database
+# user, password and certificate are kept.
+set -euo pipefail
+
+PROG="$(basename "$0")"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+LOG_FILE=/var/log/tlania-callcenter-install.log
+DIALER_DIR=/opt/tlania/dialer
+CONF_DIR=/etc/tlania/dialer
+DB_CONF="$CONF_DIR/db.conf"
+ECCP_CERT="$CONF_DIR/eccp.pem"
+ECCP_KEY="$CONF_DIR/eccp.key"
+UNIT_NAME=tlania-dialer
+UNIT_FILE="/etc/systemd/system/$UNIT_NAME.service"
+DB_NAME=call_center
+DB_USER=callcenter
+SUPPORTED_ASTERISK_MAJORS="24"
+PHP_BIN=/usr/bin/php8.4
+APT_DEPS="php8.4-mysql php8.4-mbstring php8.4-xml openssl"
+
+LOCAL_INSTALL=false
+DRY_RUN=false
+
+usage() {
+    cat <<EOF
+Tlania Call Center installer
+
+Usage: $PROG -l [--dry-run]
+       $PROG -h
+
+Options:
+  -l, --local   Install from the checkout this script lives in
+                (the lab places it in /usr/src/callcenter-tlania).
+      --dry-run Run the preflight checks and print what would be done,
+                without changing anything (no packages, files, database,
+                services or log file).
+  -h, --help    Show this help and exit.
+
+Requires root, Debian, Asterisk ${SUPPORTED_ASTERISK_MAJORS}.x and php8.4-cli. Missing
+packages among: ${APT_DEPS} are installed with apt-get.
+
+What it installs (dialer path):
+  - database ${DB_NAME} (schema from setup/call_center.sql, loaded only into
+    an empty database) and user ${DB_USER}@localhost with a random password
+    stored in ${DB_CONF} (root:asterisk 0640);
+  - the dialer in ${DIALER_DIR} (asterisk:asterisk) with a generated
+    dialerd.conf (database and AMI credentials, ECCP certificate paths);
+  - a self-signed ECCP TLS certificate ${ECCP_CERT} if none exists;
+  - the systemd unit ${UNIT_NAME}.service, enabled and (re)started.
+
+Credentials are read at run time from /etc/tlania.conf (mysqlrootpwd,
+amiadminpwd), falling back to /etc/issabel.conf. They are never printed or
+logged. Output is appended to ${LOG_FILE}.
+EOF
+}
+
+# ---------------------------------------------------------------------------
+# Arguments
+# ---------------------------------------------------------------------------
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -l|--local) LOCAL_INSTALL=true ;;
+        --dry-run)  DRY_RUN=true ;;
+        -h|--help)  usage; exit 0 ;;
+        *)
+            echo "Error: unknown option '$1'" >&2
+            echo "Run '$PROG --help' for usage." >&2
+            exit 2
+            ;;
+    esac
+    shift
+done
+
+if [ "$LOCAL_INSTALL" != true ]; then
+    echo "Error: only local installs are supported for now; use -l." >&2
+    echo "Run '$PROG --help' for usage." >&2
+    exit 2
+fi
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+info() { echo "[$(date '+%F %T')] $*"; }
+warn() { echo "[$(date '+%F %T')] WARNING: $*" >&2; }
+die()  { echo "[$(date '+%F %T')] ERROR: $*" >&2; exit 1; }
+
+# In dry-run mode report the action instead of doing it.
+plan() { info "DRY-RUN: would $*"; }
+
+# Value of key $1 in the first readable credentials file, or empty.
+# Files are key=value lines; the value is everything after the first '='.
+read_cred() {
+    local key="$1" f v
+    for f in /etc/tlania.conf /etc/issabel.conf; do
+        [ -r "$f" ] || continue
+        v="$(awk -v k="$key" '
+            { line = $0; sub(/\r$/, "", line) }
+            line ~ "^[[:space:]]*" k "[[:space:]]*=" { sub(/^[^=]*=[[:space:]]*/, "", line); sub(/[[:space:]]+$/, "", line); print line; exit }
+        ' "$f")"
+        if [ -n "$v" ]; then
+            printf '%s' "$v"
+            return 0
+        fi
+    done
+    return 0
+}
+
+# Root access to MariaDB: unix_socket as OS root when possible, otherwise the
+# mysqlrootpwd password through MYSQL_PWD (never on the command line).
+DB_ROOT_MODE=""
+db_root() {
+    if [ "$DB_ROOT_MODE" = socket ]; then
+        mariadb -uroot "$@"
+    else
+        MYSQL_PWD="$MYSQL_ROOT_PWD" mariadb -uroot "$@"
+    fi
+}
+db_query() { db_root -N -B -e "$1"; }
+
+pkg_installed() {
+    [ "$(dpkg-query -W -f='${Status}' "$1" 2>/dev/null)" = "install ok installed" ]
+}
+
+# ---------------------------------------------------------------------------
+# Preflight (read-only)
+# ---------------------------------------------------------------------------
+[ "$(id -u)" -eq 0 ] || die "this installer must be run as root (try: sudo bash $0 -l)"
+
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+SRC_DIALER="$REPO_ROOT/setup/dialer_process/dialer"
+SRC_UNIT="$REPO_ROOT/setup/dialer_process/$UNIT_NAME.service"
+SRC_SQL="$REPO_ROOT/setup/call_center.sql"
+for f in "$SRC_DIALER/dialerd" "$SRC_DIALER/eccp-cert.sh" "$SRC_UNIT" "$SRC_SQL"; do
+    [ -e "$f" ] || die "cannot find $f - is $REPO_ROOT a callcenter-tlania checkout?"
+done
+
+# Log everything from here on (not in dry-run: it must not change the system).
+if [ "$DRY_RUN" != true ]; then
+    touch "$LOG_FILE"
+    chmod 0640 "$LOG_FILE"
+    exec > >(tee -a "$LOG_FILE") 2>&1
+fi
+
+info "Tlania Call Center installer starting (source: $REPO_ROOT, dry-run: $DRY_RUN)"
+
+# Debian
+if [ -r /etc/os-release ]; then
+    # shellcheck disable=SC1091
+    OS_ID="$(. /etc/os-release && echo "${ID:-} ${ID_LIKE:-}")"
+else
+    OS_ID=""
+fi
+case " $OS_ID " in
+    *" debian "*) ;;
+    *) die "this installer supports Debian only (os-release ID: ${OS_ID:-unknown})" ;;
+esac
+[ -f /etc/debian_version ] || die "/etc/debian_version not found: not a Debian system"
+info "OS: Debian $(cat /etc/debian_version)"
+
+# Asterisk version gate
+command -v asterisk >/dev/null 2>&1 || die "asterisk not found"
+AST_VERSION="$(asterisk -V 2>/dev/null | awk '/^Asterisk/ {print $2; exit}')"
+if [ -z "$AST_VERSION" ]; then
+    AST_VERSION="$(asterisk -rx 'core show version' 2>/dev/null | awk '/^Asterisk/ {print $2; exit}')"
+fi
+[ -n "$AST_VERSION" ] || die "cannot detect the Asterisk version"
+AST_MAJOR="${AST_VERSION%%.*}"
+case " $SUPPORTED_ASTERISK_MAJORS " in
+    *" $AST_MAJOR "*) info "Asterisk $AST_VERSION: supported" ;;
+    *) die "Asterisk $AST_VERSION is not supported (supported: ${SUPPORTED_ASTERISK_MAJORS}.x); nothing was changed" ;;
+esac
+
+# PHP CLI
+pkg_installed php8.4-cli || die "php8.4-cli is not installed"
+[ -x "$PHP_BIN" ] || die "$PHP_BIN not found"
+info "PHP: $("$PHP_BIN" -r 'echo PHP_VERSION;')"
+
+# MariaDB client and server
+command -v mariadb >/dev/null 2>&1 || die "mariadb client not found"
+systemctl is-active --quiet mariadb.service || die "mariadb.service is not active"
+id asterisk >/dev/null 2>&1 || die "user asterisk not found"
+
+MISSING_DEPS=""
+for p in $APT_DEPS; do
+    pkg_installed "$p" || MISSING_DEPS="$MISSING_DEPS $p"
+done
+
+# Credentials (D3): never printed, never logged.
+MYSQL_ROOT_PWD="$(read_cred mysqlrootpwd)"
+AMI_ADMIN_PWD="$(read_cred amiadminpwd)"
+if mariadb -uroot -N -B -e 'SELECT 1' >/dev/null 2>&1; then
+    DB_ROOT_MODE=socket
+elif [ -n "$MYSQL_ROOT_PWD" ] && MYSQL_PWD="$MYSQL_ROOT_PWD" mariadb -uroot -N -B -e 'SELECT 1' >/dev/null 2>&1; then
+    DB_ROOT_MODE=password
+else
+    die "cannot connect to MariaDB as root (unix_socket failed and mysqlrootpwd from /etc/tlania.conf or /etc/issabel.conf did not work)"
+fi
+info "MariaDB root access: $DB_ROOT_MODE"
+
+if [ -z "$AMI_ADMIN_PWD" ]; then
+    warn "amiadminpwd not found in /etc/tlania.conf or /etc/issabel.conf; the dialer will read the AMI user from /etc/asterisk/manager.conf"
+elif printf '%s' "$AMI_ADMIN_PWD" | LC_ALL=C grep -q '[^A-Za-z0-9._~+/@%^*()!#,:=-]'; then
+    # dialerd.conf is parsed with parse_ini_file(): quotes, '$', ';', '\',
+    # braces and spaces would be misread, so such a password is not written.
+    warn "amiadminpwd contains characters dialerd.conf cannot hold; the dialer will read the AMI user from /etc/asterisk/manager.conf"
+    AMI_ADMIN_PWD=""
+fi
+
+# ---------------------------------------------------------------------------
+# 1. Dependencies
+# ---------------------------------------------------------------------------
+if [ -n "$MISSING_DEPS" ]; then
+    if [ "$DRY_RUN" = true ]; then
+        plan "apt-get install:$MISSING_DEPS"
+    else
+        info "Installing missing packages:$MISSING_DEPS"
+        export DEBIAN_FRONTEND=noninteractive
+        # shellcheck disable=SC2086
+        apt-get install -y --no-install-recommends $MISSING_DEPS
+    fi
+else
+    info "Dependencies already installed: $APT_DEPS"
+fi
+
+# ---------------------------------------------------------------------------
+# 2. Database and database user
+# ---------------------------------------------------------------------------
+DB_EXISTS="$(db_query "SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name='$DB_NAME'")"
+DB_TABLES="$(db_query "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='$DB_NAME'")"
+USER_EXISTS="$(db_query "SELECT COUNT(*) FROM mysql.user WHERE user='$DB_USER' AND host='localhost'")"
+
+# The stored password, when a previous run left one.
+STORED_PWD=""
+if [ -r "$DB_CONF" ]; then
+    STORED_PWD="$(awk -F= '$1 == "dbpass" { sub(/^[^=]*=/, ""); print; exit }' "$DB_CONF")"
+fi
+
+if [ "$DRY_RUN" = true ]; then
+    if [ "$DB_EXISTS" = 0 ]; then plan "create database $DB_NAME"; else info "Database $DB_NAME exists: kept"; fi
+    if [ "$DB_TABLES" = 0 ]; then plan "load $SRC_SQL into $DB_NAME"; else info "Database $DB_NAME has $DB_TABLES tables: schema not reloaded"; fi
+    if [ "$USER_EXISTS" = 0 ]; then
+        plan "create user $DB_USER@localhost with a random password stored in $DB_CONF"
+    elif [ -z "$STORED_PWD" ]; then
+        plan "set a new random password for the existing $DB_USER@localhost (no $DB_CONF) and store it in $DB_CONF"
+    else
+        info "User $DB_USER@localhost exists with a stored password: kept"
+    fi
+    plan "grant ALL on $DB_NAME.* to $DB_USER@localhost"
+else
+    if [ "$DB_EXISTS" = 0 ]; then
+        info "Creating database $DB_NAME"
+        db_query "CREATE DATABASE IF NOT EXISTS \`$DB_NAME\` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci"
+    else
+        info "Database $DB_NAME exists: kept"
+    fi
+    if [ "$DB_TABLES" = 0 ]; then
+        info "Loading schema $SRC_SQL"
+        db_root "$DB_NAME" < "$SRC_SQL"
+        info "Schema loaded: $(db_query "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='$DB_NAME'") tables"
+    else
+        info "Database $DB_NAME has $DB_TABLES tables: schema not reloaded"
+    fi
+
+    install -d -m 0750 -o root -g asterisk "$CONF_DIR"
+
+    DB_PWD="$STORED_PWD"
+    if [ "$USER_EXISTS" = 0 ]; then
+        DB_PWD="$(openssl rand -hex 24)"
+        info "Creating database user $DB_USER@localhost with a random password"
+        db_root <<<"CREATE USER '$DB_USER'@'localhost' IDENTIFIED BY '$DB_PWD';"
+    elif [ -z "$DB_PWD" ]; then
+        DB_PWD="$(openssl rand -hex 24)"
+        info "Database user $DB_USER@localhost exists but $DB_CONF has no password: setting a new random one"
+        db_root <<<"ALTER USER '$DB_USER'@'localhost' IDENTIFIED BY '$DB_PWD';"
+    else
+        info "Database user $DB_USER@localhost exists with a stored password: kept"
+    fi
+    db_query "GRANT ALL PRIVILEGES ON \`$DB_NAME\`.* TO '$DB_USER'@'localhost'"
+
+    if [ "$DB_PWD" != "$STORED_PWD" ]; then
+        tmp="$(mktemp "$CONF_DIR/.db.conf.XXXXXX")"
+        printf '; Generated by %s. Database credentials of the dialer.\ndbhost=localhost\ndbuser=%s\ndbpass=%s\n' \
+            "$PROG" "$DB_USER" "$DB_PWD" > "$tmp"
+        chown root:asterisk "$tmp"
+        chmod 0640 "$tmp"
+        mv -f "$tmp" "$DB_CONF"
+        info "Stored the database password in $DB_CONF"
+    fi
+    chown root:asterisk "$DB_CONF"
+    chmod 0640 "$DB_CONF"
+
+    # Prove the stored credentials work before handing them to the dialer.
+    MYSQL_PWD="$DB_PWD" mariadb -u"$DB_USER" -N -B -e 'SELECT 1' "$DB_NAME" >/dev/null \
+        || die "login as $DB_USER@localhost with the stored password failed"
+    info "Database login as $DB_USER@localhost verified"
+fi
+
+# ---------------------------------------------------------------------------
+# 3. Dialer files and dialerd.conf
+# ---------------------------------------------------------------------------
+if [ "$DRY_RUN" = true ]; then
+    plan "copy $SRC_DIALER to $DIALER_DIR (asterisk:asterisk), keeping runtime files"
+    plan "generate $DIALER_DIR/dialerd.conf (database, AMI and ECCP settings)"
+else
+    info "Installing the dialer into $DIALER_DIR"
+    install -d -m 0755 /opt/tlania
+    install -d -m 0755 -o asterisk -g asterisk "$DIALER_DIR"
+    # The repository dialerd.conf carries the stock defaults; the deployed one
+    # is generated below.
+    tar -C "$SRC_DIALER" --exclude=./dialerd.conf -cf - . | tar -C "$DIALER_DIR" --no-same-owner -xf -
+    chown -R asterisk:asterisk "$DIALER_DIR"
+    chmod 0755 "$DIALER_DIR/dialerd" "$DIALER_DIR/eccp-cert.sh"
+
+    tmp="$(mktemp "$DIALER_DIR/.dialerd.conf.XXXXXX")"
+    {
+        echo "; Generated by $PROG - changes are overwritten on the next install."
+        echo "[database]"
+        echo "dbhost=localhost"
+        echo "dbuser=$DB_USER"
+        echo "dbpass=$DB_PWD"
+        echo
+        if [ -n "$AMI_ADMIN_PWD" ]; then
+            echo "; AMI login used when the call_center database defines none."
+            echo "[asterisk]"
+            echo "astuser=admin"
+            echo "astpass=\"$AMI_ADMIN_PWD\""
+            echo
+        fi
+        echo "; TLS certificate of the ECCP listener (port 20005)."
+        echo "[eccp]"
+        echo "tls_cert=$ECCP_CERT"
+        echo "tls_key=$ECCP_KEY"
+    } > "$tmp"
+    chown root:asterisk "$tmp"
+    chmod 0640 "$tmp"
+    mv -f "$tmp" "$DIALER_DIR/dialerd.conf"
+    info "Generated $DIALER_DIR/dialerd.conf"
+fi
+
+# ---------------------------------------------------------------------------
+# 4. ECCP TLS certificate
+# ---------------------------------------------------------------------------
+if [ -f "$ECCP_CERT" ] && [ -f "$ECCP_KEY" ]; then
+    info "ECCP certificate $ECCP_CERT exists: kept"
+elif [ "$DRY_RUN" = true ]; then
+    plan "generate a self-signed ECCP certificate with SAN in $ECCP_CERT"
+else
+    info "Generating the ECCP TLS certificate"
+    ECCP_CERT_DIR="$CONF_DIR" ECCP_CERT_MODE=generate-san bash "$DIALER_DIR/eccp-cert.sh" install \
+        || die "could not install the ECCP TLS certificate"
+fi
+if [ "$DRY_RUN" != true ]; then
+    # eccp-cert.sh hands the directory to asterisk; it also holds db.conf.
+    chown root:asterisk "$CONF_DIR"
+    chmod 0750 "$CONF_DIR"
+    runuser -u asterisk -- test -r "$ECCP_KEY" || die "$ECCP_KEY is not readable by asterisk"
+    runuser -u asterisk -- test -r "$DIALER_DIR/dialerd.conf" || die "$DIALER_DIR/dialerd.conf is not readable by asterisk"
+fi
+
+# ---------------------------------------------------------------------------
+# 5. systemd unit
+# ---------------------------------------------------------------------------
+if [ "$DRY_RUN" = true ]; then
+    plan "install $UNIT_FILE, daemon-reload, enable and (re)start $UNIT_NAME"
+else
+    info "Installing $UNIT_FILE"
+    install -m 0644 "$SRC_UNIT" "$UNIT_FILE"
+    systemctl daemon-reload
+    systemctl enable "$UNIT_NAME.service"
+    if systemctl is-active --quiet "$UNIT_NAME.service"; then
+        info "Restarting $UNIT_NAME"
+        systemctl restart "$UNIT_NAME.service"
+    else
+        info "Starting $UNIT_NAME"
+        systemctl start "$UNIT_NAME.service"
+    fi
+    sleep 5
+    systemctl is-active --quiet "$UNIT_NAME.service" || die "$UNIT_NAME did not stay active; see journalctl -u $UNIT_NAME and $DIALER_DIR/dialerd.log"
+    info "$UNIT_NAME is active"
+fi
+
+unset MYSQL_ROOT_PWD AMI_ADMIN_PWD DB_PWD STORED_PWD
+if [ "$DRY_RUN" = true ]; then
+    info "Dry run finished: nothing was changed"
+else
+    info "Tlania Call Center dialer installation finished"
+fi
