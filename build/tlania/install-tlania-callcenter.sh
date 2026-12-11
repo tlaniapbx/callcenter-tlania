@@ -4,8 +4,9 @@
 # Port of build/5.0/install-issabel-callcenter.sh for Tlania: no dnf/rpm/Rocky
 # logic. It installs dependencies, the call_center database and its callcenter
 # user, the dialer under /opt/tlania/dialer, the ECCP TLS certificate, the
-# tlania-dialer systemd unit, the web modules under /var/www/html/modules and
-# the Call Center menu.
+# tlania-dialer systemd unit, the web modules under /var/www/html/modules,
+# the Call Center menu and the Apache snippet that serves the agent console
+# Server-Sent Events (conf-available/tlania-callcenter-sse.conf, a2enconf).
 #
 # Run with --help for usage. Safe to run again: an existing database, database
 # user, password and certificate are kept.
@@ -32,6 +33,10 @@ WEB_MODULES_DIR=/var/www/html/modules
 # --check) for one whose package dpkg-query does not know, as with -l.
 MODULE_STAGE_DIR=/usr/share/tlania/callcenter
 MENU_MERGE=/usr/bin/tlania-menumerge
+# Apache snippet for the agent console Server-Sent Events (setup/tlania-sse.conf).
+SSE_CONF_NAME=tlania-callcenter-sse
+SSE_CONF="/etc/apache2/conf-available/$SSE_CONF_NAME.conf"
+SSE_LINK="/etc/apache2/conf-enabled/$SSE_CONF_NAME.conf"
 DB_NAME=call_center
 DB_USER=callcenter
 SUPPORTED_ASTERISK_MAJORS="22 24"
@@ -87,7 +92,15 @@ What it installs (dialer path):
     other files there are left untouched;
   - menu.xml, module.conf and VERSION in ${MODULE_STAGE_DIR}, and the
     Call Center menu merged into the framework menu with ${MENU_MERGE}
-    (existing menu entries are updated, not duplicated).
+    (existing menu entries are updated, not duplicated);
+  - the Apache snippet ${SSE_CONF} (from
+    setup/tlania-sse.conf, copied only when its content changed), enabled
+    with a2enconf, with the proxy and proxy_fcgi modules enabled when
+    missing. It sends index.php?serverevents=true (agent console) to a
+    php-fpm worker on /run/php/tlania-fpm.sock that flushes every event.
+    apache2 is reloaded only when something changed and
+    'apache2ctl configtest' passes; on a failed configtest the previous
+    state is restored, an ERR line is printed and the install goes on.
 
 Credentials are read at run time from /etc/tlania.conf (mysqlrootpwd,
 amiadminpwd), falling back to /etc/issabel.conf. They are never printed or
@@ -122,6 +135,7 @@ fi
 # Helpers
 # ---------------------------------------------------------------------------
 info() { echo "[$(date '+%F %T')] $*"; }
+err()  { echo "[$(date '+%F %T')] ERR: $*" >&2; }
 warn() { echo "[$(date '+%F %T')] WARNING: $*" >&2; }
 die()  { echo "[$(date '+%F %T')] ERROR: $*" >&2; exit 1; }
 
@@ -175,8 +189,9 @@ SRC_SQL="$REPO_ROOT/setup/call_center.sql"
 SRC_MODULES="$REPO_ROOT/modules"
 SRC_MENU="$REPO_ROOT/menu.xml"
 SRC_VERSION="$REPO_ROOT/VERSION"
+SRC_SSE="$REPO_ROOT/setup/tlania-sse.conf"
 for f in "$SRC_DIALER/dialerd" "$SRC_DIALER/eccp-cert.sh" "$SRC_DIALER/PBXConfig.class.php" "$SRC_UNIT" "$SRC_HELPER" "$SRC_SQL" \
-         "$SRC_MODULES/agent_console/index.php" "$SRC_MENU" "$SRC_VERSION"; do
+         "$SRC_MODULES/agent_console/index.php" "$SRC_MENU" "$SRC_VERSION" "$SRC_SSE"; do
     [ -e "$f" ] || die "cannot find $f - is $REPO_ROOT a callcenter-tlania checkout?"
 done
 
@@ -719,6 +734,118 @@ else
 
     info "Merging the Call Center menu"
     "$MENU_MERGE" "$MODULE_STAGE_DIR/menu.xml" || die "$MENU_MERGE $MODULE_STAGE_DIR/menu.xml failed"
+fi
+
+# ---------------------------------------------------------------------------
+# 10. Apache snippet for the agent console Server-Sent Events
+# ---------------------------------------------------------------------------
+# Tlania sends *.php to the "tlania" php-fpm pool (conf-available/tlania.conf).
+# The snippet adds a named worker on the same socket with flushpackets=on and
+# a one-hour timeout, used only for index.php?serverevents=true, so the agent
+# console events are not buffered or cut by the default handler. A failure
+# here is reported with an ERR line and does not stop the install: the rest of
+# the module works without it.
+SSE_MODS_MISSING=""
+for mod in proxy proxy_fcgi; do
+    [ -e "/etc/apache2/mods-enabled/$mod.load" ] || SSE_MODS_MISSING="$SSE_MODS_MISSING $mod"
+done
+SSE_CONF_STATE=unchanged
+if [ ! -f "$SSE_CONF" ]; then
+    SSE_CONF_STATE=new
+elif ! cmp -s "$SRC_SSE" "$SSE_CONF"; then
+    SSE_CONF_STATE=changed
+fi
+SSE_ENABLED=false
+[ -e "$SSE_LINK" ] && SSE_ENABLED=true
+
+if ! command -v a2enconf >/dev/null 2>&1 || ! command -v apache2ctl >/dev/null 2>&1; then
+    err "a2enconf or apache2ctl not found: $SSE_CONF not installed (agent console events will be buffered)"
+elif [ "$DRY_RUN" = true ]; then
+    if [ -n "$SSE_MODS_MISSING" ]; then plan "a2enmod$SSE_MODS_MISSING"; else info "Apache modules proxy and proxy_fcgi already enabled"; fi
+    if [ "$SSE_CONF_STATE" = unchanged ]; then
+        info "SSE conf $SSE_CONF unchanged"
+    else
+        plan "install $SRC_SSE as $SSE_CONF ($SSE_CONF_STATE)"
+    fi
+    if [ "$SSE_ENABLED" = true ]; then info "SSE conf $SSE_CONF_NAME already enabled"; else plan "a2enconf $SSE_CONF_NAME"; fi
+    if [ -n "$SSE_MODS_MISSING" ] || [ "$SSE_CONF_STATE" != unchanged ] || [ "$SSE_ENABLED" != true ]; then
+        plan "run 'apache2ctl configtest' and 'systemctl reload apache2' (restore the previous state if configtest fails)"
+    else
+        info "SSE step: nothing to change, apache2 would not be reloaded"
+    fi
+else
+    info "Installing the agent console SSE Apache snippet ($SSE_CONF)"
+    sse_bak=""
+    sse_mods_enabled=""
+    sse_enabled_now=false
+    sse_ok=true
+    if [ "$SSE_CONF_STATE" = changed ]; then
+        sse_bak="$(mktemp /etc/apache2/conf-available/.$SSE_CONF_NAME.conf.bak.XXXXXX)"
+        cp -a "$SSE_CONF" "$sse_bak"
+    fi
+    if [ "$SSE_CONF_STATE" != unchanged ]; then
+        tmp="$(mktemp /etc/apache2/conf-available/.$SSE_CONF_NAME.conf.XXXXXX)"
+        cp "$SRC_SSE" "$tmp"
+        chmod 0644 "$tmp"
+        mv -f "$tmp" "$SSE_CONF"
+        info "SSE conf $SSE_CONF $SSE_CONF_STATE: installed"
+    else
+        info "SSE conf $SSE_CONF unchanged"
+    fi
+    for mod in $SSE_MODS_MISSING; do
+        if a2enmod -q "$mod" >/dev/null; then
+            sse_mods_enabled="$sse_mods_enabled $mod"
+            info "Enabled Apache module $mod"
+        else
+            err "a2enmod $mod failed"
+            sse_ok=false
+        fi
+    done
+    if [ "$SSE_ENABLED" = true ]; then
+        info "SSE conf $SSE_CONF_NAME already enabled"
+    elif a2enconf -q "$SSE_CONF_NAME" >/dev/null; then
+        sse_enabled_now=true
+        info "Enabled $SSE_CONF_NAME (a2enconf)"
+    else
+        err "a2enconf $SSE_CONF_NAME failed"
+        sse_ok=false
+    fi
+
+    if [ "$SSE_CONF_STATE" = unchanged ] && [ -z "$sse_mods_enabled" ] && [ "$sse_enabled_now" = false ] && [ "$sse_ok" = true ]; then
+        info "SSE step: nothing changed, apache2 not reloaded"
+    else
+        sse_test_rc=0
+        if [ "$sse_ok" = true ]; then
+            sse_test="$(apache2ctl configtest 2>&1)" || sse_test_rc=$?
+        else
+            sse_test_rc=1
+            sse_test="(skipped: a2enmod or a2enconf failed)"
+        fi
+        if [ "$sse_test_rc" -eq 0 ]; then
+            info "apache2ctl configtest: $(tail -n1 <<<"$sse_test")"
+            if systemctl is-active --quiet apache2.service; then
+                if systemctl reload apache2.service; then
+                    info "apache2 reloaded"
+                else
+                    err "systemctl reload apache2 failed; see journalctl -u apache2"
+                fi
+            else
+                warn "apache2 is not active: not reloaded (the snippet applies at its next start)"
+            fi
+        else
+            printf '%s\n' "$sse_test" | sed 's/^/  apache2ctl: /' >&2
+            if [ "$sse_enabled_now" = true ]; then a2disconf -q "$SSE_CONF_NAME" >/dev/null || true; fi
+            for mod in $sse_mods_enabled; do a2dismod -q -f "$mod" >/dev/null || true; done
+            if [ -n "$sse_bak" ]; then
+                mv -f "$sse_bak" "$SSE_CONF"
+                sse_bak=""
+            elif [ "$SSE_CONF_STATE" = new ]; then
+                rm -f "$SSE_CONF"
+            fi
+            err "apache2ctl configtest failed with the SSE snippet: previous Apache state restored, apache2 not reloaded; agent console events may be buffered"
+        fi
+    fi
+    if [ -n "$sse_bak" ]; then rm -f "$sse_bak"; fi
 fi
 
 unset MYSQL_ROOT_PWD AMI_ADMIN_PWD DB_PWD STORED_PWD
