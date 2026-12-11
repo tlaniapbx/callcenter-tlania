@@ -82,6 +82,7 @@ function listCampaign($pDB, $smarty, $module_name, $local_templates_dir)
 {
     global $arrLang;
     $arrData = array();
+    $arrCampaign = NULL;
     $oCampaign = new paloSantoIncomingCampaign($pDB);
 
     // Recoger ID de campaña para operación
@@ -139,7 +140,7 @@ function listCampaign($pDB, $smarty, $module_name, $local_templates_dir)
     $total = $oCampaign->countCampaigns($sEstado);
     if (is_null($total)) {
         $smarty->assign("mb_title", _tr('Read Error'));
-        $smarty->assign("mb_message", _tr('Unable to count campaigns').' - '.$arrCampaign->errMsg);
+        $smarty->assign("mb_message", _tr('Unable to count campaigns').' - '.$oCampaign->errMsg);
         $total = 0;
     } else {
         $oGrid->setTotal($total);
@@ -147,7 +148,7 @@ function listCampaign($pDB, $smarty, $module_name, $local_templates_dir)
         $arrCampaign = $oCampaign->getCampaigns($oGrid->getLimit(), $offset, NULL, $sEstado);
         if (is_null($arrCampaign)) {
             $smarty->assign("mb_title", _tr('Read Error'));
-            $smarty->assign("mb_message", _tr('Unable to read campaigns').' - '.$arrCampaign->errMsg);
+            $smarty->assign("mb_message", _tr('Unable to read campaigns').' - '.$oCampaign->errMsg);
         }
     }
 
@@ -641,7 +642,7 @@ function getFormCampaign($arrDataQueues, $arrSelectForm, $arrSelectFormElegidos,
 // TODO: validar esta funcion para verificar para qué es necesario escapar.
 function adaptar_formato_rte($strText) {
     //returns safe code for preloading in the RTE
-    $tmpString = $strText;
+    $tmpString = (string)$strText;
 
     //convert all types of single quotes
     $tmpString = str_replace(chr(145), chr(39), $tmpString);
@@ -693,7 +694,7 @@ function displayCampaignCSV($pDB, $smarty, $module_name, $local_templates_dir)
     }
 
     $errMsg = NULL;
-    $datosCampania =& $oCamp->getCompletedCampaignData($id_campaign);
+    $datosCampania = $oCamp->getCompletedCampaignData($id_campaign);
     if (is_null($datosCampania)) {
         print $oCamp->errMsg;
     } else {

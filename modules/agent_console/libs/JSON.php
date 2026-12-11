@@ -114,6 +114,11 @@ define('SERVICES_JSON_SUPPRESS_ERRORS', 32);
  */
 class Services_JSON
 {
+    /**
+     * Object behavior flags (SERVICES_JSON_LOOSE_TYPE, SERVICES_JSON_SUPPRESS_ERRORS)
+     */
+    public $use = 0;
+
    /**
     * constructs a new JSON instance
     *
@@ -463,7 +468,7 @@ class Services_JSON
                 // eliminate multi-line comments in '/* ... */' form, at end of string
                 '#/\*(.+)\*/\s*$#Us'
 
-            ), '', $str);
+            ), '', (string)$str);
 
         // eliminate extraneous space
         return trim($str);
@@ -761,46 +766,43 @@ class Services_JSON
     }
 
     /**
-     * @todo Ultimately, this should just call PEAR::isError()
+     * Tells whether a value returned by encode() is an error object.
+     * Native check, no external error base class is needed.
      */
-    function isError($data, $code = null)
+    static function isError($data, $code = null)
     {
-        if (class_exists('pear')) {
-            return PEAR::isError($data, $code);
-        } elseif (is_object($data) && (get_class($data) == 'services_json_error' ||
-                                 is_subclass_of($data, 'services_json_error'))) {
-            return true;
+        if (!($data instanceof Services_JSON_Error)) {
+            return false;
         }
-
-        return false;
+        return is_null($code) || $data->getCode() == $code;
     }
 }
 
-if (class_exists('PEAR_Error')) {
+/**
+ * Error object returned by Services_JSON::encode() when a value can not be
+ * encoded (standalone, keeps the getMessage()/getCode() accessors).
+ */
+class Services_JSON_Error
+{
+    protected $message;
+    protected $code;
 
-    class Services_JSON_Error extends PEAR_Error
+    function __construct($message = 'unknown error', $code = null,
+                                 $mode = null, $options = null, $userinfo = null)
     {
-        function __construct($message = 'unknown error', $code = null,
-                                     $mode = null, $options = null, $userinfo = null)
-        {
-            parent::__construct($message, $code, $mode, $options, $userinfo);
-        }
+        $this->message = $message;
+        $this->code = $code;
     }
 
-} else {
-
-    /**
-     * @todo Ultimately, this class shall be descended from PEAR_Error
-     */
-    class Services_JSON_Error
+    function getMessage()
     {
-        function __construct($message = 'unknown error', $code = null,
-                                     $mode = null, $options = null, $userinfo = null)
-        {
-
-        }
+        return $this->message;
     }
 
+    function getCode()
+    {
+        return $this->code;
+    }
 }
     
 ?>

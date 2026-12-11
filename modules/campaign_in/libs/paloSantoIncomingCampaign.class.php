@@ -143,7 +143,7 @@ SQL_CAMPANIAS;
             array_push($paramSQL, $limit, $offset);
         }
 
-        $recordset =& $this->_DB->fetchTable($sPeticionSQL, true, $paramSQL);
+        $recordset = $this->_DB->fetchTable($sPeticionSQL, true, $paramSQL);
         if (!is_array($recordset)) {
             $this->errMsg = $this->_DB->errMsg;
             return NULL;
@@ -248,7 +248,7 @@ SQL_CAMPANIAS;
 
         // Verificar que el nombre de la campaña es único
         // EN: Verify that the campaign name is unique
-        $tupla =& $this->_DB->getFirstRowQuery('SELECT COUNT(*) FROM campaign_entry WHERE name = ?', FALSE, array($sNombre));
+        $tupla = $this->_DB->getFirstRowQuery('SELECT COUNT(*) FROM campaign_entry WHERE name = ?', FALSE, array($sNombre));
         if (is_array($tupla) && $tupla[0] > 0) {
             // Ya existe una campaña duplicada
             // EN: A duplicate campaign already exists
@@ -291,7 +291,7 @@ SQL_CAMPANIAS;
         // Leer el ID insertado por la operación
         // EN: Read the ID inserted by the operation
         $sPeticionSQL = 'SELECT LAST_INSERT_ID()';
-        $tupla =& $this->_DB->getFirstRowQuery($sPeticionSQL);
+        $tupla = $this->_DB->getFirstRowQuery($sPeticionSQL);
         if (!is_array($tupla)) {
             $this->errMsg = $this->_DB->errMsg;
             return NULL;
@@ -442,7 +442,7 @@ SQL_CAMPANIAS;
 
         // Verificar que el nombre de la campaña es único
         // EN: Verify that the campaign name is unique
-        $tupla =& $this->_DB->getFirstRowQuery('SELECT COUNT(*) FROM campaign_entry WHERE name = ? AND id <> ?', FALSE, array($sNombre, $idCampaign));
+        $tupla = $this->_DB->getFirstRowQuery('SELECT COUNT(*) FROM campaign_entry WHERE name = ? AND id <> ?', FALSE, array($sNombre, $idCampaign));
         if (is_array($tupla) && $tupla[0] > 0) {
             // Ya existe una campaña duplicada
             // EN: A duplicate campaign already exists

@@ -100,7 +100,7 @@ class Agentes
         $sQuery = 
             "SELECT id, number, name, password, estatus, eccp_password ".
             "FROM agent $sWhere ORDER BY number";
-        $arr_result =& $this->_DB->fetchTable($sQuery, true, $paramQuery);
+        $arr_result = $this->_DB->fetchTable($sQuery, true, $paramQuery);
         if (is_array($arr_result)) {
             if (is_null($id) || count($arr_result) <= 0) {
                 return $arr_result;
