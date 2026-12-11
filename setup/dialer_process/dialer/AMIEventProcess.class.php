@@ -2538,8 +2538,21 @@ Uniqueid: 1429642067.241008
 
                 if (strpos($params['Destination'], 'Local/') !== 0) {
                     if (is_null($llamada->actualchannel)) {
-                        // Primer Dial observado, se asigna directamente
-                        $this->_asignarCanalRemotoReal($params, $llamada);
+                        /* Primer Dial observado, se asigna directamente, salvo
+                         * que sea la cola (o llamada_agendada) marcando a un
+                         * agente logoneado: ese canal es el del agente, no el
+                         * del cliente, y hold/transfer actuarían sobre él.
+                         * EN: First Dial seen, assigned directly, unless it is
+                         * the queue (or llamada_agendada) dialing a logged-in
+                         * agent: that channel is the agent's, not the
+                         * customer's, and hold/transfer would act on it. */
+                        if ($this->_esCanalAgenteLogoneado($params['Destination'])) {
+                            if ($this->DEBUG) {
+                                $this->_log->output('DEBUG: '.__METHOD__.': canal marcado es agente, no es canal remoto. | EN: dialed channel is an agent, not the remote channel.');
+                            }
+                        } else {
+                            $this->_asignarCanalRemotoReal($params, $llamada);
+                        }
                     } elseif ($llamada->actualchannel != $params['Destination']) {
 
                         /* Es posible que el plan de marcado haya colgado por congestión
@@ -2590,6 +2603,17 @@ Uniqueid: 1429642067.241008
         }
 
         return FALSE;
+    }
+
+    /* Indica si el canal (TECH/ext o TECH/ext-nnnn) pertenece a un agente
+     * logoneado. EN: Whether the channel (TECH/ext or TECH/ext-nnnn) belongs
+     * to a logged-in agent. */
+    private function _esCanalAgenteLogoneado($sCanal)
+    {
+        $regs = NULL;
+        if (!preg_match('|^(\w+/\w+)(\-\w+)?$|', $sCanal, $regs)) return FALSE;
+        $a = $this->_listaAgentes->buscar('agentchannel', $regs[1]);
+        return (!is_null($a) && $a->estado_consola == 'logged-in');
     }
 
     private function _asignarCanalRemotoReal(&$params, $llamada)

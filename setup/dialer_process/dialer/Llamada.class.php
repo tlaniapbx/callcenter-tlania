@@ -981,6 +981,13 @@ class Llamada
             && $sRemChannel != $this->actualchannel) {
             $sRemChannel = $this->actualchannel;
         }
+        /* Sin un Dial a un canal real (p.ej. el cliente llega por un canal
+         * Local) el canal remoto del enlace es el que hold/transfer manipulan.
+         * EN: Without a Dial to a real channel (e.g. the customer arrives on a
+         * Local channel) the remote channel of the link is the one hold and
+         * transfer act on. */
+        if (is_null($this->actualchannel) && !is_null($sRemChannel))
+            $this->actualchannel = $sRemChannel;
 
         $paramActualizar = array(
             'tipo_llamada'          =>  $this->tipo_llamada,
