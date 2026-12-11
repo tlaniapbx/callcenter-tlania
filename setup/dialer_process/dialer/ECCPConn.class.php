@@ -1529,34 +1529,10 @@ class ECCPConn
     // TODO: encontrar manera elegante de tener una sola definición
     private function _abrirConexionFreePBX()
     {
-        $sNombreConfig = '/etc/amportal.conf';  // TODO: vale la pena poner esto en config?
-
-        // De algunas pruebas se desprende que parse_ini_file no puede parsear
-        // /etc/amportal.conf, de forma que se debe abrir directamente.
-        $dbParams = array();
-        $hConfig = fopen($sNombreConfig, 'r');
-        if (!$hConfig) {
-            $this->_log->output('ERR: no se puede abrir archivo '.$sNombreConfig.' para lectura de parámetros FreePBX. | EN: cannot open file '.$sNombreConfig.' for FreePBX parameter reading.');
-            return NULL;
-        }
-        while (!feof($hConfig)) {
-            $sLinea = fgets($hConfig);
-            if ($sLinea === FALSE) break;
-            $sLinea = trim($sLinea);
-            if ($sLinea == '') continue;
-            if ($sLinea[0] == '#') continue;
-
-            $regs = NULL;
-            if (preg_match('/^([[:alpha:]]+)[[:space:]]*=[[:space:]]*(.*)$/', $sLinea, $regs)) switch ($regs[1]) {
-            case 'AMPDBHOST':
-            case 'AMPDBUSER':
-            case 'AMPDBENGINE':
-            case 'AMPDBPASS':
-                $dbParams[$regs[1]] = $regs[2];
-                break;
-            }
-        }
-        fclose($hConfig); unset($hConfig);
+        // Credenciales FreePBX leídas por el lector compartido (Tlania e Issabel).
+        // FreePBX credentials read through the shared reader (Tlania and Issabel).
+        $sNombreConfig = PBXConfig::describeFiles();
+        $dbParams = PBXConfig::freePBXDBParams();
 
         // Abrir la conexión a la base de datos, si se tienen todos los parámetros
         if (count($dbParams) < 4) {

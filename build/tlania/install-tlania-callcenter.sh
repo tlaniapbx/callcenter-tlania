@@ -168,7 +168,7 @@ SRC_SQL="$REPO_ROOT/setup/call_center.sql"
 SRC_MODULES="$REPO_ROOT/modules"
 SRC_MENU="$REPO_ROOT/menu.xml"
 SRC_VERSION="$REPO_ROOT/VERSION"
-for f in "$SRC_DIALER/dialerd" "$SRC_DIALER/eccp-cert.sh" "$SRC_UNIT" "$SRC_SQL" \
+for f in "$SRC_DIALER/dialerd" "$SRC_DIALER/eccp-cert.sh" "$SRC_DIALER/PBXConfig.class.php" "$SRC_UNIT" "$SRC_SQL" \
          "$SRC_MODULES/agent_console/index.php" "$SRC_MENU" "$SRC_VERSION"; do
     [ -e "$f" ] || die "cannot find $f - is $REPO_ROOT a callcenter-tlania checkout?"
 done

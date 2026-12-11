@@ -1990,11 +1990,11 @@ PETICION_LLAMADAS_AGENTE;
     /**
      * Procedimiento que lee las propiedades del trunk indicado a partir de la
      * base de datos de FreePBX. Este procedimiento puede tomar algo de tiempo,
-     * porque se requiere la información de /etc/amportal.conf para obtener las
+     * porque se requiere la información de /etc/amportal.conf (vía PBXConfig) para obtener las
      * credenciales para conectarse a la base de datos.
      * Procedure that reads the properties of the indicated trunk from the FreePBX
      * database. This procedure may take some time because it requires information
-     * from /etc/amportal.conf to obtain credentials to connect to the database.
+     * from /etc/amportal.conf (through PBXConfig) to obtain credentials to connect to the database.
      *
      * @param   string  $sTrunk     Trunk sobre la cual leer información de DB
      *                             Trunk from which to read DB information
@@ -2154,37 +2154,10 @@ PETICION_LLAMADAS_AGENTE;
     // TODO: find an elegant way to have a single definition
     private function _abrirConexionFreePBX()
     {
-        $sNombreConfig = '/etc/amportal.conf';  // TODO: vale la pena poner esto en config?
-                                                // TODO: is it worth putting this in config?
-
-        // De algunas pruebas se desprende que parse_ini_file no puede parsear
-        // /etc/amportal.conf, de forma que se debe abrir directamente.
-        // Some tests show that parse_ini_file cannot parse /etc/amportal.conf,
-        // so it must be opened directly.
-        $dbParams = array();
-        $hConfig = fopen($sNombreConfig, 'r');
-        if (!$hConfig) {
-            $this->_log->output('ERR: no se puede abrir archivo '.$sNombreConfig.' para lectura de parámetros FreePBX. | EN: cannot open file '.$sNombreConfig.' for FreePBX parameter reading.');
-            return NULL;
-        }
-        while (!feof($hConfig)) {
-            $sLinea = fgets($hConfig);
-            if ($sLinea === FALSE) break;
-            $sLinea = trim($sLinea);
-            if ($sLinea == '') continue;
-            if ($sLinea[0] == '#') continue;
-
-            $regs = NULL;
-            if (preg_match('/^([[:alpha:]]+)[[:space:]]*=[[:space:]]*(.*)$/', $sLinea, $regs)) switch ($regs[1]) {
-            case 'AMPDBHOST':
-            case 'AMPDBUSER':
-            case 'AMPDBENGINE':
-            case 'AMPDBPASS':
-                $dbParams[$regs[1]] = $regs[2];
-                break;
-            }
-        }
-        fclose($hConfig); unset($hConfig);
+        // Credenciales FreePBX leídas por el lector compartido (Tlania e Issabel).
+        // FreePBX credentials read through the shared reader (Tlania and Issabel).
+        $sNombreConfig = PBXConfig::describeFiles();
+        $dbParams = PBXConfig::freePBXDBParams();
 
         // Abrir la conexión a la base de datos, si se tienen todos los parámetros
         // Open database connection if all parameters are available
