@@ -20,9 +20,11 @@
   | The Initial Developer of the Original Code is PaloSanto Solutions    |
   +----------------------------------------------------------------------+
   $Id: default.conf.php,v 1.1.1.1 2009/07/27 09:10:19 dlopez Exp $ */
+
+require_once __DIR__.'/../../agent_console/libs/callcenter_db.lib.php';
 global $arrConfModule;
 
 $arrConfModule['module_name']       = 'rep_agents_monitoring';
 $arrConfModule['templates_dir']     = 'themes';
-$arrConfModule['cadena_dsn'] = 'mysql://callcenter:callcenter@localhost/call_center';
+$arrConfModule['cadena_dsn'] = callcenter_dsn();
 ?>

@@ -92,11 +92,15 @@ function obtenerClaveConocidaMySQL($sNombreUsuario, $ruta_base='')
     require_once $ruta_base.'libs/paloSantoConfig.class.php';
     switch ($sNombreUsuario) {
     case 'root':
-        $pConfig = new paloConfig("/etc", "issabel.conf", "=", "[[:space:]]*=[[:space:]]*");
-        $listaParam = $pConfig->leer_configuracion(FALSE);
-        if (isset($listaParam['mysqlrootpwd'])) 
-            return $listaParam['mysqlrootpwd']['valor'];
-        else return 'iSsAbEl.2o17'; // Compatibility for updates where /etc/issabel.conf is not available
+        // EN: Tlania keeps mysqlrootpwd in /etc/tlania.conf, Issabel in
+        // /etc/issabel.conf. No hardcoded fallback password.
+        foreach (array('tlania.conf', 'issabel.conf') as $sArchivo) {
+            if (!is_readable("/etc/$sArchivo")) continue;
+            $pConfig = new paloConfig("/etc", $sArchivo, "=", "[[:space:]]*=[[:space:]]*");
+            $listaParam = $pConfig->leer_configuracion(FALSE);
+            if (isset($listaParam['mysqlrootpwd']))
+                return $listaParam['mysqlrootpwd']['valor'];
+        }
         break;
     case 'asteriskuser':
         $pConfig = new paloConfig("/etc", "amportal.conf", "=", "[[:space:]]*=[[:space:]]*");
@@ -456,6 +460,34 @@ function _cc_debug_attach_json(&$response)
 
     $response['_cc_debug'] = $GLOBALS['_CC_DEBUG_MESSAGES'];
     $GLOBALS['_CC_DEBUG_MESSAGES'] = array();
+}
+}
+/**
+ * Framework user and ACL database across framework flavors: Tlania keeps
+ * them in $_SESSION['tlania_user'] and $arrConf['tlania_dsn'], Issabel in
+ * $_SESSION['issabel_user'] and $arrConf['issabel_dsn'].
+ *
+ * ES: Usuario del framework y base ACL en Tlania (tlania_*) e Issabel (issabel_*).
+ */
+if (!function_exists('callcenter_framework_user')) {
+function callcenter_framework_user()
+{
+    foreach (array('tlania_user', 'issabel_user') as $k) {
+        if (isset($_SESSION[$k]) && is_string($_SESSION[$k]) && trim($_SESSION[$k]) !== '')
+            return $_SESSION[$k];
+    }
+    return NULL;
+}
+}
+
+if (!function_exists('callcenter_acl_dsn')) {
+function callcenter_acl_dsn()
+{
+    global $arrConf;
+    foreach (array('tlania_dsn', 'issabel_dsn') as $k) {
+        if (isset($arrConf[$k]['acl'])) return $arrConf[$k]['acl'];
+    }
+    return NULL;
 }
 }
 ?>

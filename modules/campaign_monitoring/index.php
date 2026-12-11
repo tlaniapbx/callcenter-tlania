@@ -299,9 +299,7 @@ function manejarMonitoreo_getAgentLastCalls($module_name, $smarty, $sDirLocalPla
     // dispatcher already authorizes module access, but the session may have
     // expired between client requests, and the client expects the
     // ERROR_SESSION contract to return to the login page.
-    if (!isset($_SESSION['issabel_user']) ||
-        !is_string($_SESSION['issabel_user']) ||
-        trim($_SESSION['issabel_user']) === '') {
+    if (is_null(callcenter_framework_user())) {
         $respuesta['statusResponse'] = 'ERROR_SESSION';
         $respuesta['error'] = _tr('Session expired');
     } else {

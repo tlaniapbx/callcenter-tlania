@@ -20,10 +20,12 @@
   | The Initial Developer of the Original Code is PaloSanto Solutions    |
   +----------------------------------------------------------------------+
   $Id: default.conf.php,v 1.1 2010-12-02 08:12:41 Alberto Santos asantos.palosanto.com Exp $ */
+
+require_once __DIR__.'/../../agent_console/libs/callcenter_db.lib.php';
     global $arrConf;
     global $arrConfModule;
 
     $arrConfModule['module_name']       = 'reports_break';
     $arrConfModule['templates_dir']     = 'themes';
-    $arrConfModule['dsn_conn_database'] = 'mysql://callcenter:callcenter@localhost/call_center';
+    $arrConfModule['dsn_conn_database'] = callcenter_dsn();
 ?>

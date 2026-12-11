@@ -2,10 +2,10 @@
 # Tlania Call Center installer (Debian 13 / Tlania PBX).
 #
 # Port of build/5.0/install-issabel-callcenter.sh for Tlania: no dnf/rpm/Rocky
-# logic. This iteration installs the dialer path only: dependencies, the
-# call_center database and its callcenter user, the dialer under
-# /opt/tlania/dialer, the ECCP TLS certificate and the tlania-dialer systemd
-# unit. The web modules and the menu are installed by a later iteration.
+# logic. It installs dependencies, the call_center database and its callcenter
+# user, the dialer under /opt/tlania/dialer, the ECCP TLS certificate, the
+# tlania-dialer systemd unit, the web modules under /var/www/html/modules and
+# the Call Center menu.
 #
 # Run with --help for usage. Safe to run again: an existing database, database
 # user, password and certificate are kept.
@@ -22,6 +22,12 @@ ECCP_CERT="$CONF_DIR/eccp.pem"
 ECCP_KEY="$CONF_DIR/eccp.key"
 UNIT_NAME=tlania-dialer
 UNIT_FILE="/etc/systemd/system/$UNIT_NAME.service"
+WEB_MODULES_DIR=/var/www/html/modules
+# Module files for the menu. Not under /usr/share/tlania/module_installer:
+# tlania-module-sync handles every directory there and fails (also with
+# --check) for one whose package dpkg-query does not know, as with -l.
+MODULE_STAGE_DIR=/usr/share/tlania/callcenter
+MENU_MERGE=/usr/bin/tlania-menumerge
 DB_NAME=call_center
 DB_USER=callcenter
 SUPPORTED_ASTERISK_MAJORS="24"
@@ -56,7 +62,12 @@ What it installs (dialer path):
   - the dialer in ${DIALER_DIR} (asterisk:asterisk) with a generated
     dialerd.conf (database and AMI credentials, ECCP certificate paths);
   - a self-signed ECCP TLS certificate ${ECCP_CERT} if none exists;
-  - the systemd unit ${UNIT_NAME}.service, enabled and (re)started.
+  - the systemd unit ${UNIT_NAME}.service, enabled and (re)started;
+  - the web modules in ${WEB_MODULES_DIR}/<module> (asterisk:asterisk);
+    other files there are left untouched;
+  - menu.xml, module.conf and VERSION in ${MODULE_STAGE_DIR}, and the
+    Call Center menu merged into the framework menu with ${MENU_MERGE}
+    (existing menu entries are updated, not duplicated).
 
 Credentials are read at run time from /etc/tlania.conf (mysqlrootpwd,
 amiadminpwd), falling back to /etc/issabel.conf. They are never printed or
@@ -140,7 +151,11 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 SRC_DIALER="$REPO_ROOT/setup/dialer_process/dialer"
 SRC_UNIT="$REPO_ROOT/setup/dialer_process/$UNIT_NAME.service"
 SRC_SQL="$REPO_ROOT/setup/call_center.sql"
-for f in "$SRC_DIALER/dialerd" "$SRC_DIALER/eccp-cert.sh" "$SRC_UNIT" "$SRC_SQL"; do
+SRC_MODULES="$REPO_ROOT/modules"
+SRC_MENU="$REPO_ROOT/menu.xml"
+SRC_VERSION="$REPO_ROOT/VERSION"
+for f in "$SRC_DIALER/dialerd" "$SRC_DIALER/eccp-cert.sh" "$SRC_UNIT" "$SRC_SQL" \
+         "$SRC_MODULES/agent_console/index.php" "$SRC_MENU" "$SRC_VERSION"; do
     [ -e "$f" ] || die "cannot find $f - is $REPO_ROOT a callcenter-tlania checkout?"
 done
 
@@ -190,6 +205,10 @@ command -v mariadb >/dev/null 2>&1 || die "mariadb client not found"
 systemctl is-active --quiet mariadb.service || die "mariadb.service is not active"
 id asterisk >/dev/null 2>&1 || die "user asterisk not found"
 
+# Tlania web framework
+[ -d "$WEB_MODULES_DIR" ] || die "$WEB_MODULES_DIR not found: is tlania-framework installed?"
+[ -x "$MENU_MERGE" ] || die "$MENU_MERGE not found: is tlania-framework installed?"
+
 MISSING_DEPS=""
 for p in $APT_DEPS; do
     pkg_installed "$p" || MISSING_DEPS="$MISSING_DEPS $p"
@@ -209,7 +228,7 @@ info "MariaDB root access: $DB_ROOT_MODE"
 
 if [ -z "$AMI_ADMIN_PWD" ]; then
     warn "amiadminpwd not found in /etc/tlania.conf or /etc/issabel.conf; the dialer will read the AMI user from /etc/asterisk/manager.conf"
-elif printf '%s' "$AMI_ADMIN_PWD" | LC_ALL=C grep -q '[^A-Za-z0-9._~+/@%^*()!#,:=-]'; then
+elif LC_ALL=C grep -q '[^A-Za-z0-9._~+/@%^*()!#,:=-]' <<<"$AMI_ADMIN_PWD"; then
     # dialerd.conf is parsed with parse_ini_file(): quotes, '$', ';', '\',
     # braces and spaces would be misread, so such a password is not written.
     warn "amiadminpwd contains characters dialerd.conf cannot hold; the dialer will read the AMI user from /etc/asterisk/manager.conf"
@@ -389,9 +408,60 @@ else
     info "$UNIT_NAME is active"
 fi
 
+# ---------------------------------------------------------------------------
+# 6. Web modules
+# ---------------------------------------------------------------------------
+# Every module directory is copied over the installed one: files of the
+# release are replaced, other files in /var/www/html/modules are kept.
+# The modules read the database password from $DB_CONF at run time
+# (modules/agent_console/libs/callcenter_db.lib.php), so no credential is
+# written under the web root.
+if [ "$DRY_RUN" = true ]; then
+    plan "copy $SRC_MODULES/* to $WEB_MODULES_DIR (asterisk:asterisk)"
+else
+    info "Installing the web modules into $WEB_MODULES_DIR"
+    n=0
+    for d in "$SRC_MODULES"/*/; do
+        m="$(basename "$d")"
+        install -d -m 0755 -o asterisk -g asterisk "$WEB_MODULES_DIR/$m"
+        tar -C "$d" -cf - . | tar -C "$WEB_MODULES_DIR/$m" --no-same-owner -xf -
+        chown -R asterisk:asterisk "$WEB_MODULES_DIR/$m"
+        n=$((n + 1))
+    done
+    info "Installed $n web modules"
+fi
+
+# ---------------------------------------------------------------------------
+# 7. Menu
+# ---------------------------------------------------------------------------
+# tlania-module-sync takes the module version from dpkg-query, so a checkout
+# install cannot use it: stage the module files outside its directory and
+# merge the menu directly, as tlania-module-sync does. tlania-menumerge
+# updates menu entries that already exist, so a second run adds no rows.
+if [ "$DRY_RUN" = true ]; then
+    plan "stage menu.xml, module.conf and VERSION in $MODULE_STAGE_DIR"
+    plan "merge the Call Center menu with $MENU_MERGE"
+else
+    info "Staging the module files in $MODULE_STAGE_DIR"
+    install -d -m 0755 "$MODULE_STAGE_DIR"
+    install -m 0644 "$SRC_MENU" "$MODULE_STAGE_DIR/menu.xml"
+    install -m 0644 "$SRC_VERSION" "$MODULE_STAGE_DIR/VERSION"
+    tmp="$(mktemp "$MODULE_STAGE_DIR/.module.conf.XXXXXX")"
+    {
+        echo "# Generated by $PROG. Same format as /usr/share/tlania/module_installer/<pkg>/module.conf."
+        echo "menu_remove=call_center"
+        echo "installer=none"
+    } > "$tmp"
+    chmod 0644 "$tmp"
+    mv -f "$tmp" "$MODULE_STAGE_DIR/module.conf"
+
+    info "Merging the Call Center menu"
+    "$MENU_MERGE" "$MODULE_STAGE_DIR/menu.xml" || die "$MENU_MERGE $MODULE_STAGE_DIR/menu.xml failed"
+fi
+
 unset MYSQL_ROOT_PWD AMI_ADMIN_PWD DB_PWD STORED_PWD
 if [ "$DRY_RUN" = true ]; then
     info "Dry run finished: nothing was changed"
 else
-    info "Tlania Call Center dialer installation finished"
+    info "Tlania Call Center installation finished"
 fi

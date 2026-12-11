@@ -20,11 +20,16 @@
   | The Initial Developer of the Original Code is PaloSanto Solutions    |
   +----------------------------------------------------------------------+
   $Id: default.conf.php,v 1.1.1.1 2009/07/27 09:10:19 dlopez Exp $ */
+
+require_once __DIR__.'/../../agent_console/libs/callcenter_db.lib.php';
     global $arrConf;
     global $arrConfModule;
 
     $arrConfModule['module_name']       = 'rep_incoming_calls_monitoring';
     $arrConfModule['templates_dir']     = 'themes';
-    $arrConf['dsn_conn_database'] = 'mysql://callcenter:callcenter@localhost/call_center';
+    $arrConf['dsn_conn_database'] = callcenter_dsn();
+    // EN: PaloSantoConsola reads cadena_dsn; the framework default points at
+    // the legacy asterisk:asterisk login, which Tlania does not have.
+    $arrConfModule['cadena_dsn']  = callcenter_dsn();
 
 ?>

@@ -22,6 +22,7 @@
   $Id: index.php,v 1.1.1.1 2009/07/27 09:10:19 dlopez Exp $ */
 
 require_once 'libs/paloSantoGrid.class.php';
+require_once __DIR__.'/../agent_console/libs/callcenter_db.lib.php';
 
 function _moduleContent(&$smarty, $module_name)
 {
@@ -416,8 +417,8 @@ function consultarTiempoBreakAgentes($datetimeStart = NULL, $datetimeEnd = NULL)
 
     try {
         $pDB = new PDO(
-            'mysql:host=localhost;dbname=call_center;charset=utf8',
-            'asterisk', 'asterisk'
+            'mysql:host='.callcenter_db_login()[0].';dbname=call_center;charset=utf8',
+            callcenter_db_login()[1], callcenter_db_login()[2]
         );
         $pDB->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     } catch (PDOException $e) {
@@ -480,8 +481,8 @@ function consultarTiempoHoldAgentes($datetimeStart = NULL, $datetimeEnd = NULL)
 
     try {
         $pDB = new PDO(
-            'mysql:host=localhost;dbname=call_center;charset=utf8',
-            'asterisk', 'asterisk'
+            'mysql:host='.callcenter_db_login()[0].';dbname=call_center;charset=utf8',
+            callcenter_db_login()[1], callcenter_db_login()[2]
         );
         $pDB->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     } catch (PDOException $e) {
@@ -537,8 +538,8 @@ function consultarTiempoLoginAgentes($datetimeStart = NULL, $datetimeEnd = NULL)
 
     try {
         $pDB = new PDO(
-            'mysql:host=localhost;dbname=call_center;charset=utf8',
-            'asterisk', 'asterisk'
+            'mysql:host='.callcenter_db_login()[0].';dbname=call_center;charset=utf8',
+            callcenter_db_login()[1], callcenter_db_login()[2]
         );
         $pDB->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     } catch (PDOException $e) {
@@ -593,8 +594,8 @@ function consultarLlamadasAgentes($datetimeStart = NULL, $datetimeEnd = NULL)
 
     try {
         $pDB = new PDO(
-            'mysql:host=localhost;dbname=call_center;charset=utf8',
-            'asterisk', 'asterisk'
+            'mysql:host='.callcenter_db_login()[0].';dbname=call_center;charset=utf8',
+            callcenter_db_login()[1], callcenter_db_login()[2]
         );
         $pDB->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     } catch (PDOException $e) {

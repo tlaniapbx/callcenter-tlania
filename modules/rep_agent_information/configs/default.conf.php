@@ -21,9 +21,11 @@
   +----------------------------------------------------------------------+
   $Id: default.conf.php,v 1.1.1.1 2009/07/27 09:10:19 dlopez Exp $ */
 
+require_once __DIR__.'/../../agent_console/libs/callcenter_db.lib.php';
+
 $arrConfig['module_name'] = 'tiempo_conexion_agentes';
 $arrConfig['templates_dir'] = 'themes';
-$cadena_dsn = "mysql://callcenter:callcenter@localhost/call_center";
+$cadena_dsn = callcenter_dsn();
 
     global $arrConf;
     global $arrConfModule;
@@ -32,6 +34,6 @@ $cadena_dsn = "mysql://callcenter:callcenter@localhost/call_center";
     $arrConfModule['templates_dir']     = 'themes';
     //ex1: $arrConfModule['dsn_conn_database'] = "sqlite3:///$arrConf[issabel_dbdir]/base_name.db";
     //ex2: $arrConfModule['dsn_conn_database'] = "mysql://user:password@ip_host_sever_mysql/base_name";
-    $arrConfModule['dsn_conn_database'] = 'mysql://callcenter:callcenter@localhost/call_center';
+    $arrConfModule['dsn_conn_database'] = callcenter_dsn();
 
 ?>

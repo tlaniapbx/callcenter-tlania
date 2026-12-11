@@ -21,7 +21,9 @@
   +----------------------------------------------------------------------+
   $Id: default.conf.php,v 1.1.1.1 2007/07/06 21:31:56 gcarrillo Exp $ */
 
+require_once __DIR__.'/../../agent_console/libs/callcenter_db.lib.php';
+
 $arrConfModule['module_name'] = 'userlist';
 $arrConfModule['templates_dir'] = 'themes';
-$arrConfModule['cadena_dsn'] = "mysql://callcenter:callcenter@localhost/call_center";
+$arrConfModule['cadena_dsn'] = callcenter_dsn();
 ?>

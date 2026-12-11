@@ -21,7 +21,9 @@
   +----------------------------------------------------------------------+
   $Id: default.conf.php,v 1.1.1.1 2007/07/06 21:31:56 gcarrillo Exp $ */
 
+require_once __DIR__.'/../../agent_console/libs/callcenter_db.lib.php';
+
 $arrConfig['module_name'] = 'cb_extensions';
 $arrConfig['templates_dir'] = 'themes';
-$cadena_dsn = "mysql://callcenter:callcenter@localhost/call_center";
+$cadena_dsn = callcenter_dsn();
 ?>

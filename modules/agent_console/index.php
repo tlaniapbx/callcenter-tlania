@@ -26,6 +26,7 @@ require_once "libs/paloSantoConfig.class.php";
 require_once '/var/lib/asterisk/agi-bin/phpagi-asmanager.php';
 require_once "libs/paloSantoJSON.class.php";
 require_once "libs/paloSantoDB.class.php";
+require_once __DIR__."/libs/callcenter_db.lib.php";
 
 $extension = '';
 
@@ -41,9 +42,9 @@ function _moduleContent(&$smarty, $module_name)
     require_once "modules/$module_name/libs/JSON.php";
 
 
-    $pDB = new paloDB($arrConf['issabel_dsn']['acl']);
+    $pDB = new paloDB(callcenter_acl_dsn());
     $pACL = new paloACL($pDB);
-    $user = $_SESSION['issabel_user'];
+    $user = callcenter_framework_user();
     $extension = $pACL->getUserExtension($user);
 
     $astman = new AGI_AsteriskManager();
@@ -297,14 +298,16 @@ function manejarLogin_HTML($module_name, &$smarty, $sDirLocalPlantillas)
     	/* Si el usuario Issabel logoneado coincide con el número de agente de
          * la lista, se coloca este agente como opción por omisión para login.
          */
-        if (isset($listaAgentes['Agent/'.$_SESSION['issabel_user']]))
-            $smarty->assign('ID_AGENT', 'Agent/'.$_SESSION['issabel_user']);
+        $sFrameworkUser = callcenter_framework_user();
+        if (isset($listaAgentes['Agent/'.$sFrameworkUser]))
+            $smarty->assign('ID_AGENT', 'Agent/'.$sFrameworkUser);
 
         /* Si el usuario Issabel logoneado tiene una extensión y aparece en la
          * lista, se sugiere esta extension como la extensión a usar para
          * marcar. */
-        $pACL = new paloACL($arrConf['issabel_dsn']['acl']);
-        $idUser = $pACL->getIdUser($_SESSION['issabel_user']);
+        $sAclDSN = callcenter_acl_dsn();    // paloACL takes it by reference
+        $pACL = new paloACL($sAclDSN);
+        $idUser = $pACL->getIdUser($sFrameworkUser);
         if ($idUser !== FALSE) {
         	$tupla = $pACL->getUsers($idUser);
             if (is_array($tupla) && count($tupla) > 0) {
@@ -2447,8 +2450,8 @@ function agentConsole_consultarTiempoBreakAgentes($datetimeStart = NULL, $dateti
 
     try {
         $pDB = new PDO(
-            'mysql:host=localhost;dbname=call_center;charset=utf8',
-            'asterisk', 'asterisk'
+            'mysql:host='.callcenter_db_login()[0].';dbname=call_center;charset=utf8',
+            callcenter_db_login()[1], callcenter_db_login()[2]
         );
         $pDB->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     } catch (PDOException $e) {
@@ -2506,8 +2509,8 @@ function agentConsole_consultarTiempoHoldAgentes($datetimeStart = NULL, $datetim
 
     try {
         $pDB = new PDO(
-            'mysql:host=localhost;dbname=call_center;charset=utf8',
-            'asterisk', 'asterisk'
+            'mysql:host='.callcenter_db_login()[0].';dbname=call_center;charset=utf8',
+            callcenter_db_login()[1], callcenter_db_login()[2]
         );
         $pDB->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     } catch (PDOException $e) {
@@ -2560,8 +2563,8 @@ function agentConsole_consultarTiempoLoginAgentes($datetimeStart = NULL, $dateti
 
     try {
         $pDB = new PDO(
-            'mysql:host=localhost;dbname=call_center;charset=utf8',
-            'asterisk', 'asterisk'
+            'mysql:host='.callcenter_db_login()[0].';dbname=call_center;charset=utf8',
+            callcenter_db_login()[1], callcenter_db_login()[2]
         );
         $pDB->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     } catch (PDOException $e) {

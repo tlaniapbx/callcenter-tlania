@@ -9,7 +9,9 @@ $config['language'] = 'en';
 
 $cadena_dsn = "mysql://callcenter:callcenter@localhost/call_center";
 */
+
+require_once __DIR__.'/../../agent_console/libs/callcenter_db.lib.php';
 $arrConfModule['module_name'] = 'queues';
 $arrConfModule['templates_dir'] = 'themes';
-$arrConfModule['cadena_dsn'] = "mysql://callcenter:callcenter@localhost/call_center";
+$arrConfModule['cadena_dsn'] = callcenter_dsn();
 ?>

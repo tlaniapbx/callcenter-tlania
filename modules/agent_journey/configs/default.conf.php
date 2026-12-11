@@ -21,8 +21,10 @@
   +----------------------------------------------------------------------+
   $Id: default.conf.php $ */
 
+require_once __DIR__.'/../../agent_console/libs/callcenter_db.lib.php';
+
 global $arrConfModule;
 $arrConfModule['module_name'] = 'agent_journey';
 $arrConfModule['templates_dir'] = 'themes';
-$arrConfModule['cadena_dsn'] = "mysql://callcenter:callcenter@localhost/call_center";
+$arrConfModule['cadena_dsn'] = callcenter_dsn();
 ?>
