@@ -241,13 +241,13 @@ class ECCPWorkerProcess extends TuberiaProcess
             return FALSE;
         } else {
             // Averiguar la versión de Asterisk que se usa
-            $asteriskVersion = array(1, 4, 0, 0);
-            $r = $astman->CoreSettings(); // Sólo disponible en Asterisk >= 1.6.0
-            if ($r['Response'] == 'Success' && isset($r['AsteriskVersion'])) {
-                $asteriskVersion = explode('.', $r['AsteriskVersion']);
-                $this->_log->output("INFO: CoreSettings reporta Asterisk ".implode('.', $asteriskVersion)." | EN: INFO: CoreSettings reports Asterisk ".implode('.', $asteriskVersion));
+            $r = $astman->CoreSettings();
+            $asteriskVersion = AsteriskCompat::versionFromCoreSettings($r);
+            if (!is_null($asteriskVersion)) {
+                $this->_log->output("INFO: CoreSettings reporta Asterisk ".implode('.', $asteriskVersion)." | EN: CoreSettings reports Asterisk ".implode('.', $asteriskVersion));
             } else {
-                $this->_log->output("INFO: no hay soporte CoreSettings en Asterisk Manager, se asume Asterisk 1.4.x. | EN: INFO: no CoreSettings support in Asterisk Manager, assuming Asterisk 1.4.x.");
+                $asteriskVersion = AsteriskCompat::DEFAULT_VERSION;
+                $this->_log->output("ERR: CoreSettings no reporta una versión de Asterisk válida, se asume Asterisk ".implode('.', $asteriskVersion)." | EN: CoreSettings did not report a valid Asterisk version, assuming Asterisk ".implode('.', $asteriskVersion));
             }
 
             // ECCPWorkerProcess no tiene manejadores de eventos AMI

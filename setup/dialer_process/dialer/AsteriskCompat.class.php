@@ -30,18 +30,56 @@
  * Key differences handled:
  *   Asterisk 11 (chan_agent):       Agent/XXXX interface, Agentlogoff AMI cmd
  *   Asterisk 13+ (app_agent_pool): Local/XXXX@agents interface, Hangup to logout
+ *
+ * Tlania PBX ships Asterisk 22/24, so the app_agent_pool paths are the ones in
+ * use. The pre-12 branches stay only for a CoreSettings reply that reports an
+ * older version; a missing or unparseable reply falls back to DEFAULT_VERSION.
  */
 class AsteriskCompat
 {
-    private $_version = array(1, 4, 0, 0);
+    /** Version assumed when CoreSettings is missing or unparseable. */
+    const DEFAULT_VERSION = array(24, 0, 0);
+
+    private $_version = self::DEFAULT_VERSION;
     private $_hasAppAgentPool;   // Asterisk >= 12
     private $_hasCommaSeparator; // Asterisk >= 1.6
 
     public function __construct(array $version)
     {
-        $this->_version = $version;
+        $this->_version = array_map('intval', array_values($version));
         $this->_hasAppAgentPool   = $this->_versionAtLeast(array(12, 0, 0));
         $this->_hasCommaSeparator = $this->_versionAtLeast(array(1, 6, 0));
+    }
+
+    /**
+     * Parse an AsteriskVersion string into array(major, minor, patch) of ints.
+     *
+     * Accepts "24.0.0", "22.5", "24.0.0-rc1", "certified/18.9-cert5" and
+     * similar suffixed forms. Returns NULL when no "major.minor" number is
+     * found (for example "GIT-master-abc123" or an empty string).
+     */
+    public static function parseVersion($sVersion)
+    {
+        if (!is_string($sVersion)) return NULL;
+        if (!preg_match('/(?<![\w.])(\d+)\.(\d+)(?:\.(\d+))?/', $sVersion, $regs))
+            return NULL;
+        return array(
+            (int)$regs[1],
+            (int)$regs[2],
+            isset($regs[3]) ? (int)$regs[3] : 0,
+        );
+    }
+
+    /**
+     * Extract and parse AsteriskVersion from a CoreSettings AMI reply.
+     * Returns NULL if the reply failed, lacks AsteriskVersion or is unparseable.
+     */
+    public static function versionFromCoreSettings($r)
+    {
+        if (!is_array($r) || !isset($r['Response']) || $r['Response'] != 'Success'
+            || !isset($r['AsteriskVersion']))
+            return NULL;
+        return self::parseVersion($r['AsteriskVersion']);
     }
 
     /**

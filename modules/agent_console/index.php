@@ -47,13 +47,18 @@ function _moduleContent(&$smarty, $module_name)
     $user = callcenter_framework_user();
     $extension = $pACL->getUserExtension($user);
 
+    // Asterisk version from CoreSettings as array(major, minor, patch) of ints.
+    // Accepts suffixed forms such as "24.0.0-rc1". Falls back to a modern
+    // Asterisk (24.0.0) when AMI or CoreSettings is unavailable.
+    $asteriskVersion = array(24, 0, 0);
     $astman = new AGI_AsteriskManager();
-    if (!$astman->connect("127.0.0.1", 'admin' , obtenerClaveAMIAdmin())) {
-            $asteriskVersion=array(11,25,3);
-    } else {
+    if ($astman->connect("127.0.0.1", 'admin' , obtenerClaveAMIAdmin())) {
         $r = $astman->send_request('CoreSettings');
-        if ($r['Response'] == 'Success' && isset($r['AsteriskVersion'])) {
-            $asteriskVersion = explode('.', $r['AsteriskVersion']);
+        if (is_array($r) && isset($r['Response']) && $r['Response'] == 'Success'
+            && isset($r['AsteriskVersion'])
+            && preg_match('/(?<![\w.])(\d+)\.(\d+)(?:\.(\d+))?/', $r['AsteriskVersion'], $regs)) {
+            $asteriskVersion = array((int)$regs[1], (int)$regs[2],
+                isset($regs[3]) ? (int)$regs[3] : 0);
         }
     }
 

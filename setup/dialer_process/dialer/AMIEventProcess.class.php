@@ -54,7 +54,7 @@ class AMIEventProcess extends TuberiaProcess
 
     // Estimación de la versión de Asterisk que se usa
     // Estimation of the Asterisk version being used
-    private $_asteriskVersion = array(1, 4, 0, 0);
+    private $_asteriskVersion = array(24, 0, 0);
     private $_compat = NULL; // AsteriskCompat instance for version-aware behavior
 
     // Fecha y hora de inicio de Asterisk, para detectar reinicios
@@ -290,14 +290,13 @@ class AMIEventProcess extends TuberiaProcess
         } else {
             // Averiguar la versión de Asterisk que se usa
             // Find out which Asterisk version is being used
-            $this->_asteriskVersion = array(1, 4, 0, 0);
-            $r = $astman->CoreSettings(); // Sólo disponible en Asterisk >= 1.6.0
-            // Only available in Asterisk >= 1.6.0
-            if ($r['Response'] == 'Success' && isset($r['AsteriskVersion'])) {
-                $this->_asteriskVersion = explode('.', $r['AsteriskVersion']);
+            $r = $astman->CoreSettings();
+            $this->_asteriskVersion = AsteriskCompat::versionFromCoreSettings($r);
+            if (!is_null($this->_asteriskVersion)) {
                 $this->_log->output("INFO: CoreSettings reporta Asterisk ".implode('.', $this->_asteriskVersion)." | EN: CoreSettings reports Asterisk ".implode('.', $this->_asteriskVersion));
             } else {
-                $this->_log->output("INFO: no hay soporte CoreSettings en Asterisk Manager, se asume Asterisk 1.4.x. | EN: no CoreSettings support in Asterisk Manager, assuming Asterisk 1.4.x.");
+                $this->_asteriskVersion = AsteriskCompat::DEFAULT_VERSION;
+                $this->_log->output("ERR: CoreSettings no reporta una versión de Asterisk válida, se asume Asterisk ".implode('.', $this->_asteriskVersion)." | EN: CoreSettings did not report a valid Asterisk version, assuming Asterisk ".implode('.', $this->_asteriskVersion));
             }
 
             $this->_compat = new AsteriskCompat($this->_asteriskVersion);
