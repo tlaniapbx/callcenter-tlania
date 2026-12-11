@@ -1,0 +1,85 @@
+Event: Reload
+Privilege: system,all
+Module: res_pjsip.so
+Status: 0
+
+Event: ContactStatus
+Privilege: system,all
+URI: sip:9902@127.0.0.1:5060
+ContactStatus: NonQualified
+AOR: 9902
+EndpointName: 9902
+RoundtripUsec: 0
+
+Event: Registry
+Privilege: system,all
+ChannelType: PJSIP
+Username: sip:9902@127.0.0.1:5060
+Domain: sip:127.0.0.1:5060
+Status: Registered
+
+Event: PeerStatus
+Privilege: system,all
+ChannelType: PJSIP
+Peer: PJSIP/9902
+PeerStatus: Reachable
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: PJSIP/9902
+State: NOT_INUSE
+
+Event: ContactStatus
+Privilege: system,all
+URI: sip:9902@127.0.0.1:5060
+ContactStatus: Reachable
+AOR: 9902
+EndpointName: 9902
+RoundtripUsec: 2853
+
+Event: ContactStatus
+Privilege: system,all
+URI: sip:9903@127.0.0.1:5999
+ContactStatus: Unreachable
+AOR: 9903
+EndpointName: 9903
+RoundtripUsec: 0
+
+Event: PeerStatus
+Privilege: system,all
+ChannelType: PJSIP
+Peer: PJSIP/9902
+PeerStatus: Unreachable
+
+Event: ContactStatus
+Privilege: system,all
+URI: sip:9902@127.0.0.1:5060
+ContactStatus: Removed
+AOR: 9902
+EndpointName: 9902
+RoundtripUsec: 0
+
+Event: DeviceStateChange
+Privilege: call,all
+Device: PJSIP/9902
+State: UNAVAILABLE
+
+Event: Registry
+Privilege: system,all
+ChannelType: PJSIP
+Username: sip:9902@127.0.0.1:5060
+Domain: sip:127.0.0.1:5060
+Status: Unregistered
+
+Event: Registry
+Privilege: system,all
+ChannelType: PJSIP
+Username: sip:9902@127.0.0.1:5060
+Domain: sip:127.0.0.1:5060
+Status: Unregistered
+
+Event: Reload
+Privilege: system,all
+Module: res_pjsip.so
+Status: 0
+

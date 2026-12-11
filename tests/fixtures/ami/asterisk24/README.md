@@ -54,6 +54,7 @@ extension that runs `AgentRequest(9901)`. The context is `cc-ami-capture`, not
 | `park-pickup.txt` | A call parks itself in `callcenter_hold` (space 70001) and a second call retrieves it | `Originate Local/park@...` (`Park(callcenter_hold,st(60))`), then `Originate Local/unpark@...` (`ParkedCall(callcenter_hold)`) |
 | `park-timeout.txt` | A parked call times out after 3 s and goes to the `c()` comeback extension | `Originate Local/parkto@...` (`Park(callcenter_hold,st(3)c(cc-ami-capture,parkret,1))`) |
 | `park-giveup.txt` | The parked caller hangs up while parked | `Originate Local/park@...` with `Wait(4)` on the caller side |
+| `peer-status-pjsip.txt` | Temporary PJSIP endpoint `9902` registers to Asterisk itself (outbound registration `cc-ami-capture-reg` to `127.0.0.1:5060`, no auth) and qualifies Reachable; endpoint `9903` has a static contact on unused port `127.0.0.1:5999` and qualifies Unreachable; then `9902` unregisters and its contact is removed. Both are appended to `pjsip_custom.conf` and removed with a `res_pjsip` reload | `module reload res_pjsip.so`, CLI `pjsip send unregister cc-ami-capture-reg` |
 | `agent-dump.txt` | A plain Local member (`Local/dump@.../n`, `Answer`, `Wait(1)`, `Hangup`) answers and hangs up while the queue plays the member announcement; the queue retries it until the caller leaves | `QueueAdd`, `Originate Local/qdump@...` (`Queue(default,,,tt-monkeys,15)`), `QueueRemove` |
 
 ## Observed events, fields and consuming dialer handler
@@ -98,7 +99,11 @@ handlers also call the same-named `QueueShadow` method.
 | `BridgeLeave` | bridge fields as above, Channel block | none |
 | `LocalBridge` | `LocalOne*` and `LocalTwo*` channel blocks, `Context, Exten, LocalOptimization` | none |
 | `VarSet` | Channel block, `Variable, Value` | `msg_VarSet` |
-| `DeviceStateChange` | `Device, State` | none |
+| `DeviceStateChange` | `Device, State` (PJSIP endpoints: `Device: PJSIP/<endpoint>`, `NOT_INUSE` when registered, `UNAVAILABLE` after the contact is removed) | none |
+| `PeerStatus` | `ChannelType, Peer, PeerStatus` (`ChannelType: PJSIP`, `Peer: PJSIP/<endpoint>`, `PeerStatus` `Reachable`/`Unreachable`) | `msg_PeerStatus` |
+| `ContactStatus` | `URI, ContactStatus, AOR, EndpointName, RoundtripUsec` (`ContactStatus` `NonQualified`, `Reachable`, `Unreachable`, `Removed`) | none |
+| `Registry` | `ChannelType, Username, Domain, Status` (outbound registration of Asterisk itself) | none |
+| `Reload` | `Module, Status` | `msg_Reload` |
 | `MusicOnHoldStart` (+`Class`), `MusicOnHoldStop` | Channel block | none |
 
 Values seen: `QueueMember*` `Status` 1 (not in use), 2 (in use), 5
@@ -139,14 +144,22 @@ during the call.
    `UNAVAILABLE` (`agent show all`, and `Status: 5` on the first
    `QueueMemberAdded`). It becomes `NOT_INUSE` with the first
    `DeviceStateChange`. The queue still delivered the call.
+9. PJSIP sends `PeerStatus` with `Peer: PJSIP/<endpoint>`, the same string
+   as the Tlania `devices.dial` value the dialer stores as the agent's login
+   extension (`ListaAgentes` index `extension`), so `msg_PeerStatus` finds the
+   agent. PJSIP never sends `PeerStatus: Unregistered`: when the last contact
+   is removed (unregister or expiry) it sends `ContactStatus: Removed` and then
+   `PeerStatus: Unreachable`, which `msg_PeerStatus` also handles. `PeerStatus`
+   follows the endpoint (all contacts), not each contact: an endpoint that was
+   never Reachable (`9903`) gets only `ContactStatus: Unreachable` and no
+   `PeerStatus`.
 
 ## Not captured
 
 | Scenario / event | Reason |
 |---|---|
 | Outbound originate through a trunk (`Reason: 3` no answer, `1` hung up, congestion) | The lab has no trunk or reachable endpoint. Busy and invalid destination were captured instead. |
-| `PeerStatus`, `ContactStatus`, PJSIP `DeviceStateChange` | No registered PJSIP endpoint (only `dummy_endpoint`). |
 | Attended transfer, DTMF one-touch parking | They need DTMF feature codes from a real phone. Planned with the softphone tests (T-series). The park events themselves are captured with `Park()` from the dialplan. |
 | `QueueParams`, `QueueMember`, `QueueEntry`, `QueueStatusComplete`, `Agents`, `AgentsComplete` | These are responses to the dialer's own `QueueStatus`/`Agents` actions, sent only to the session that asked. They are not broadcast events. |
-| `Reload` | No configuration reload happens inside the capture window. The `app_agent_pool` reload runs before login and after logoff. |
+| `Reload` of `app_agent_pool` | It runs before the agent login and after the logoff, outside the capture window. The `res_pjsip` reloads of `peer-status-pjsip` are captured. |
 | `UserEvent` from the Call Center dialplan (`ConsultationEnd`, `AtxferHoldWait`, ...) | The installer's dialplan contexts are not loaded on Tlania yet. The capture's own `UserEvent` markers are removed. |

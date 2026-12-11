@@ -27,6 +27,14 @@
  * consume: the test checks that it stays unregistered, and its fields are
  * the ones a handler would key on.
  *
+ * For PJSIP PeerStatus captures, the test also replays each packet through
+ * the real AMIEventProcess::msg_PeerStatus() with a logged-in callback agent
+ * (type PJSIP) and an Agent-type agent whose login extension is the Tlania
+ * devices.dial string "PJSIP/<endpoint>" (the key Agente::iniciarLoginAgente()
+ * stores in the ListaAgentes 'extension' index). Unreachable/Unregistered
+ * must log the agent off (QueueRemove / Hangup through a recording AMI stub);
+ * any other status must not.
+ *
  * Exit code: 0 when every check passes, 1 otherwise. One PASS/FAIL line is
  * printed per audited event type. Any PHP notice, warning or deprecation is
  * turned into a failure.
@@ -124,6 +132,16 @@ $rules = array(
     // commented out in AMIEventProcess. The timed-out parkee leaves through
     // the lot's comeback context and the dialer follows it by uniqueid.
     'ParkedCallTimeOut'  => array(NULL, array('ParkeeChannel', 'ParkeeUniqueid')),
+    // msg_PeerStatus: Peer is the 'extension' index key, PeerStatus selects
+    // Unregistered/Unreachable. PJSIP sends Peer "PJSIP/<endpoint>".
+    'PeerStatus'         => array('msg_PeerStatus', array('Peer', 'PeerStatus')),
+    // Not consumed: PJSIP per-contact status. A removed or unreachable last
+    // contact is followed by PeerStatus Unreachable for the endpoint, which
+    // msg_PeerStatus handles; EndpointName is what a handler would key on.
+    'ContactStatus'      => array(NULL, array('URI', 'ContactStatus', 'AOR', 'EndpointName')),
+    // Not consumed: device state (Device "PJSIP/<endpoint>", State UNAVAILABLE
+    // after unregistration). The dialer follows queue member status instead.
+    'DeviceStateChange'  => array(NULL, array('Device', 'State')),
 );
 
 /* Consumed events with no capture in the fixtures. Listed, not audited.
@@ -263,6 +281,110 @@ foreach ($rules as $evName => $rule) {
         $GLOBALS['failures']++;
     }
 }
+
+/* PJSIP peer key: replay every PJSIP PeerStatus capture through the real
+ * msg_PeerStatus() handler. */
+class FixtureTestLog
+{
+    public $lines = array();
+    function output($s) { $this->lines[] = $s; }
+}
+class FixtureTestAMI
+{
+    public $calls = array();
+    // async<Action>($callback, $callbackParams, ...actionArgs)
+    function __call($method, $args) { $this->calls[] = array($method, array_slice($args, 2)); }
+}
+
+function check_pjsip_peerstatus($repoRoot, $events)
+{
+    $dir = $repoRoot.'/setup/dialer_process/dialer/';
+    foreach (array('AbstractProcess', 'TuberiaProcess', 'AMIEventProcess', 'ListaAgentes', 'Agente') as $c)
+        require_once $dir.$c.'.class.php';
+
+    $endpoints = array();
+    foreach (isset($events['contactstatus']) ? $events['contactstatus'] : array() as $c) {
+        if (isset($c[2]['EndpointName'])) $endpoints[$c[2]['EndpointName']] = TRUE;
+    }
+    $devices = array();
+    foreach (isset($events['devicestatechange']) ? $events['devicestatechange'] : array() as $c) {
+        if (isset($c[2]['Device'])) $devices[$c[2]['Device']] = TRUE;
+    }
+
+    $errors = array();
+    $n = 0;
+    $nLogoff = 0;
+    foreach (isset($events['peerstatus']) ? $events['peerstatus'] : array() as $c) {
+        list($file, $line, $packet) = $c;
+        if (!isset($packet['ChannelType']) || $packet['ChannelType'] !== 'PJSIP') continue;
+        $n++;
+        $where = "$file:$line";
+        if (!isset($packet['Peer'], $packet['PeerStatus'])) {
+            $errors[] = "Peer/PeerStatus missing in $where";
+            continue;
+        }
+        $peer = $packet['Peer'];
+        if (!preg_match('#^PJSIP/([^/;@]+)$#', $peer, $m)) {
+            $errors[] = "Peer '$peer' is not PJSIP/<endpoint> in $where";
+            continue;
+        }
+        $endpoint = $m[1];
+        if (!isset($endpoints[$endpoint]))
+            $errors[] = "no ContactStatus with EndpointName $endpoint for $where";
+        if (!isset($devices[$peer]))
+            $errors[] = "no DeviceStateChange with Device $peer for $where";
+
+        // The login extension the dialer stores: devices.dial = PJSIP/<user>
+        $sExtension = 'PJSIP/'.$endpoint;
+        $bLogoff = in_array($packet['PeerStatus'], array('Unregistered', 'Unreachable'), TRUE);
+        if ($bLogoff) $nLogoff++;
+
+        foreach (array('PJSIP', 'Agent') as $sType) {
+            $log = new FixtureTestLog();
+            $ami = new FixtureTestAMI();
+            $lista = new ListaAgentes(NULL, $log);
+            $a = $lista->nuevoAgente(1, ($sType == 'Agent') ? '9001' : $endpoint, 'Fixture', TRUE, $sType);
+            $a->iniciarLoginAgente($sExtension);
+            $a->asignarEstadoEnColas(array('default' => 1));
+
+            $r = new ReflectionClass('AMIEventProcess');
+            $proc = $r->newInstanceWithoutConstructor();
+            foreach (array('_log' => $log, '_ami' => $ami, '_listaAgentes' => $lista) as $k => $v)
+                $r->getProperty($k)->setValue($proc, $v);
+
+            $params = $packet;
+            $params['local_timestamp_received'] = microtime(TRUE);
+            $proc->msg_PeerStatus('peerstatus', $params, 'fixture', 5038);
+
+            $expected = ($sType == 'Agent')
+                ? array('asyncHangup', array($sExtension))
+                : array('asyncQueueRemove', array('default', $a->channel));
+            $label = "$sType agent ".$a->channel." on $sExtension, PeerStatus ".$packet['PeerStatus']." ($where)";
+            if ($bLogoff) {
+                if ($ami->calls !== array($expected))
+                    $errors[] = "$label: expected ".$expected[0].'('.implode(', ', $expected[1]).
+                        '), got '.json_encode($ami->calls);
+                if (count($log->lines) != 1 || strpos($log->lines[0], ' | EN: ') === FALSE)
+                    $errors[] = "$label: expected one bilingual INFO line, got ".json_encode($log->lines);
+            } elseif (count($ami->calls) > 0 || count($log->lines) > 0) {
+                $errors[] = "$label: expected no logoff, got ".json_encode(array($ami->calls, $log->lines));
+            }
+        }
+    }
+    if ($n == 0) $errors[] = 'no PJSIP PeerStatus capture';
+    if ($nLogoff == 0) $errors[] = 'no PJSIP PeerStatus Unreachable/Unregistered capture';
+
+    $label = "PJSIP PeerStatus replay through msg_PeerStatus ($n captures, $nLogoff logoff; ".
+        "Peer PJSIP/<endpoint> == agent extension key)";
+    if (count($errors) == 0) {
+        echo "PASS $label\n";
+    } else {
+        echo "FAIL $label\n";
+        foreach (array_slice(array_values(array_unique($errors)), 0, 5) as $e) echo "  $e\n";
+        $GLOBALS['failures']++;
+    }
+}
+check_pjsip_peerstatus($repoRoot, $events);
 
 foreach ($notCaptured as $evName => $why) {
     $n = isset($events[strtolower($evName)]) ? count($events[strtolower($evName)]) : 0;

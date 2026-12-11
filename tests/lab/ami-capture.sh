@@ -12,18 +12,24 @@
 # app_agent_pool agent:
 #   agent-login, queue-member, queue-caller-answered, queue-caller-abandon,
 #   queue-caller-timeout, agent-logout, originate-answered, originate-failed,
-#   bridged-dial, park-pickup, park-timeout, park-giveup, agent-dump
+#   bridged-dial, park-pickup, park-timeout, park-giveup, agent-dump,
+#   peer-status-pjsip
 # The park scenarios use the Call Center lot callcenter_hold (installer step 6,
 # res_parking). agent-dump uses a second, plain Local queue member that answers
 # and hangs up while the queue plays the member announcement.
+# peer-status-pjsip appends two temporary PJSIP endpoints to pjsip_custom.conf:
+# 9902 with a dynamic contact that Asterisk registers to itself (a temporary
+# outbound registration to 127.0.0.1:5060, no authentication) and 9903 with a
+# static contact on an unused loopback port. Qualify then reports 9902
+# Reachable and 9903 Unreachable; unregistering 9902 removes its contact.
 # Each scenario starts with a UserEvent marker; the stream is split on those
 # markers into <outdir>/<scenario>.txt (LF line endings, Newexten/RTCP events
 # dropped, host name and non-loopback IPv4 addresses replaced). The raw stream
 # stays in <outdir>/raw/ (not meant to be committed).
 #
-# The temporary agent, queue member, dialplan context and channels are removed
-# on exit and before the run, so a re-run is idempotent. Exits non-zero when a
-# scenario did not produce its expected events.
+# The temporary agent, queue member, dialplan context, PJSIP objects and
+# channels are removed on exit and before the run, so a re-run is idempotent.
+# Exits non-zero when a scenario did not produce its expected events.
 set -uo pipefail
 
 OUT=${1:-/var/tmp/ami-capture}
@@ -40,6 +46,10 @@ MEMBER="Local/$AGENT@$CTX"
 STATE_IF="Agent:$AGENT"
 DUMP_MEMBER="Local/dump@$CTX/n"
 PARKLOT=callcenter_hold
+PJSIP_CONF=/etc/asterisk/pjsip_custom.conf
+PJSIP_EP=9902
+PJSIP_DEAD=9903
+PJSIP_REG=cc-ami-capture-reg
 MARK_BEGIN='; BEGIN tests/lab/ami-capture.sh (temporary, removed on exit)'
 MARK_END='; END tests/lab/ami-capture.sh'
 RAW="$OUT/raw/stream.txt"
@@ -86,6 +96,45 @@ cleanup_state() {
         ast 'module reload app_agent_pool.so' >/dev/null
     fi
     ast "dialplan remove context $CTX" >/dev/null
+    cleanup_pjsip
+}
+
+# Dynamic contacts of the temporary endpoints (sorcery astdb keys).
+pjsip_contacts() {
+    ast 'database show registrar/contact' |
+        sed -n -E "s|^/registrar/contact/(($PJSIP_EP\|$PJSIP_DEAD);@[^ :]*).*|\1|p"
+}
+
+cleanup_pjsip() {
+    local k
+    if grep -qF "$MARK_BEGIN" "$PJSIP_CONF" 2>/dev/null; then
+        if [[ $(ast 'pjsip show registrations') == *"$PJSIP_REG/"* ]]; then
+            ast "pjsip send unregister $PJSIP_REG" >/dev/null
+            for _ in $(seq 1 10); do [ -z "$(pjsip_contacts)" ] && break; sleep 1; done
+        fi
+        sed -i "\\|^${MARK_BEGIN}\$|,\\|^${MARK_END}\$|d" "$PJSIP_CONF"
+        ast 'module reload res_pjsip.so' >/dev/null
+    fi
+    for k in $(pjsip_contacts); do
+        ast "database del registrar/contact $k" >/dev/null
+    done
+}
+
+# Appends the temporary PJSIP objects to pjsip_custom.conf (no secrets: the
+# endpoints have no auth and the registration sends no credentials).
+add_pjsip() {
+    printf '%s\n' "$MARK_BEGIN" \
+        "[$PJSIP_EP]" 'type=aor' 'max_contacts=1' 'remove_existing=yes' \
+        'qualify_frequency=5' 'qualify_timeout=1.0' \
+        "[$PJSIP_EP]" 'type=endpoint' "aors=$PJSIP_EP" "context=$CTX" 'disallow=all' 'allow=ulaw' \
+        "[$PJSIP_DEAD]" 'type=aor' "contact=sip:$PJSIP_DEAD@127.0.0.1:5999" \
+        'qualify_frequency=3' 'qualify_timeout=1.0' \
+        "[$PJSIP_DEAD]" 'type=endpoint' "aors=$PJSIP_DEAD" "context=$CTX" 'disallow=all' 'allow=ulaw' \
+        "[$PJSIP_REG]" 'type=registration' 'transport=transport-udp' \
+        'server_uri=sip:127.0.0.1:5060' "client_uri=sip:$PJSIP_EP@127.0.0.1:5060" \
+        "contact_user=$PJSIP_EP" 'retry_interval=60' 'expiration=120' \
+        "$MARK_END" >> "$PJSIP_CONF"
+    ast 'module reload res_pjsip.so' >/dev/null
 }
 
 on_exit() {
@@ -291,6 +340,20 @@ wait_for '^Event: AgentDump$' 20
 wait_idle 30
 queue_remove "$DUMP_MEMBER"
 
+mark peer-status-pjsip
+add_pjsip
+wait_for "^Peer: PJSIP/$PJSIP_EP\$" 15
+wait_for '^ContactStatus: Reachable$' 15
+wait_for '^ContactStatus: Unreachable$' 15
+sleep 2
+ast "pjsip send unregister $PJSIP_REG" >/dev/null
+wait_for '^ContactStatus: Removed$' 15
+wait_for '^PeerStatus: Unreachable$' 15
+# The res_pjsip reload that removes the objects also deletes the static
+# contact of 9903 (Asterisk 24 sends no ContactStatus for it).
+cleanup_pjsip
+sleep 2
+
 mark end
 send 'Action: Logoff' 'ActionID: logoff'
 for _ in $(seq 1 10); do kill -0 "$READER" 2>/dev/null || break; sleep 0.5; done
@@ -351,6 +414,7 @@ expect park-pickup ParkedCall UnParkedCall Hangup
 expect park-timeout ParkedCall ParkedCallTimeOut Hangup
 expect park-giveup ParkedCall ParkedCallGiveUp Hangup
 expect agent-dump QueueCallerJoin AgentCalled AgentDump QueueCallerLeave
+expect peer-status-pjsip ContactStatus PeerStatus DeviceStateChange
 
 echo "== events per scenario"
 for f in "$OUT"/*.txt; do
