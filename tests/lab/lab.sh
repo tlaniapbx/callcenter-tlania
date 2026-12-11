@@ -62,7 +62,7 @@ cmd_rollback() {
 
 cmd_sync() {
     vm "mkdir -p $LAB_SRC"
-    tar -C "$REPO_ROOT" --exclude=.git --exclude=.atl -czf - . | vm "rm -rf $LAB_SRC && mkdir -p $LAB_SRC && tar -C $LAB_SRC -xzf -"
+    tar -C "$REPO_ROOT" --exclude=.git --exclude=.atl -czf - . | vm "rm -rf $LAB_SRC && mkdir -p $LAB_SRC && tar -C $LAB_SRC -xzf - && chmod 755 $LAB_SRC"
     echo "Synced $(git -C "$REPO_ROOT" rev-parse --short HEAD)$(git -C "$REPO_ROOT" diff --quiet || echo '+dirty') to $LAB_VM:$LAB_SRC"
 }
 

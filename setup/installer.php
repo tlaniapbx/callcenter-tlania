@@ -33,6 +33,9 @@ $DocumentRoot = "/var/www/html";
 const CC_TLANIA_MARKER_FILE = '/etc/tlania.conf';
 $ccTlaniaAsteriskMajors = array(22, 24); // the only list of them in this file
 const CC_ISSABEL_DEFAULT_ASTERISK_MAJOR = 18;
+// Dialer database credentials written by the Tlania shell installer
+// (build/tlania/install-tlania-callcenter.sh); absent on Issabel.
+const CC_DIALER_DB_CONF = '/etc/tlania/dialer/db.conf';
 
 // "--check-asterisk-version [tlania|issabel]" runs only the version check
 // (for tests) and exits 0 when the run would go on; the optional argument
@@ -93,16 +96,36 @@ if (file_exists($path_script_db))
         // call_center. Never asterisk: that name belongs to the stock Issabel
         // MySQL account, and a GRANT ... IDENTIFIED BY on an existing account
         // also resets its password. The ALTER USER re-pins the password on a
-        // re-install, so a box whose admin changed it gets the shipped one
-        // back with the credentials the DSNs and dialerd.conf carry.
-        $bCreateOk = $pDBRoot->genQuery("CREATE USER IF NOT EXISTS 'callcenter'@'localhost' IDENTIFIED BY 'callcenter'");
-        if (!$bCreateOk) {
-            ccStepFail("could not create the callcenter@localhost database user - ".$pDBRoot->errMsg." | Es: no se pudo crear el usuario de base de datos callcenter@localhost");
+        // re-install so it matches the credentials the DSNs and dialerd.conf
+        // carry: on Tlania the random one the shell installer stored in
+        // CC_DIALER_DB_CONF (never the shipped default once that file exists),
+        // elsewhere the shipped callcenter/callcenter. The password travels as
+        // a bound parameter and is masked in any error, so it is never printed.
+        $sCcPass = 'callcenter';
+        $bCcPassOk = TRUE;
+        if (file_exists(CC_DIALER_DB_CONF)) {
+            $sStored = ccDialerDbPassword();
+            if (is_null($sStored)) {
+                $bCcPassOk = FALSE;
+                ccStepFail("could not read a callcenter password from ".CC_DIALER_DB_CONF.": the callcenter@localhost password is left unchanged | Es: no se pudo leer una contraseña de callcenter en ".CC_DIALER_DB_CONF.": la contraseña de callcenter@localhost no se modifica");
+            } else {
+                $sCcPass = $sStored;
+                fputs(STDERR, "INFO: callcenter@localhost password taken from ".CC_DIALER_DB_CONF." | Es: contraseña de callcenter@localhost tomada de ".CC_DIALER_DB_CONF."\n");
+            }
+            unset($sStored);
         }
-        $bAlterOk = $pDBRoot->genQuery("ALTER USER 'callcenter'@'localhost' IDENTIFIED BY 'callcenter'");
-        if (!$bAlterOk) {
-            ccStepFail("could not set the callcenter@localhost password - ".$pDBRoot->errMsg." | Es: no se pudo fijar la contraseña de callcenter@localhost");
+        $bCreateOk = $bAlterOk = FALSE;
+        if ($bCcPassOk) {
+            $bCreateOk = $pDBRoot->genQuery("CREATE USER IF NOT EXISTS 'callcenter'@'localhost' IDENTIFIED BY ?", array($sCcPass));
+            if (!$bCreateOk) {
+                ccStepFail("could not create the callcenter@localhost database user - ".str_replace($sCcPass, '***', $pDBRoot->errMsg)." | Es: no se pudo crear el usuario de base de datos callcenter@localhost");
+            }
+            $bAlterOk = $pDBRoot->genQuery("ALTER USER 'callcenter'@'localhost' IDENTIFIED BY ?", array($sCcPass));
+            if (!$bAlterOk) {
+                ccStepFail("could not set the callcenter@localhost password - ".str_replace($sCcPass, '***', $pDBRoot->errMsg)." | Es: no se pudo fijar la contraseña de callcenter@localhost");
+            }
         }
+        unset($sCcPass);
         $bGrantOk = $pDBRoot->genQuery("GRANT ALL ON call_center.* TO 'callcenter'@'localhost'");
         if (!$bGrantOk) {
             ccStepFail("could not grant on call_center to callcenter@localhost - ".$pDBRoot->errMsg." | Es: no se pudo conceder permisos sobre call_center a callcenter@localhost");
@@ -359,6 +382,30 @@ function ccStepFail($msg)
     global $installFailed;
     $installFailed = true;
     fputs(STDERR, "ERR: $msg\n");
+}
+
+/* Password of callcenter@localhost stored in CC_DIALER_DB_CONF, or NULL when
+ * the file cannot be read, its dbuser is not callcenter or its dbpass is
+ * empty. Same format the shell installer writes and callcenter_db.lib.php
+ * reads: key=value lines, ';' starts a comment line, the value is everything
+ * after the first '=' with surrounding blanks removed. Never printed. */
+function ccDialerDbPassword()
+{
+    if (!is_readable(CC_DIALER_DB_CONF)) return NULL;
+    $lineas = file(CC_DIALER_DB_CONF, FILE_IGNORE_NEW_LINES);
+    if (!is_array($lineas)) return NULL;
+    $conf = array();
+    foreach ($lineas as $sLinea) {
+        $sLinea = trim($sLinea);
+        if ($sLinea === '' || $sLinea[0] === ';' || $sLinea[0] === '#') continue;
+        $iPos = strpos($sLinea, '=');
+        if ($iPos === FALSE) continue;
+        $sClave = trim(substr($sLinea, 0, $iPos));
+        if (!isset($conf[$sClave])) $conf[$sClave] = trim(substr($sLinea, $iPos + 1));
+    }
+    if (!isset($conf['dbuser']) || $conf['dbuser'] !== 'callcenter') return NULL;
+    if (!isset($conf['dbpass']) || $conf['dbpass'] === '') return NULL;
+    return $conf['dbpass'];
 }
 
 /* Value of $sKey in the first readable credentials file that sets it
