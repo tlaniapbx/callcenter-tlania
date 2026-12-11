@@ -180,6 +180,11 @@ for f in "$SRC_DIALER/dialerd" "$SRC_DIALER/eccp-cert.sh" "$SRC_DIALER/PBXConfig
     [ -e "$f" ] || die "cannot find $f - is $REPO_ROOT a callcenter-tlania checkout?"
 done
 
+# Every path below is absolute. Run from / so helpers that switch to another
+# user and call find (tlania-menumerge) never inherit a cwd that user cannot
+# read, which makes find print "failed to restore initial working directory".
+cd /
+
 # Log everything from here on (not in dry-run: it must not change the system).
 if [ "$DRY_RUN" != true ]; then
     touch "$LOG_FILE"
