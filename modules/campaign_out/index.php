@@ -88,7 +88,9 @@ function _moduleContent(&$smarty, $module_name)
 function listCampaign($pDB, $smarty, $module_name, $local_templates_dir)
 {
     global $arrLang;
-    $arrData[] = '';
+    // Start empty: a seeded '' row makes the grid template read
+    // $data['ctrl'] on a string, a TypeError on PHP 8.
+    $arrData = array();
     $oCampaign = new paloSantoCampaignCC($pDB);
 
     // Recoger ID de campaña para operación
