@@ -1,0 +1,5 @@
+# Build output of debian/rules (removed by 'debian/rules clean').
+/tlania-callcenter/
+/files
+/*.substvars
+/tmp/

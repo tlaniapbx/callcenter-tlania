@@ -1,0 +1,56 @@
+#!/usr/bin/make -f
+# debian/rules for tlania-callcenter, without debhelper (not installed on
+# Tlania; only dpkg-dev is needed).
+#
+# The package ships the same tree build/tlania/install-tlania-callcenter.sh
+# deploys from a checkout (VERSION, menu.xml, modules/, setup/ and
+# build/tlania/, laid out as in the repository) under
+# /usr/share/tlania/module_installer/tlania-callcenter, plus the module.conf
+# tlania-module-sync reads there. The postinst runs that installer with -l
+# from the shipped tree, so the files deployed to /opt/tlania/dialer,
+# /var/www/html/modules, /etc and the database follow the installer and are
+# not listed here a second time.
+
+PKG := tlania-callcenter
+DEST := debian/$(PKG)
+MODDIR := usr/share/tlania/module_installer/$(PKG)
+DOCDIR := usr/share/doc/$(PKG)
+
+# Repository entries the installer reads (REPO_ROOT = build/tlania/../..).
+SHIP := VERSION menu.xml modules setup build/tlania
+
+UPSTREAM_VERSION := $(shell cat VERSION)
+DEB_VERSION := $(shell dpkg-parsechangelog -SVersion)
+
+.PHONY: clean build build-arch build-indep binary binary-arch binary-indep check-version
+
+check-version:
+	@if [ "$(UPSTREAM_VERSION)" != "$(DEB_VERSION)" ]; then \
+		echo "debian/changelog version $(DEB_VERSION) differs from VERSION $(UPSTREAM_VERSION): add a changelog entry" >&2; \
+		exit 1; \
+	fi
+
+clean:
+	rm -rf $(DEST) debian/tmp debian/files debian/*.substvars
+
+build build-arch build-indep: check-version
+
+binary-arch:
+
+binary binary-indep: build
+	rm -rf $(DEST)
+	install -d $(DEST)/DEBIAN $(DEST)/$(MODDIR) $(DEST)/$(DOCDIR)
+	set -e; for p in $(SHIP); do \
+		install -d "$(DEST)/$(MODDIR)/$$(dirname "$$p")"; \
+		cp -R "$$p" "$(DEST)/$(MODDIR)/$$p"; \
+	done
+	install -m 0644 debian/module.conf $(DEST)/$(MODDIR)/module.conf
+	install -m 0644 debian/copyright $(DEST)/$(DOCDIR)/copyright
+	gzip -9n -c debian/changelog > $(DEST)/$(DOCDIR)/changelog.gz
+	chmod -R u+rwX,go+rX,go-w $(DEST)/usr
+	chmod 0644 $(DEST)/$(DOCDIR)/changelog.gz
+	install -m 0755 debian/postinst debian/prerm debian/postrm $(DEST)/DEBIAN/
+	dpkg-gencontrol -p$(PKG) -P$(DEST) -Vmisc:Depends=
+	cd $(DEST) && find usr -type f -print0 | LC_ALL=C sort -z | xargs -0 md5sum > DEBIAN/md5sums
+	chmod 0644 $(DEST)/DEBIAN/md5sums
+	dpkg-deb --root-owner-group --build $(DEST) ..

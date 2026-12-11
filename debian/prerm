@@ -1,0 +1,42 @@
+#!/bin/sh
+# prerm of tlania-callcenter.
+#
+# Every action stops the tlania-dialer service. On remove it is also disabled
+# and build/tlania/remove-tlania-callcenter.sh (without --purge) removes what
+# the installer deployed outside the package: the unit, the dialer in
+# /opt/tlania/dialer, the web modules, the menu, the Apache SSE snippet, the
+# logrotate rules and the Asterisk dialplan, parking and app_agent_pool
+# changes. It runs here, not in the postrm, because the script is part of the
+# package files dpkg deletes before the postrm runs. The database, its user,
+# /etc/tlania/dialer and /var/log/callcenter-module are kept until purge.
+# On upgrade the dialer is only stopped: the new postinst restarts it.
+set -e
+
+PKGDIR=/usr/share/tlania/module_installer/tlania-callcenter
+UNIT=tlania-dialer.service
+
+stop_dialer() {
+    [ -d /run/systemd/system ] || return 0
+    if systemctl cat "$UNIT" >/dev/null 2>&1; then
+        systemctl stop "$UNIT" || true
+        if [ "$1" = disable ]; then
+            systemctl disable "$UNIT" || true
+        fi
+    fi
+}
+
+case "$1" in
+    remove)
+        stop_dialer disable
+        bash "$PKGDIR/build/tlania/remove-tlania-callcenter.sh"
+        ;;
+    upgrade|deconfigure|failed-upgrade)
+        stop_dialer
+        ;;
+    *)
+        echo "prerm called with unknown argument '$1'" >&2
+        exit 1
+        ;;
+esac
+
+exit 0

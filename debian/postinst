@@ -1,0 +1,35 @@
+#!/bin/sh
+# postinst of tlania-callcenter.
+#
+# configure runs the installer shipped in the package,
+# build/tlania/install-tlania-callcenter.sh -l, from the module tree under
+# /usr/share/tlania/module_installer/tlania-callcenter. It is idempotent: a
+# first configure creates the call_center database and its callcenter user,
+# deploys the dialer and the web modules, merges the menu, writes, enables and
+# starts the tlania-dialer unit; a later configure (upgrade or reinstall) is the
+# installer update path and keeps the database, its data, the user and its
+# password. Credentials are read by the installer at run time from
+# /etc/tlania.conf; none are stored in the package. tlania-module-sync
+# (tlania-framework file trigger) records the module from module.conf.
+set -e
+
+PKGDIR=/usr/share/tlania/module_installer/tlania-callcenter
+UNIT=tlania-dialer.service
+
+case "$1" in
+    configure)
+        bash "$PKGDIR/build/tlania/install-tlania-callcenter.sh" -l
+        ;;
+    abort-upgrade|abort-remove|abort-deconfigure)
+        # The prerm stopped the dialer; start it again when it is still installed.
+        if [ -f "/etc/systemd/system/$UNIT" ] && [ -d /run/systemd/system ]; then
+            systemctl start "$UNIT" || true
+        fi
+        ;;
+    *)
+        echo "postinst called with unknown argument '$1'" >&2
+        exit 1
+        ;;
+esac
+
+exit 0

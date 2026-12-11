@@ -1,0 +1,7 @@
+tlania-callcenter (5.5.40) unstable; urgency=medium
+
+  * First Debian package of the Call Center module for Tlania PBX
+    (Debian 13, Asterisk 24, PHP 8.4, MariaDB 11.8). The version follows
+    the VERSION file of the source tree.
+
+ -- Evert Daniel Romero Garrido <tlaniapbx@gmail.com>  Fri, 11 Dec 2026 12:00:00 +0000

@@ -1,0 +1,34 @@
+Source: tlania-callcenter
+Section: web
+Priority: optional
+Maintainer: Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+Rules-Requires-Root: no
+Standards-Version: 4.7.2
+Homepage: https://github.com/tlaniapbx/callcenter-tlania
+
+Package: tlania-callcenter
+Architecture: all
+Depends: tlania-framework,
+         mariadb-server | default-mysql-server,
+         asterisk,
+         php8.4-cli,
+         php8.4-mysql,
+         php8.4-mbstring,
+         php8.4-xml,
+         openssl,
+         ${misc:Depends}
+Description: call center module of the Tlania web interface
+ Adds the Call Center menu to the Tlania web interface: agent console,
+ inbound and outbound campaigns, agents, breaks, forms, callbacks and the
+ call center reports, plus the tlania-dialer service (outbound dialer and
+ ECCP server for the agent console, TLS on TCP 20005).
+ .
+ The package ships the module tree under
+ /usr/share/tlania/module_installer/tlania-callcenter. The postinst runs
+ the bundled installer, which creates the call_center MariaDB database and
+ its callcenter user (credentials read at run time from /etc/tlania.conf),
+ deploys the dialer to /opt/tlania/dialer and the web modules to
+ /var/www/html/modules, registers the menu and enables tlania-dialer.
+ Remove keeps the database; purge drops it and its user.
+ .
+ Based on the Issabel Call Center module.

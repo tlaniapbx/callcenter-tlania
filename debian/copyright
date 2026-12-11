@@ -1,0 +1,39 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: tlania-callcenter
+Upstream-Contact: Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+Source: https://github.com/tlaniapbx/callcenter-tlania
+Comment: Port of the Issabel Call Center module (issabel-callcenter) to
+ Tlania PBX. Nothing was relicensed: every file keeps its original license
+ and copyright header ("Issabel ... Copyright (c) 2006 Palosanto Solutions
+ S. A. ... General Public License (GPL) Version 2"; "The Initial Developer
+ of the Original Code is PaloSanto Solutions"). The module as a whole is
+ distributed under the GNU General Public License version 2 or (at your
+ option) any later version, as stated in README.md. Bundled third-party
+ JavaScript and CSS libraries under modules/*/themes keep the license
+ stated in their own headers.
+ Tlania is distributed with Debian 13 packages. Tlania is not Debian and is
+ not endorsed by the Debian project.
+
+Files: *
+Copyright: 2006-2024 PaloSanto Solutions S.A.
+           Issabel Foundation and contributors
+           2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+License: GPL-2.0+
+
+Files: debian/*
+Copyright: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+License: GPL-2.0+
+
+License: GPL-2.0+
+ This program is free software; you can redistribute it and/or
+ modify it under the terms of the GNU General Public License
+ as published by the Free Software Foundation; either version 2
+ of the License, or (at your option) any later version.
+ .
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+ .
+ On Debian systems, the complete text of the GNU General Public License
+ version 2 can be found in /usr/share/common-licenses/GPL-2.

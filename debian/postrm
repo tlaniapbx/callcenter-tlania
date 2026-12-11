@@ -1,0 +1,100 @@
+#!/bin/sh
+# postrm of tlania-callcenter.
+#
+# remove and upgrade keep the call_center database and its data (the prerm
+# already removed the deployed files on remove; the framework step removes the
+# menu ids listed in module.conf menu_remove). purge drops the call_center
+# database, the callcenter@localhost user, /etc/tlania/dialer (db.conf, ECCP
+# certificate) and /var/log/callcenter-module, as
+# build/tlania/remove-tlania-callcenter.sh --purge does (that script was part
+# of the package files and is gone by now), and asks the tlania-framework step
+# to drop the module record. Root access to MariaDB uses unix_socket, or else
+# mysqlrootpwd read at run time from /etc/tlania.conf (falling back to
+# /etc/issabel.conf), passed through MYSQL_PWD and never printed.
+set -e
+
+DB_NAME=call_center
+DB_USER=callcenter
+CONF_DIR=/etc/tlania/dialer
+MODULE_LOG_DIR=/var/log/callcenter-module
+
+# Value of key $1 in the first readable credentials file, or empty
+# (same parsing as the installer and the remove script).
+read_cred() {
+    for f in /etc/tlania.conf /etc/issabel.conf; do
+        [ -r "$f" ] || continue
+        v="$(awk -v k="$1" '
+            { line = $0; sub(/\r$/, "", line) }
+            line ~ "^[[:space:]]*" k "[[:space:]]*=" { sub(/^[^=]*=[[:space:]]*/, "", line); sub(/[[:space:]]+$/, "", line); print line; exit }
+        ' "$f")"
+        if [ -n "$v" ]; then
+            printf '%s' "$v"
+            return 0
+        fi
+    done
+    return 0
+}
+
+# Root access to MariaDB, as in the remove script: unix_socket as OS root
+# when possible, otherwise mysqlrootpwd through MYSQL_PWD.
+DB_ROOT_MODE=""
+ROOT_PWD=""
+db_root() {
+    if [ "$DB_ROOT_MODE" = socket ]; then
+        mariadb -uroot -N -B "$@"
+    else
+        MYSQL_PWD="$ROOT_PWD" mariadb -uroot -N -B "$@"
+    fi
+}
+
+purge_db() {
+    if ! command -v mariadb >/dev/null 2>&1; then
+        echo "tlania-callcenter: mariadb client not found: database $DB_NAME and user $DB_USER@localhost not dropped" >&2
+        return 0
+    fi
+    if mariadb -uroot -N -B -e 'SELECT 1' >/dev/null 2>&1; then
+        DB_ROOT_MODE=socket
+    else
+        ROOT_PWD="$(read_cred mysqlrootpwd)"
+        if [ -n "$ROOT_PWD" ] && MYSQL_PWD="$ROOT_PWD" mariadb -uroot -N -B -e 'SELECT 1' >/dev/null 2>&1; then
+            DB_ROOT_MODE=password
+        else
+            ROOT_PWD=""
+            echo "tlania-callcenter: cannot connect to MariaDB as root: database $DB_NAME and user $DB_USER@localhost not dropped" >&2
+            return 0
+        fi
+    fi
+    if db_root -e "DROP DATABASE IF EXISTS \`$DB_NAME\`; DROP USER IF EXISTS '$DB_USER'@'localhost'"; then
+        echo "tlania-callcenter: dropped database $DB_NAME and user $DB_USER@localhost"
+    else
+        echo "tlania-callcenter: dropping database $DB_NAME or user $DB_USER@localhost failed" >&2
+    fi
+    ROOT_PWD=""
+}
+
+case "$1" in
+    purge)
+        purge_db
+        rm -rf "$CONF_DIR" "$MODULE_LOG_DIR"
+        # purge request for the tlania-framework step (drops the module record)
+        if [ -d /var/lib/tlania/modules ]; then
+            : > /var/lib/tlania/modules/tlania-callcenter.purge
+            if command -v dpkg-trigger >/dev/null 2>&1; then
+                dpkg-trigger --no-await /usr/share/tlania/module_installer || true
+            fi
+        fi
+        ;;
+    remove)
+        if [ -d /run/systemd/system ]; then
+            systemctl daemon-reload || true
+        fi
+        ;;
+    upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)
+        ;;
+    *)
+        echo "postrm called with unknown argument '$1'" >&2
+        exit 1
+        ;;
+esac
+
+exit 0
