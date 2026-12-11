@@ -1276,7 +1276,7 @@ function manejarMonitoreo_checkStatus($module_name, $smarty, $sDirLocalPlantilla
 
         }
         if (count($respuesta) > 0) {
-            @session_start();
+            if (session_status() === PHP_SESSION_NONE) session_start();
             $estadoHash = generarEstadoHash($module_name, $estadoCliente);
             $respuesta['estadoClienteHash'] = $estadoHash;
             session_commit();

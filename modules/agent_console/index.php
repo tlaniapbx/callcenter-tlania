@@ -549,7 +549,7 @@ function manejarLogin_checkLogin()
             $sEstado = $oPaloConsola->esperarResultadoLogin();
             if ($sEstado == 'logged-in') {
                 // Reiniciar la sesión para poder modificar las variables
-                session_start();
+                if (session_status() === PHP_SESSION_NONE) session_start();
 
                 // El agente ha podido logonearse. Se procede a mostrar el formulario
                 $_SESSION['callcenter']['estado_consola'] = 'logged-in';
@@ -558,7 +558,7 @@ function manejarLogin_checkLogin()
 
             } elseif ($sEstado == 'logged-out') {
                 // Reiniciar la sesión para poder modificar las variables
-                session_start();
+                if (session_status() === PHP_SESSION_NONE) session_start();
 
                 // El procedimiento de login ha fallado, sin causa conocida
                 $_SESSION['callcenter'] = generarEstadoInicial();
@@ -567,7 +567,7 @@ function manejarLogin_checkLogin()
                 $bContinuar = FALSE;
             } elseif ($sEstado == 'error') {
                 // Reiniciar la sesión para poder modificar las variables
-                session_start();
+                if (session_status() === PHP_SESSION_NONE) session_start();
 
                 // Ocurre un error al consultar el estado del agente
                 $_SESSION['callcenter'] = generarEstadoInicial();
@@ -1768,7 +1768,7 @@ function manejarSesionActiva_checkStatus($module_name, $smarty,
             $listaEventos = $oPaloConsola->esperarEventoSesionActiva();
             if (is_null($listaEventos)) {
                 // Ocurrió una excepción al esperar eventos
-                @session_start();
+                if (session_status() === PHP_SESSION_NONE) session_start();
 
                 $respuesta[] = array(
                     'event' =>  'logged-out',
@@ -1783,7 +1783,7 @@ function manejarSesionActiva_checkStatus($module_name, $smarty,
             foreach ($listaEventos as $evento) switch ($evento['event']) {
             case 'agentloggedout':
                 // Reiniciar la sesión para poder modificar las variables
-                @session_start();
+                if (session_status() === PHP_SESSION_NONE) session_start();
 
                 $respuesta[] = array(
                     'event' =>  'logged-out',
@@ -1803,7 +1803,7 @@ function manejarSesionActiva_checkStatus($module_name, $smarty,
                         $sNombrePausa = $evento['pause_name'];
                         $respuestaEventos['break'] = construirRespuesta_breakenter($evento['pause_type']);
                     }
-                    @session_start();
+                    if (session_status() === PHP_SESSION_NONE) session_start();
                     $iDuracionPausaActual = time() - strtotime($evento['pause_start']);
                     $iDuracionPausa = $iDuracionPausaActual + $_SESSION['callcenter']['break_acumulado'];
                     $_SESSION['callcenter']['break_iniciado'] = $evento['pause_start'];
@@ -1823,7 +1823,7 @@ function manejarSesionActiva_checkStatus($module_name, $smarty,
                     if (!is_null($estadoCliente['break_id'])) {
                         $respuestaEventos['break'] = construirRespuesta_breakexit();
                     }
-                    @session_start();
+                    if (session_status() === PHP_SESSION_NONE) session_start();
                     if (!is_null($_SESSION['callcenter']['break_iniciado'])) {
                         $_SESSION['callcenter']['break_acumulado'] += $evento['pause_duration'];
                         $_SESSION['callcenter']['break_iniciado'] = NULL;
@@ -1865,7 +1865,7 @@ function manejarSesionActiva_checkStatus($module_name, $smarty,
                     }
 
                     // Almacenar para regenerar formulario
-                    @session_start();
+                    if (session_status() === PHP_SESSION_NONE) session_start();
                     $_SESSION['callcenter']['ultimo_calltype'] = $nuevoEstado['calltype'];
                     $_SESSION['callcenter']['ultimo_callid'] = $nuevoEstado['callid'];
                     $_SESSION['callcenter']['ultimo_callsurvey']['call_survey'] = $evento['call_survey'];

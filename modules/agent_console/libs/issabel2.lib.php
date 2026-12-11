@@ -251,6 +251,21 @@ function setupSSESession() {
 if (!function_exists('initSSE')) {
 function initSSE($bSSE) {
     if ($bSSE) {
+        /* EN: SSE output is sent right below, so the response headers go out
+         * before the long-lived loop. PHP >= 7.2 refuses session_start() once
+         * headers are sent while session.use_cookies is on, so the loop could
+         * never reopen the session to store its state. The cookie is already
+         * set and the session id stays known after session_write_close(), so
+         * reopen the session now without cookie or cache-limiter headers. The
+         * session stays active (and locked) until the caller releases it with
+         * session_commit() before its wait loop, as before. */
+        if (session_status() === PHP_SESSION_ACTIVE && !headers_sent()) {
+            session_write_close();
+            ini_set('session.use_cookies', '0');
+            ini_set('session.cache_limiter', '');
+            session_start();
+        }
+
         // Clear all output buffers
         while (ob_get_level() > 0) {
             ob_end_clean();

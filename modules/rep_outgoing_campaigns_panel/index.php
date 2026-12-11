@@ -396,7 +396,7 @@ function manejarMonitoreo_checkStatusPanel($module_name, $smarty, $sDirLocalPlan
         );
 
         // Update session state
-        @session_start();
+        if (session_status() === PHP_SESSION_NONE) session_start();
         $estadoCliente = array('hash' => $estadoActualHash);
         $respuesta['estadoClienteHash'] = generarEstadoHash($module_name, $estadoCliente);
         session_commit();

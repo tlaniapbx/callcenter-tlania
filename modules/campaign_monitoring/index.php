@@ -499,7 +499,7 @@ function manejarMonitoreo_checkStatus($module_name, $smarty, $sDirLocalPlantilla
                 $oPaloConsola->desconectarTodo();
                 return;
             }
-            @session_start();
+            if (session_status() === PHP_SESSION_NONE) session_start();
 
             /* Si el navegador elige otra campaña mientras se espera la primera
              * campaña, entonces esta espera es inválida, y el navegador ya ha
