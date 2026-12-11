@@ -1535,8 +1535,10 @@ SQL_EXISTE_AUDIT;
             $recordset->execute(array($tuplaAnterior['call_id']));
             $tuplaNumero = $recordset->fetch(PDO::FETCH_ASSOC);
             $recordset->closeCursor();
-            $tuplaAnterior['phone'] = $tuplaNumero['phone'];
-            $tuplaAnterior['queue'] = $tuplaNumero['queue'];
+            // Una llamada entrante aún sin fila call_entry (id NULL) no devuelve fila
+            // An incoming call with no call_entry row yet (NULL id) returns no row
+            $tuplaAnterior['phone'] = is_array($tuplaNumero) ? $tuplaNumero['phone'] : NULL;
+            $tuplaAnterior['queue'] = is_array($tuplaNumero) ? $tuplaNumero['queue'] : NULL;
             $ev = array('CallProgress', array($tuplaAnterior));
             $evlist[] = $ev;
         }

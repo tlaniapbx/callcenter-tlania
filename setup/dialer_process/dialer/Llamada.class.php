@@ -221,7 +221,10 @@ class Llamada
     }
 
     private function _nul($i) { return is_null($i) ? '(ninguno/none)' : "$i"; }
-    private function _nultime($i) { return is_null($i) ? '----/--/-- --:--:--' : date('Y/m/d H:i:s', $i); }
+    private function _nultime($i) { return is_null($i) ? '----/--/-- --:--:--' : date('Y/m/d H:i:s', (int)$i); }
+    // Los timestamps de eventos AMI y microtime(TRUE) son float; date() exige int en PHP 8.1+
+    // AMI event and microtime(TRUE) timestamps are floats; date() requires int on PHP 8.1+
+    private static function _fechaSQL($t) { return is_null($t) ? date('Y-m-d H:i:s') : date('Y-m-d H:i:s', (int)$t); }
     private function _agentecorto($a) { return is_null($a) ? '(ninguno/none)' : $a->__toString(); }
 
     public function __toString()
@@ -364,7 +367,7 @@ class Llamada
                             is_null($this->campania) ? NULL : $this->campania->id,
                             $this->id_llamada, $this->agente->channel,
                             is_null($this->actualchannel) ? $this->channel : $this->actualchannel,
-                            date('Y-m-d H:i:s', $this->timestamp_link), $paramActualizar['id_agent'],
+                            self::_fechaSQL($this->timestamp_link), $paramActualizar['id_agent'],
                             $this->trunk, $this->_queuenumber);
                     }
                     if (isset($this->_actualizacionesPendientes['sqlinsertcurrentcalls'])) {
@@ -548,7 +551,7 @@ class Llamada
             'timestamp_enterqueue'      =>  'queuestart',
             'timestamp_link'            =>  'linkstart',
         ) as $k => $v) if (!is_null($this->$k)) {
-            $resumen[$v] = date('Y-m-d H:i:s', $this->$k);
+            $resumen[$v] = self::_fechaSQL($this->$k);
         }
         return $resumen;
     }
@@ -598,7 +601,7 @@ class Llamada
 
         // Notificar el progreso de la llamada
         $paramProgreso = array(
-            'datetime_entry'                    =>  date('Y-m-d H:i:s', $timestamp),
+            'datetime_entry'                    =>  self::_fechaSQL($timestamp),
             'new_status'                        =>  'Placing',
             'retry'                             =>  $retry,
             'trunk'                             =>  $trunk,
@@ -751,7 +754,7 @@ class Llamada
 
         // Notificar el progreso de la llamada
         $paramProgreso = array(
-            'datetime_entry'=>  date('Y-m-d H:i:s', $timestamp),
+            'datetime_entry'=>  self::_fechaSQL($timestamp),
             'new_status'    =>  'Dialing',
             'trunk'         =>  $this->trunk,
         );
@@ -803,7 +806,7 @@ class Llamada
 
             'status'        =>  $this->status,
             'Uniqueid'      =>  $this->uniqueid,
-            'fecha_llamada' =>  date('Y-m-d H:i:s', $this->timestamp_originateend),
+            'fecha_llamada' =>  self::_fechaSQL($this->timestamp_originateend),
         );
 
         /* En caso de fallo de Originate, y si se tienen canales auxiliares, el
@@ -895,7 +898,7 @@ class Llamada
                 'id'                    =>  $this->id_llamada,
 
                 'status'                =>  $this->status,
-                'datetime_entry_queue'  =>  date('Y-m-d H:i:s', $this->timestamp_enterqueue),
+                'datetime_entry_queue'  =>  self::_fechaSQL($this->timestamp_enterqueue),
                 'trunk'                 =>  $this->trunk,
             );
             $this->_tuberia->msg_SQLWorkerProcess_sqlupdatecalls($paramActualizar);
@@ -915,7 +918,7 @@ class Llamada
                 'id_campaign'           =>  is_null($this->campania) ? NULL : $this->campania->id,
                 'id_queue_call_entry'   =>  $this->id_queue_call_entry,
                 'callerid'              =>  $this->phone,
-                'datetime_entry_queue'  =>  date('Y-m-d H:i:s', $this->timestamp_enterqueue),
+                'datetime_entry_queue'  =>  self::_fechaSQL($this->timestamp_enterqueue),
                 'status'                =>  'en-cola',
                 'uniqueid'              =>  $this->uniqueid,
 
@@ -985,15 +988,15 @@ class Llamada
         );
         if ($this->tipo_llamada == 'incoming') {
         	$paramActualizar['status'] = 'activa';
-            $paramActualizar['datetime_init'] = date('Y-m-d H:i:s', $this->timestamp_link);
-            $paramInsertarCC['datetime_init'] = date('Y-m-d H:i:s', $this->timestamp_link);
+            $paramActualizar['datetime_init'] = self::_fechaSQL($this->timestamp_link);
+            $paramInsertarCC['datetime_init'] = self::_fechaSQL($this->timestamp_link);
             $paramInsertarCC['id_agent'] = $this->agente->id_agent;
             $paramInsertarCC['callerid'] = $this->phone;
             $paramInsertarCC['id_queue_call_entry'] = $this->id_queue_call_entry;
         } else {
             $paramActualizar['status'] = $this->status;
-            $paramActualizar['start_time'] = date('Y-m-d H:i:s', $this->timestamp_link);
-            $paramInsertarCC['fecha_inicio'] = date('Y-m-d H:i:s', $this->timestamp_link);
+            $paramActualizar['start_time'] = self::_fechaSQL($this->timestamp_link);
+            $paramInsertarCC['fecha_inicio'] = self::_fechaSQL($this->timestamp_link);
             $paramInsertarCC['queue'] = $this->campania->queue;
             $paramInsertarCC['agentnum'] = $this->agente->number;
             $paramInsertarCC['event'] = 'Link';
@@ -1013,7 +1016,7 @@ class Llamada
             $this->_tuberia->msg_SQLWorkerProcess_AgentLinked($this->tipo_llamada,
                 is_null($this->campania) ? NULL : $this->campania->id,
                 $this->id_llamada, $this->agente->channel, $sRemChannel,
-                date('Y-m-d H:i:s', $this->timestamp_link), $paramActualizar['id_agent'],
+                self::_fechaSQL($this->timestamp_link), $paramActualizar['id_agent'],
                 $this->trunk, $this->_queuenumber);
         } else {
             /* En el caso de llamadas entrantes, puede ocurrir que el evento
@@ -1099,7 +1102,7 @@ class Llamada
 
             // Notificar el progreso de la llamada
             $paramProgreso = array(
-                'datetime_entry'    =>  date('Y-m-d H:i:s', $iTimestamp),
+                'datetime_entry'    =>  self::_fechaSQL($iTimestamp),
                 'uniqueid'          =>  $this->uniqueid,
                 'new_status'        =>  'OffHold',
             );
@@ -1158,7 +1161,7 @@ class Llamada
         if (!is_null($this->agente) && !is_null($this->id_llamada)) {
             $fDuration = $timestamp - $this->timestamp_link;
             $paramProgreso = array(
-                'datetime_entry'    =>  date('Y-m-d H:i:s', $timestamp),
+                'datetime_entry'    =>  self::_fechaSQL($timestamp),
                 'queue'             =>  $this->_queuenumber,
                 'duration'          =>  $fDuration,
                 'new_status'        =>  'Transfer',
@@ -1171,7 +1174,7 @@ class Llamada
                 $this->agente->channel, $this->tipo_llamada,
                 is_null($this->campania) ? NULL : $this->campania->id,
                 $this->id_llamada, $this->phone,
-                date('Y-m-d H:i:s', $timestamp),
+                self::_fechaSQL($timestamp),
                 $fDuration, FALSE,
                 $paramProgreso);
         }
@@ -1240,7 +1243,7 @@ class Llamada
             'id_campaign'           =>  is_null($this->campania) ? NULL : $this->campania->id,
         );
         $paramProgreso = array(
-            'datetime_entry'    =>  date('Y-m-d H:i:s', $this->timestamp_hangup),
+            'datetime_entry'    =>  self::_fechaSQL($this->timestamp_hangup),
             'queue'             =>  $this->_queuenumber,
         );
 
@@ -1269,10 +1272,10 @@ class Llamada
                 // Call entered queue but was abandoned before being linked
                 if ($this->tipo_llamada == 'incoming') {
                 	$paramActualizar['status'] = 'abandonada';
-                    $paramActualizar['datetime_end'] = date('Y-m-d H:i:s', $this->timestamp_hangup);
+                    $paramActualizar['datetime_end'] = self::_fechaSQL($this->timestamp_hangup);
                 } else {
                     $paramActualizar['status'] = 'Abandoned';
-                    $paramActualizar['end_time'] = date('Y-m-d H:i:s', $this->timestamp_hangup);
+                    $paramActualizar['end_time'] = self::_fechaSQL($this->timestamp_hangup);
                 }
                 $paramActualizar['duration_wait'] = $this->timestamp_hangup - $this->timestamp_enterqueue;
                 $paramProgreso['new_status'] = 'Abandoned';
@@ -1282,7 +1285,7 @@ class Llamada
             $paramActualizar['duration'] = $this->duration;
             $paramProgreso['duration'] = $this->duration;
             if ($this->tipo_llamada != 'incoming') {
-                $paramActualizar['end_time'] = date('Y-m-d H:i:s', $this->timestamp_hangup);
+                $paramActualizar['end_time'] = self::_fechaSQL($this->timestamp_hangup);
                 if ($this->duration <= $iUmbralLlamadaCorta) {
                 	$this->status = 'ShortCall';
                     $paramActualizar['status'] = 'ShortCall';
@@ -1293,7 +1296,7 @@ class Llamada
                     $paramProgreso['new_status'] = 'Hangup';
                 }
             } else {
-                $paramActualizar['datetime_end'] = date('Y-m-d H:i:s', $this->timestamp_hangup);
+                $paramActualizar['datetime_end'] = self::_fechaSQL($this->timestamp_hangup);
             	$paramActualizar['status'] = 'terminada';
                 $paramProgreso['new_status'] = 'Hangup';
             }
@@ -1310,7 +1313,7 @@ class Llamada
                     $this->agente->channel, $this->tipo_llamada,
                     is_null($this->campania) ? NULL : $this->campania->id,
                     $this->id_llamada, $this->phone,
-                    date('Y-m-d H:i:s', $this->timestamp_hangup),
+                    self::_fechaSQL($this->timestamp_hangup),
                     $this->duration, ($this->status == 'ShortCall'),
                     $paramProgreso);
                 $paramProgreso = NULL;
@@ -1524,7 +1527,7 @@ class Llamada
 
             // Emitir progreso de llamada
             $paramProgreso = array(
-                'datetime_entry'                =>  date('Y-m-d H:i:s', $timestamp),
+                'datetime_entry'                =>  self::_fechaSQL($timestamp),
                 'new_status'                    =>  'OnHold',
                 'id_call_'.$this->tipo_llamada  =>  $this->id_llamada,
                 //'uniqueid'          =>  $paramActualizar['Uniqueid'],

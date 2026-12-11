@@ -197,6 +197,9 @@ class Campania
 
     public function enHorarioVigencia($iTimestamp)
     {
+        // Puede llegar como float de un evento AMI; date() exige int en PHP 8.1+
+        // May arrive as a float from an AMI event; date() requires int on PHP 8.1+
+        if (!is_null($iTimestamp)) $iTimestamp = (int)$iTimestamp;
         $sFecha = date('Y-m-d', $iTimestamp);
         $sHora = date('H:i:s', $iTimestamp);
         return (
