@@ -559,15 +559,43 @@ SQL_OUTGOING;
         }
         if (count($tupla) <= 0) return NULL;
 
-        // TODO: volver configurable
-        // EN: TODO: make configurable
-        $recordingpath = '/var/spool/asterisk/monitor';
+        // Directorio de monitor según astspooldir de asterisk.conf
+        // EN: Monitor directory from astspooldir in asterisk.conf
+        $recordingpath = rtrim(self::monitorDir(), '/');
         if (substr($tupla['recordingfile'], 0, 1) != '/')
             $tupla['recordingfile'] = $recordingpath.'/'.$tupla['recordingfile'];
         return array(
             $tupla['recordingfile'],            // Ruta de archivo real // EN: Real file path
             basename($tupla['recordingfile'])   // TODO: renombrar según convención campaña // EN: TODO: rename according to campaign convention
         );
+    }
+
+    /**
+     * Directory where MixMonitor writes relative file names, with a trailing
+     * slash: astspooldir from the [directories] section of asterisk.conf plus
+     * "monitor/". Same rule as AsteriskCompat::monitorDir() in the dialer,
+     * which strips this prefix before storing call_recording.recordingfile.
+     * A [directories](!) template is ignored by Asterisk, so it, an unreadable
+     * file or a missing key give the default /var/spool/asterisk/monitor/.
+     */
+    static function monitorDir($sAsteriskConf = '/etc/asterisk/asterisk.conf')
+    {
+        $sSpoolDir = '/var/spool/asterisk';
+        $lineas = is_readable($sAsteriskConf) ? file($sAsteriskConf) : FALSE;
+        if (is_array($lineas)) {
+            $bDirectories = FALSE;
+            foreach ($lineas as $s) {
+                $s = trim(preg_replace('/;.*$/', '', $s));
+                if (preg_match('/^\[([^\]]+)\]\s*(\(.*\))?$/', $s, $regs)) {
+                    $bDirectories = (strtolower(trim($regs[1])) == 'directories' &&
+                        !(isset($regs[2]) && strpos($regs[2], '!') !== FALSE));
+                } elseif ($bDirectories && preg_match('/^astspooldir\s*=>?\s*(\S+)$/i', $s, $regs)) {
+                    $sSpoolDir = $regs[1];
+                    break;
+                }
+            }
+        }
+        return rtrim($sSpoolDir, '/').'/monitor/';
     }
 }
 ?>

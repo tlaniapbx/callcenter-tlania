@@ -85,6 +85,51 @@ class AsteriskCompat
     }
 
     /**
+     * Directory where MixMonitor writes relative file names, with a trailing
+     * slash: astspooldir from the [directories] section of asterisk.conf plus
+     * "monitor/" (Asterisk's ast_config_AST_MONITOR_DIR). Asterisk ignores a
+     * [directories](!) template and uses its compiled default, so a template
+     * section, an unreadable file or a missing key give the default
+     * /var/spool/asterisk/monitor/, the path Issabel always used.
+     */
+    public static function monitorDir($sAsteriskConf = '/etc/asterisk/asterisk.conf')
+    {
+        static $cache = array();
+        if (isset($cache[$sAsteriskConf])) return $cache[$sAsteriskConf];
+
+        $sSpoolDir = '/var/spool/asterisk';
+        $lineas = is_readable($sAsteriskConf) ? file($sAsteriskConf) : FALSE;
+        if (is_array($lineas)) {
+            $bDirectories = FALSE;
+            foreach ($lineas as $s) {
+                $s = trim(preg_replace('/;.*$/', '', $s));
+                if (preg_match('/^\[([^\]]+)\]\s*(\(.*\))?$/', $s, $regs)) {
+                    $bDirectories = (strtolower(trim($regs[1])) == 'directories' &&
+                        !(isset($regs[2]) && strpos($regs[2], '!') !== FALSE));
+                } elseif ($bDirectories && preg_match('/^astspooldir\s*=>?\s*(\S+)$/i', $s, $regs)) {
+                    $sSpoolDir = $regs[1];
+                    break;
+                }
+            }
+        }
+        return $cache[$sAsteriskConf] = rtrim($sSpoolDir, '/').'/monitor/';
+    }
+
+    /**
+     * Recording file name as stored in call_recording.recordingfile: the
+     * MIXMONITOR_FILENAME value without the monitor directory prefix, so the
+     * web modules can join it back to the monitor directory. Paths outside
+     * the monitor directory are kept absolute.
+     */
+    public static function recordingFileRelative($sRecordingFile, $sMonitorDir = NULL)
+    {
+        if (is_null($sMonitorDir)) $sMonitorDir = self::monitorDir();
+        if (strpos($sRecordingFile, $sMonitorDir) === 0)
+            $sRecordingFile = substr($sRecordingFile, strlen($sMonitorDir));
+        return $sRecordingFile;
+    }
+
+    /**
      * Compare detected version against a minimum version array.
      */
     private function _versionAtLeast(array $min)

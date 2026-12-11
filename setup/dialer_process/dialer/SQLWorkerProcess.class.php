@@ -1124,14 +1124,9 @@ class SQLWorkerProcess extends TuberiaProcess
     {
         $eventos = array();
 
-        // TODO: configurar prefijo de monitoring
-        // TODO: configure monitoring prefix
-        $sDirBaseMonitor = '/var/spool/asterisk/monitor/';
-
-        // Quitar el prefijo de monitoring de todos los archivos
-        // Remove monitoring prefix from all files
-        if (strpos($recordingfile, $sDirBaseMonitor) === 0)
-            $recordingfile = substr($recordingfile, strlen($sDirBaseMonitor));
+        // Quitar el prefijo de monitoring (astspooldir/monitor/ de asterisk.conf)
+        // Remove monitoring prefix (astspooldir/monitor/ from asterisk.conf)
+        $recordingfile = AsteriskCompat::recordingFileRelative($recordingfile);
 
         // Se asume que el archivo está completo con extensión
         // It is assumed that the file is complete with extension

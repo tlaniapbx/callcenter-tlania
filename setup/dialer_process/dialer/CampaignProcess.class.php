@@ -1672,7 +1672,33 @@ SQL_LLAMADA_COLOCADA;
     			return $regs[1];
     		}
     	}
-        return NULL;
+        return $this->_formatoGrabacionColaFreePBX($sCola);
+    }
+
+    /* TlaniaPBX no escribe monitor-format en queues_additional.conf (graba con
+     * sub-record-check), así que el formato se lee de asterisk.queues_details.
+     * TlaniaPBX does not write monitor-format to queues_additional.conf (it
+     * records through sub-record-check), so the format is read from
+     * asterisk.queues_details. An empty value or "no" means no recording. */
+    private function _formatoGrabacionColaFreePBX($sCola)
+    {
+        $dbConn = $this->_abrirConexionFreePBX();
+        if (is_null($dbConn)) return NULL;
+
+        $sFormato = NULL;
+        try {
+            $recordset = $dbConn->prepare(
+                "SELECT data FROM queues_details WHERE id = ? AND keyword = 'monitor-format'");
+            $recordset->execute(array($sCola));
+            $item = $recordset->fetch(PDO::FETCH_COLUMN, 0);
+            $recordset->closeCursor();
+            if (is_string($item) && preg_match('/^\w+$/', $item) && strtolower($item) != 'no')
+                $sFormato = $item;
+        } catch (PDOException $e) {
+            $this->_log->output("ERR: al consultar formato de grabación de cola: ".implode(' - ', $e->errorInfo)." | EN: querying queue recording format: ".implode(' - ', $e->errorInfo));
+        }
+        $dbConn = NULL;
+        return $sFormato;
     }
 
     private function _actualizarLlamadasAgendables($infoCampania, $datosTrunk)
