@@ -84,8 +84,8 @@ What it installs (dialer path):
     modules.conf.callcenter-bak.<timestamp>), 'load => app_agent_pool.so'
     in /etc/asterisk/modules_callcenter.conf, included once from
     modules_custom.conf, and the [agent-defaults] template in agents.conf
-    when missing. There is no uninstall: to revert, restore the backup and
-    drop the include line;
+    when missing (build/tlania/remove-tlania-callcenter.sh reverts these
+    changes);
   - the Call Center dialplan contexts ([llamada_agendada], [agent-login],
     [agents], [atxfer-*], [cbxfer-*]) in /etc/asterisk/extensions_custom.conf
     and the [callcenter_hold] parking lot (70000, 70001-70100) in
@@ -116,6 +116,9 @@ What it installs (dialer path):
     ${LOGROTATE_MODULES} (from setup/callcenter-modules.logrotate,
     ${MODULE_LOG_DIR}/debug.log), root:root 0644, copied only when their
     content changed.
+
+To uninstall, run build/tlania/remove-tlania-callcenter.sh (see its --help;
+the database is kept unless --purge is given).
 
 Credentials are read at run time from /etc/tlania.conf (mysqlrootpwd,
 amiadminpwd), falling back to /etc/issabel.conf. They are never printed or
