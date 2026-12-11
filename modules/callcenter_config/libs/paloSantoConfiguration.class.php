@@ -105,8 +105,43 @@ class paloSantoConfiguration {
         return $bContinuar;
     }
 
+    /* EN: Tlania PBX is detected by /etc/tlania.conf, as elsewhere in the
+     * module. There the dialer is the tlania-dialer systemd unit; start and
+     * stop go through the root-owned tlania-helper program callcenter_dialer
+     * (installed by build/tlania/install-tlania-callcenter.sh), because
+     * /usr/sbin/tlania-service only starts/stops a fixed list of platform
+     * services. sudoers already allows the web user to run tlania-helper. */
+    public $sTlaniaConf = '/etc/tlania.conf';
+    const TLANIA_DIALER_UNIT = 'tlania-dialer.service';
+    const TLANIA_DIALER_HELPER = 'callcenter_dialer';
+
+    function isTlania()
+    {
+        return file_exists($this->sTlaniaConf);
+    }
+
+    /* EN: Runs one fixed shell command. Separate method so a test can record
+     * the command lines without running them. Returns the exit code. */
+    function runCommand($sCmd, &$output)
+    {
+        $output = array();
+        $retval = 1;
+        exec($sCmd, $output, $retval);
+        return $retval;
+    }
+
     function getStatusDialer($pd)
     {
+        /* EN: On Tlania the unit is Type=simple, so ask systemd for its state
+         * (a read-only query, no sudo needed). Fall back to dialerd.pid when
+         * systemctl is not usable. */
+        if ($this->isTlania() && is_executable('/usr/bin/systemctl')) {
+            $output = NULL;
+            return ($this->runCommand(
+                '/usr/bin/systemctl is-active --quiet '.self::TLANIA_DIALER_UNIT,
+                $output) == 0);
+        }
+
          // Determinar el status del dialer, verificando el archivo dialerd.pid
         $bDialerActivo = FALSE;
         if (file_exists($pd)) {
@@ -123,19 +158,39 @@ class paloSantoConfiguration {
         return $bDialerActivo;
     }
 
+    /* EN: Command line that starts ($bNuevoEstado TRUE) or stops the dialer. */
+    function dialerCommand($bNuevoEstado)
+    {
+        if ($this->isTlania()) {
+            return 'sudo -n -u root /usr/sbin/tlania-helper '.self::TLANIA_DIALER_HELPER.' '.
+                ($bNuevoEstado ? 'start' : 'stop').' 2>&1';
+        }
+        if ($bNuevoEstado) {
+            if (file_exists('/etc/init.d/generic-cloexec')) {
+                return 'sudo -u root service generic-cloexec issabeldialer start 1>/dev/null 2>/dev/null';
+            } else {
+                return 'sudo -u root service issabeldialer start 1>/dev/null 2>/dev/null';
+            }
+        } else {
+            return 'sudo -u root service issabeldialer stop';
+        }
+    }
+
+    /* EN: Starts or stops the dialer. Returns TRUE on success; on failure
+     * returns FALSE, sets errMsg and logs the exit code and output. */
     function setStatusDialer($bNuevoEstado)
     {
         $output = NULL;
-        $retval = 1;
-        if ($bNuevoEstado) {
-            if (file_exists('/etc/init.d/generic-cloexec')) {
-                exec('sudo -u root service generic-cloexec issabeldialer start 1>/dev/null 2>/dev/null', $output, $retval);
-            } else {
-                exec('sudo -u root service issabeldialer start 1>/dev/null 2>/dev/null', $output, $retval);            	
-            }
-        } else {
-            exec('sudo -u root service issabeldialer stop', $output, $retval);
+        $sCmd = $this->dialerCommand($bNuevoEstado);
+        $retval = $this->runCommand($sCmd, $output);
+        if ($retval != 0) {
+            $this->errMsg = 'Dialer '.($bNuevoEstado ? 'start' : 'stop').
+                " failed (exit code $retval)".
+                (empty($output) ? '' : ': '.implode(' ', $output));
+            error_log('callcenter_config: '.$this->errMsg);
+            return FALSE;
         }
+        return TRUE;
     }
 }
 ?>

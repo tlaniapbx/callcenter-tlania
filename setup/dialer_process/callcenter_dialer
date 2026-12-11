@@ -1,0 +1,32 @@
+#!/bin/bash
+# Tlania Call Center: privileged helper that starts or stops the dialer.
+#
+# Installed by build/tlania/install-tlania-callcenter.sh as
+# /usr/share/tlania/privileged/callcenter_dialer (root:root 0755) and run as
+# root through tlania-helper, which sudoers already allows for the web user:
+#
+#   sudo -n -u root /usr/sbin/tlania-helper callcenter_dialer start|stop|restart
+#
+# /usr/sbin/tlania-service only starts and stops a fixed list of platform
+# services, so the callcenter_config page uses this helper for the
+# tlania-dialer unit. The unit name is fixed here, never taken from the
+# caller. Exit code: the one of systemctl, or 2 for a rejected argument.
+#
+# This program is free software; you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by the Free
+# Software Foundation; either version 2 of the License, or (at your option)
+# any later version.
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+UNIT=tlania-dialer.service
+
+if [ $# -ne 1 ]; then
+    echo "usage: callcenter_dialer start|stop|restart" >&2
+    exit 2
+fi
+case "$1" in
+    start|stop|restart) ;;
+    *) echo "callcenter_dialer: action not allowed: $1" >&2; exit 2 ;;
+esac
+
+exec /usr/bin/systemctl "$1" "$UNIT"

@@ -69,6 +69,9 @@ rpm -e issabel-callcenter
 systemctl start issabeldialer
 systemctl status issabeldialer
 systemctl stop issabeldialer
+# On Tlania PBX the unit is tlania-dialer (systemctl start|status|stop
+# tlania-dialer). The Start/Stop button of the callcenter_config page runs
+# it through /usr/share/tlania/privileged/callcenter_dialer via tlania-helper.
 ```
 
 License

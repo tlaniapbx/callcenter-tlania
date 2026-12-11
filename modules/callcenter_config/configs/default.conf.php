@@ -26,5 +26,8 @@ require_once __DIR__.'/../../agent_console/libs/callcenter_db.lib.php';
         $arrConfig['module_name'] = 'callcenter_config';
         $arrConfig['templates_dir'] = 'themes';
         $arrConfig['cadena_dsn'] = callcenter_dsn();
-        $arrConfig['pid_dialer'] = "/opt/issabel/dialer/dialerd.pid";
+        // EN: Tlania installs the dialer under /opt/tlania/dialer
+        $arrConfig['pid_dialer'] = file_exists('/etc/tlania.conf')
+            ? "/opt/tlania/dialer/dialerd.pid"
+            : "/opt/issabel/dialer/dialerd.pid";
 ?>

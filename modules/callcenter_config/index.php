@@ -231,7 +231,10 @@ function form_Service(&$oDB, $smarty, $module_name, $local_templates_dir, $pd)
 
     $objConfig = new paloSantoConfiguration($oDB);
     if (isset($_POST['dialer_action'])) {
-        $objConfig->setStatusDialer(($_POST['dialer_action'] == _tr('Start')) ? 1 : 0);
+        if (!$objConfig->setStatusDialer(($_POST['dialer_action'] == _tr('Start')) ? 1 : 0)) {
+            $smarty->assign("mb_title", _tr('Error'));
+            $smarty->assign("mb_message", $objConfig->errMsg);
+        }
     }
     $bDialerActivo = $objConfig->getStatusDialer($pd);
 

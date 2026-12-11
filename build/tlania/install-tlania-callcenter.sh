@@ -22,6 +22,10 @@ ECCP_CERT="$CONF_DIR/eccp.pem"
 ECCP_KEY="$CONF_DIR/eccp.key"
 UNIT_NAME=tlania-dialer
 UNIT_FILE="/etc/systemd/system/$UNIT_NAME.service"
+# Privileged helper the callcenter_config page runs through tlania-helper to
+# start/stop the dialer (tlania-service only handles platform services).
+DIALER_HELPER_NAME=callcenter_dialer
+DIALER_HELPER="/usr/share/tlania/privileged/$DIALER_HELPER_NAME"
 WEB_MODULES_DIR=/var/www/html/modules
 # Module files for the menu. Not under /usr/share/tlania/module_installer:
 # tlania-module-sync handles every directory there and fails (also with
@@ -76,7 +80,9 @@ What it installs (dialer path):
     setup/installer.php as one marker-delimited block each (other content is
     kept; a changed file is backed up as <file>.callcenter-bak.<timestamp>),
     then 'dialplan reload' and 'module reload res_parking';
-  - the systemd unit ${UNIT_NAME}.service, enabled and (re)started;
+  - the systemd unit ${UNIT_NAME}.service, enabled and (re)started, and
+    the tlania-helper program ${DIALER_HELPER} (root:root 0755) the
+    callcenter_config page uses to start and stop it;
   - the web modules in ${WEB_MODULES_DIR}/<module> (asterisk:asterisk);
     other files there are left untouched;
   - menu.xml, module.conf and VERSION in ${MODULE_STAGE_DIR}, and the
@@ -164,11 +170,12 @@ pkg_installed() {
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 SRC_DIALER="$REPO_ROOT/setup/dialer_process/dialer"
 SRC_UNIT="$REPO_ROOT/setup/dialer_process/$UNIT_NAME.service"
+SRC_HELPER="$REPO_ROOT/setup/dialer_process/$DIALER_HELPER_NAME"
 SRC_SQL="$REPO_ROOT/setup/call_center.sql"
 SRC_MODULES="$REPO_ROOT/modules"
 SRC_MENU="$REPO_ROOT/menu.xml"
 SRC_VERSION="$REPO_ROOT/VERSION"
-for f in "$SRC_DIALER/dialerd" "$SRC_DIALER/eccp-cert.sh" "$SRC_DIALER/PBXConfig.class.php" "$SRC_UNIT" "$SRC_SQL" \
+for f in "$SRC_DIALER/dialerd" "$SRC_DIALER/eccp-cert.sh" "$SRC_DIALER/PBXConfig.class.php" "$SRC_UNIT" "$SRC_HELPER" "$SRC_SQL" \
          "$SRC_MODULES/agent_console/index.php" "$SRC_MENU" "$SRC_VERSION"; do
     [ -e "$f" ] || die "cannot find $f - is $REPO_ROOT a callcenter-tlania checkout?"
 done
@@ -638,7 +645,10 @@ fi
 # ---------------------------------------------------------------------------
 if [ "$DRY_RUN" = true ]; then
     plan "install $UNIT_FILE, daemon-reload, enable and (re)start $UNIT_NAME"
+    plan "install $DIALER_HELPER (root:root 0755)"
 else
+    info "Installing $DIALER_HELPER"
+    install -o root -g root -m 0755 "$SRC_HELPER" "$DIALER_HELPER"
     info "Installing $UNIT_FILE"
     install -m 0644 "$SRC_UNIT" "$UNIT_FILE"
     systemctl daemon-reload
