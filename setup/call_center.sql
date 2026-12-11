@@ -13,14 +13,16 @@
 /*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
-/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+-- Silence notes such as "procedure does not exist" from the DROP ... IF EXISTS
+-- below. @@sql_notes is deprecated on MariaDB 11 (warning 1287), so use
+-- @@note_verbosity where it exists; older servers just show the notes.
+/*M!110300 SET @OLD_NOTE_VERBOSITY=@@NOTE_VERBOSITY, NOTE_VERBOSITY='' */;
 
 --
--- Current Database: `call_center`
+-- No USE statement: the loader names the target database on the command
+-- line (the installers load it into call_center), and the procedures below
+-- check DATABASE(), so the file can also be loaded into a scratch database.
 --
-
-
-USE `call_center`;
 
 --
 -- Table structure for table `agent`
@@ -527,7 +529,7 @@ BEGIN
 	/* Verificar existencia de columna agent.queue que debe eliminarse */
 	SELECT COUNT(*) INTO l_existe_columna
 	FROM INFORMATION_SCHEMA.COLUMNS
-	WHERE TABLE_SCHEMA = 'call_center'
+	WHERE TABLE_SCHEMA = DATABASE()
 		AND TABLE_NAME = 'agent'
 		AND COLUMN_NAME = 'queue';
 	IF l_existe_columna > 0 THEN
@@ -538,7 +540,7 @@ BEGIN
 	/* Verificar existencia de columna calls.dnc que debe agregarse */
 	SELECT COUNT(*) INTO l_existe_columna
 	FROM INFORMATION_SCHEMA.COLUMNS
-	WHERE TABLE_SCHEMA = 'call_center'
+	WHERE TABLE_SCHEMA = DATABASE()
 		AND TABLE_NAME = 'calls'
 		AND COLUMN_NAME = 'dnc';
 	IF l_existe_columna = 0 THEN
@@ -567,7 +569,7 @@ BEGIN
 	/* Verificar existencia de columna call_entry.id_campaign que debe agregarse */
 	SELECT COUNT(*) INTO l_existe_columna
 	FROM INFORMATION_SCHEMA.COLUMNS
-	WHERE TABLE_SCHEMA = 'call_center'
+	WHERE TABLE_SCHEMA = DATABASE()
 		AND TABLE_NAME = 'call_entry'
 		AND COLUMN_NAME = 'id_campaign';
 	IF l_existe_columna = 0 THEN
@@ -598,7 +600,7 @@ BEGIN
     /* Verificar existencia de columna calls.date_init que debe agregarse */
     SELECT COUNT(*) INTO l_existe_columna
     FROM INFORMATION_SCHEMA.COLUMNS
-    WHERE TABLE_SCHEMA = 'call_center'
+    WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME = 'calls'
         AND COLUMN_NAME = 'date_init';
     IF l_existe_columna = 0 THEN
@@ -629,7 +631,7 @@ BEGIN
 
     SELECT COUNT(*) INTO l_existe_columna
     FROM INFORMATION_SCHEMA.COLUMNS
-    WHERE TABLE_SCHEMA = 'call_center'
+    WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME = 'calls'
         AND COLUMN_NAME = 'agent';
     IF l_existe_columna = 0 THEN
@@ -659,7 +661,7 @@ BEGIN
     /* Verificar existencia de columna call_entry.trunk que debe agregarse */
     SELECT COUNT(*) INTO l_existe_columna
     FROM INFORMATION_SCHEMA.COLUMNS
-    WHERE TABLE_SCHEMA = 'call_center'
+    WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME = 'call_entry'
         AND COLUMN_NAME = 'trunk';
     IF l_existe_columna = 0 THEN
@@ -688,7 +690,7 @@ BEGIN
     /* Verificar existencia de columna calls.failure_cause que debe agregarse */
     SELECT COUNT(*) INTO l_existe_columna
     FROM INFORMATION_SCHEMA.COLUMNS
-    WHERE TABLE_SCHEMA = 'call_center'
+    WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME = 'calls'
         AND COLUMN_NAME = 'failure_cause';
     IF l_existe_columna = 0 THEN
@@ -718,7 +720,7 @@ BEGIN
     /* Verificar existencia de columna call_entry.trunk que debe agregarse */
     SELECT COUNT(*) INTO l_existe_columna
     FROM INFORMATION_SCHEMA.COLUMNS
-    WHERE TABLE_SCHEMA = 'call_center'
+    WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME = 'calls'
         AND COLUMN_NAME = 'datetime_originate';
     IF l_existe_columna = 0 THEN
@@ -746,7 +748,7 @@ BEGIN
     /* Verificar existencia de columna agent.eccp_password que debe agregarse */
     SELECT COUNT(*) INTO l_existe_columna
     FROM INFORMATION_SCHEMA.COLUMNS
-    WHERE TABLE_SCHEMA = 'call_center'
+    WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME = 'agent'
         AND COLUMN_NAME = 'eccp_password';
     IF l_existe_columna = 0 THEN
@@ -774,7 +776,7 @@ BEGIN
     /* Verificar existencia de columna campaign.id_url que debe agregarse */
     SELECT COUNT(*) INTO l_existe_columna
     FROM INFORMATION_SCHEMA.COLUMNS
-    WHERE TABLE_SCHEMA = 'call_center'
+    WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME = 'campaign'
         AND COLUMN_NAME = 'id_url';
     IF l_existe_columna = 0 THEN
@@ -786,7 +788,7 @@ BEGIN
     /* Verificar existencia de columna campaign_entry.id_url que debe agregarse */
     SELECT COUNT(*) INTO l_existe_columna
     FROM INFORMATION_SCHEMA.COLUMNS
-    WHERE TABLE_SCHEMA = 'call_center'
+    WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME = 'campaign_entry'
         AND COLUMN_NAME = 'id_url';
     IF l_existe_columna = 0 THEN
@@ -816,7 +818,7 @@ BEGIN
     /* Verificar existencia de columna calls.trunk que debe agregarse */
     SELECT COUNT(*) INTO l_existe_columna
     FROM INFORMATION_SCHEMA.COLUMNS
-    WHERE TABLE_SCHEMA = 'call_center'
+    WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME = 'calls'
         AND COLUMN_NAME = 'trunk';
     IF l_existe_columna = 0 THEN
@@ -845,7 +847,7 @@ BEGIN
     /* Verificar existencia de columna agent.type que debe agregarse */
     SELECT COUNT(*) INTO l_existe_columna
     FROM INFORMATION_SCHEMA.COLUMNS
-    WHERE TABLE_SCHEMA = 'call_center'
+    WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME = 'agent'
         AND COLUMN_NAME = 'type';
     IF l_existe_columna = 0 THEN
@@ -875,7 +877,7 @@ BEGIN
     /* Verificar existencia de índices que deben agregarse */
     SELECT COUNT(*) INTO l_existe_indice
     FROM INFORMATION_SCHEMA.STATISTICS
-    WHERE TABLE_SCHEMA = 'call_center'
+    WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME = 'audit'
         AND INDEX_NAME = 'agent_break_datetime';
     IF l_existe_indice = 0 THEN
@@ -908,7 +910,7 @@ BEGIN
     /* Verificar existencia de índices que deben agregarse */
     SELECT COUNT(*) INTO l_existe_indice
     FROM INFORMATION_SCHEMA.STATISTICS
-    WHERE TABLE_SCHEMA = 'call_center'
+    WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME = 'dont_call'
         AND INDEX_NAME = 'callerid';
     IF l_existe_indice = 0 THEN
@@ -937,7 +939,7 @@ BEGIN
     /* Verificar motor de tabla */
     SELECT ENGINE INTO l_engine
     FROM INFORMATION_SCHEMA.TABLES
-    WHERE TABLE_SCHEMA = 'call_center'
+    WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME = 'call_recording';
     IF l_engine = 'MyISAM' THEN
         ALTER TABLE call_recording ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -967,7 +969,7 @@ BEGIN
     /* Verificar existencia de columna calls.scheduled que debe agregarse */
     SELECT COUNT(*) INTO l_existe_columna
     FROM INFORMATION_SCHEMA.COLUMNS
-    WHERE TABLE_SCHEMA = 'call_center'
+    WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME = 'calls'
         AND COLUMN_NAME = 'scheduled';
     IF l_existe_columna = 0 THEN
@@ -996,7 +998,7 @@ BEGIN
     /* Verificar existencia de índices que deben agregarse */
     SELECT COUNT(*) INTO l_existe_indice
     FROM INFORMATION_SCHEMA.STATISTICS
-    WHERE TABLE_SCHEMA = 'call_center'
+    WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME = 'agent'
         AND INDEX_NAME = 'agent_type';
     IF l_existe_indice = 0 THEN
@@ -1025,7 +1027,7 @@ BEGIN
     /* Verificar existencia de índices que deben agregarse */
     SELECT COUNT(*) INTO l_existe_indice
     FROM INFORMATION_SCHEMA.STATISTICS
-    WHERE TABLE_SCHEMA = 'call_center'
+    WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME = 'calls'
         AND INDEX_NAME = 'campaign_date_schedule';
     IF l_existe_indice = 0 THEN
@@ -1053,7 +1055,7 @@ BEGIN
     /* Actualizar call_entry.trunk a varchar(50) */
     SELECT CHARACTER_MAXIMUM_LENGTH INTO l_column_length
     FROM INFORMATION_SCHEMA.COLUMNS
-    WHERE TABLE_SCHEMA = 'call_center'
+    WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME = 'call_entry'
         AND COLUMN_NAME = 'trunk';
     IF l_column_length IS NOT NULL AND l_column_length < 50 THEN
@@ -1063,7 +1065,7 @@ BEGIN
     /* Actualizar call_progress_log.trunk a varchar(50) */
     SELECT CHARACTER_MAXIMUM_LENGTH INTO l_column_length
     FROM INFORMATION_SCHEMA.COLUMNS
-    WHERE TABLE_SCHEMA = 'call_center'
+    WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME = 'call_progress_log'
         AND COLUMN_NAME = 'trunk';
     IF l_column_length IS NOT NULL AND l_column_length < 50 THEN
@@ -1073,7 +1075,7 @@ BEGIN
     /* Actualizar calls.trunk a varchar(50) */
     SELECT CHARACTER_MAXIMUM_LENGTH INTO l_column_length
     FROM INFORMATION_SCHEMA.COLUMNS
-    WHERE TABLE_SCHEMA = 'call_center'
+    WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME = 'calls'
         AND COLUMN_NAME = 'trunk';
     IF l_column_length IS NOT NULL AND l_column_length < 50 THEN
@@ -1083,7 +1085,7 @@ BEGIN
     /* Actualizar campaign.trunk a varchar(50) si es menor */
     SELECT CHARACTER_MAXIMUM_LENGTH INTO l_column_length
     FROM INFORMATION_SCHEMA.COLUMNS
-    WHERE TABLE_SCHEMA = 'call_center'
+    WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME = 'campaign'
         AND COLUMN_NAME = 'trunk';
     IF l_column_length IS NOT NULL AND l_column_length < 50 THEN
@@ -1093,7 +1095,7 @@ BEGIN
     /* Actualizar current_call_entry.ChannelClient a varchar(50) */
     SELECT CHARACTER_MAXIMUM_LENGTH INTO l_column_length
     FROM INFORMATION_SCHEMA.COLUMNS
-    WHERE TABLE_SCHEMA = 'call_center'
+    WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME = 'current_call_entry'
         AND COLUMN_NAME = 'ChannelClient';
     IF l_column_length IS NOT NULL AND l_column_length < 50 THEN
@@ -1103,7 +1105,7 @@ BEGIN
     /* Actualizar current_calls.ChannelClient a varchar(50) */
     SELECT CHARACTER_MAXIMUM_LENGTH INTO l_column_length
     FROM INFORMATION_SCHEMA.COLUMNS
-    WHERE TABLE_SCHEMA = 'call_center'
+    WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME = 'current_calls'
         AND COLUMN_NAME = 'ChannelClient';
     IF l_column_length IS NOT NULL AND l_column_length < 50 THEN
@@ -1129,7 +1131,7 @@ BEGIN
     DECLARE l_done INT DEFAULT 0;
     DECLARE cur CURSOR FOR
         SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES
-        WHERE TABLE_SCHEMA = 'call_center'
+        WHERE TABLE_SCHEMA = DATABASE()
           AND TABLE_TYPE = 'BASE TABLE'
           AND TABLE_COLLATION != 'utf8mb4_general_ci';
     DECLARE CONTINUE HANDLER FOR NOT FOUND SET l_done = 1;
@@ -1161,5 +1163,5 @@ DROP PROCEDURE IF EXISTS temp_charset_utf8mb4_2026_03_05;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
-/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+/*M!110300 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 

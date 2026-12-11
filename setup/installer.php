@@ -158,7 +158,7 @@ if ($bBaseLista) {
     }
     crearColumnaSiNoExiste($pDB, 'call_center', 'calls',
         'scheduled',
-        "ALTER TABLE calls ADD COLUMN scheduled BOOLEAN NOT NULL DEFAULT 0");
+        "ADD COLUMN scheduled BOOLEAN NOT NULL DEFAULT 0");
     crearColumnaSiNoExiste($pDB, 'call_center', 'audit',
         'login_extension',
         "ADD COLUMN login_extension varchar(20) default NULL");

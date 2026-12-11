@@ -310,15 +310,18 @@ else
     if [ "$USER_EXISTS" = 0 ]; then
         DB_PWD="$(openssl rand -hex 24)"
         info "Creating database user $DB_USER@localhost with a random password"
-        db_root <<<"CREATE USER '$DB_USER'@'localhost' IDENTIFIED BY '$DB_PWD';"
     elif [ -z "$DB_PWD" ]; then
         DB_PWD="$(openssl rand -hex 24)"
         info "Database user $DB_USER@localhost exists but $DB_CONF has no password: setting a new random one"
-        db_root <<<"ALTER USER '$DB_USER'@'localhost' IDENTIFIED BY '$DB_PWD';"
     else
         info "Database user $DB_USER@localhost exists with a stored password: kept"
     fi
-    db_query "GRANT ALL PRIVILEGES ON \`$DB_NAME\`.* TO '$DB_USER'@'localhost'"
+    # Safe to re-run: CREATE USER IF NOT EXISTS, then ALTER USER pins the
+    # password to the one stored in $DB_CONF (same hash when unchanged), then
+    # a GRANT without IDENTIFIED BY. The password goes through stdin only.
+    db_root <<<"CREATE USER IF NOT EXISTS '$DB_USER'@'localhost' IDENTIFIED BY '$DB_PWD';
+ALTER USER '$DB_USER'@'localhost' IDENTIFIED BY '$DB_PWD';
+GRANT ALL PRIVILEGES ON \`$DB_NAME\`.* TO '$DB_USER'@'localhost';"
 
     if [ "$DB_PWD" != "$STORED_PWD" ]; then
         tmp="$(mktemp "$CONF_DIR/.db.conf.XXXXXX")"
