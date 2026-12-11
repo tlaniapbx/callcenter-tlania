@@ -25,7 +25,7 @@ class paloSantoDontCall
 {
     private $_db;
     private $_stmt;
-    var $errMsg;
+    public $errMsg;
 
     function __construct($pDB)
     {

@@ -28,7 +28,7 @@ include_once 'libs/paloSantoQueue.class.php';
 class paloSantoLoginLogout
 {
     private $_DB; // instancia de la clase paloDB
-    var $errMsg;
+    public $errMsg;
 
     function __construct(&$pDB)
     {

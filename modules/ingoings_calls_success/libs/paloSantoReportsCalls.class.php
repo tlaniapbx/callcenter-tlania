@@ -25,8 +25,8 @@ require_once("libs/paloSantoDB.class.php");
 
 class paloSantoReportsCalls
 {
-    var $_DB;
-    var $errMsg = '';
+    public $_DB;
+    public $errMsg = '';
 
     function __construct(&$pDB)
     {

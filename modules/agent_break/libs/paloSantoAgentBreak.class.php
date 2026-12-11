@@ -26,7 +26,7 @@ require_once('libs/paloSantoDB.class.php');
 class paloSantoAgentBreak
 {
     private $_DB;
-    var $errMsg;
+    public $errMsg;
 
     function __construct(&$pDB)
     {

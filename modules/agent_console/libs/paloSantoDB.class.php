@@ -25,10 +25,10 @@
 // EN: The following class is a prototype class... Use it at your own risk
 class paloDB {
 
-    var $conn;          // Referencia a la conexion activa a la DB // EN: Reference to active DB connection
-    var $connStatus;    // Se asigna a VERDADERO si ocurrió error de DB // EN: Assigned to TRUE if DB error occurred
-    var $errMsg;        // Texto del mensaje de error // EN: Error message text
-    var $engine;        // Base de datos // EN: Database
+    public $conn;          // Referencia a la conexion activa a la DB // EN: Reference to active DB connection
+    public $connStatus;    // Se asigna a VERDADERO si ocurrió error de DB // EN: Assigned to TRUE if DB error occurred
+    public $errMsg;        // Texto del mensaje de error // EN: Error message text
+    public $engine;        // Base de datos // EN: Database
     private $_forceintcast = FALSE;
 
     /**

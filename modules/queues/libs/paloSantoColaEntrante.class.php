@@ -25,7 +25,7 @@
 class paloSantoColaEntrante
 {
     private $_DB; // instancia de la clase paloDB // EN: paloDB class instance
-    var $errMsg;
+    public $errMsg;
 
     function __construct(&$pDB)
     {

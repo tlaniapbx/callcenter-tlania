@@ -30,8 +30,8 @@ define('REGEXP_HORA_VALIDA', '/^\d{2}:\d{2}$/');
 /* EN: Class that implements CallCenter (CC) campaign (outgoing for now) */
 class paloSantoCampaignCC
 {
-    var $_DB; // instancia de la clase paloDB // EN: paloDB class instance
-    var $errMsg;
+    public $_DB; // instancia de la clase paloDB // EN: paloDB class instance
+    public $errMsg;
 
     function __construct(&$pDB)
     {

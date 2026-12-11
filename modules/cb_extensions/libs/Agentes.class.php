@@ -33,9 +33,9 @@ require_once "modules/agent_console/libs/issabel2.lib.php";
 
 class Agentes
 {
-    var $arrAgents;
+    public $arrAgents;
     private $_DB; // instancia de la clase paloDB
-    var $errMsg;
+    public $errMsg;
 
     function __construct(&$pDB)
     {

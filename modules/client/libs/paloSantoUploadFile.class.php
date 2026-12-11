@@ -25,7 +25,7 @@ include_once("libs/paloSantoDB.class.php");
 class paloSantoUploadFile
 {
 	private $_DB;
-	var $errMsg;
+	public $errMsg;
     private $_numInserciones;
     private $_numActualizaciones;
 	

@@ -27,8 +27,8 @@ include_once("libs/paloSantoDB.class.php");
 /* EN: Class that implements breaks */
 class PaloSantoBreaks
 {
-    var $_DB; // instancia de la clase paloDB // EN: paloDB class instance
-    var $errMsg;
+    public $_DB; // instancia de la clase paloDB // EN: paloDB class instance
+    public $errMsg;
 
     function __construct(&$pDB)
     {

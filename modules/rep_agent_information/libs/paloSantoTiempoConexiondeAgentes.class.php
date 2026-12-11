@@ -24,7 +24,7 @@
 class paloSantoTiempoConexiondeAgentes
 {
     private $_DB;
-    var $errMsg;
+    public $errMsg;
 
     function __construct(&$pDB)
     {

@@ -28,7 +28,7 @@ class paloContactInsert
     private $_sth_dnc;
     private $_sth_contact_number;
     private $_sth_attribute;
-    var $errMsg = NULL;
+    public $errMsg = NULL;
 
     function __construct($db, $idCampaign)
     {

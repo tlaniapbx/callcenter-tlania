@@ -26,8 +26,8 @@ include_once("libs/paloSantoDB.class.php");
 /* Clase que implementa campaña (saliente por ahora) de CallCenter (CC) */
 class paloSantoCallsHour
 {
-    var $_DB; // instancia de la clase paloDB
-    var $errMsg;
+    public $_DB; // instancia de la clase paloDB
+    public $errMsg;
 
     function __construct(&$pDB)
     {

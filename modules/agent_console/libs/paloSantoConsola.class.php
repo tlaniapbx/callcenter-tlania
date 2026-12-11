@@ -32,7 +32,7 @@ require_once 'ECCP.class.php';
 
 class PaloSantoConsola
 {
-    var $errMsg = '';    // Mensajes de error // EN: Error messages
+    public $errMsg = '';    // Mensajes de error // EN: Error messages
     private $_oDB_asterisk = NULL;     // Conexión a base de datos asterisk (FreePBX) // EN: Connection to asterisk database (FreePBX)
     private $_oDB_call_center = NULL;  // Conexión a base de datos call_center // EN: Connection to call_center database
     private $_astman = NULL;

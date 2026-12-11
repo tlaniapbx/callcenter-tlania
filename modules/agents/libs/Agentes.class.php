@@ -34,9 +34,9 @@ require_once "modules/agent_console/libs/issabel2.lib.php";
 class Agentes
 {
     private $AGENT_FILE;
-    var $arrAgents;
+    public $arrAgents;
     private $_DB; // instancia de la clase paloDB // EN: instance of paloDB class
-    var $errMsg;
+    public $errMsg;
     private $_detectedChanAgent = NULL; // cached: TRUE if Asterisk 11 (chan_agent)
 
     function __construct(&$pDB, $file = "/etc/asterisk/agents.conf")
@@ -280,7 +280,7 @@ class Agentes
         // Update agent in agents.conf (format depends on Asterisk version)
         $bExito = TRUE;
         $bChanAgent = $this->_hasChanAgent();
-        $contenido = file($this->AGENT_FILE);
+        $contenido = is_readable($this->AGENT_FILE) ? file($this->AGENT_FILE) : FALSE;
         if (!is_array($contenido)) {
             $bExito = FALSE;
             $this->errMsg = '(internal) Unable to read agent file';
@@ -466,7 +466,7 @@ class Agentes
         }
 
         $bExito = TRUE;
-        $contenido = file($this->AGENT_FILE);
+        $contenido = is_readable($this->AGENT_FILE) ? file($this->AGENT_FILE) : FALSE;
         if (!is_array($contenido)) {
             $bExito = FALSE;
             $this->errMsg = '(internal) Unable to read agent file';
@@ -520,7 +520,7 @@ class Agentes
      */
     private function _read_agents()
     {
-        $contenido = file($this->AGENT_FILE);
+        $contenido = is_readable($this->AGENT_FILE) ? file($this->AGENT_FILE) : FALSE;
         if (!is_array($contenido)) {
             $this->errMsg = '(internal) Unable to read agent file';
             return;
@@ -577,7 +577,7 @@ class Agentes
     private function _ensureAgentDefaultsTemplate()
     {
         if ($this->_hasChanAgent()) return TRUE;
-        $contenido = file($this->AGENT_FILE);
+        $contenido = is_readable($this->AGENT_FILE) ? file($this->AGENT_FILE) : FALSE;
         if (!is_array($contenido)) {
             return FALSE;
         }

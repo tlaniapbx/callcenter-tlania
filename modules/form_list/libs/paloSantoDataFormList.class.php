@@ -24,7 +24,7 @@
 class paloSantoDataFormList
 {
 	private $_db;
-    var $errMsg;
+    public $errMsg;
     
     function __construct($pDB)
     {

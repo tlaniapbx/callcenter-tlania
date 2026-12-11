@@ -27,7 +27,7 @@ include_once("libs/paloSantoDB.class.php");
 class paloSantoDataForm
 {
     private $_db; // instancia de la clase paloDB // EN: paloDB class instance
-    var $errMsg;
+    public $errMsg;
 
     function __construct($pDB)
     {

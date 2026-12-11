@@ -24,7 +24,7 @@
 class paloSantoCallsDetail
 {
     private $_DB;   // Conexión a la base de datos // EN: Database connection
-    var $errMsg;    // Último mensaje de error // EN: Last error message
+    public $errMsg;    // Último mensaje de error // EN: Last error message
 
     function __construct(&$pDB)
     {

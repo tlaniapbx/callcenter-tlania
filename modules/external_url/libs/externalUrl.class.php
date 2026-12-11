@@ -24,7 +24,7 @@
 class externalUrl
 {
     private $_DB; // instancia de la clase paloDB
-    var $errMsg;
+    public $errMsg;
 
     function __construct(&$pDB)
     {

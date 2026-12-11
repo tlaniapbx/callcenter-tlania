@@ -31,7 +31,7 @@ require_once("libs/paloSantoDB.class.php");
 class UsuariosECCP
 {
     private $_DB; // instancia de la clase paloDB
-    var $errMsg;
+    public $errMsg;
 
     function __construct(&$pDB)
     {
