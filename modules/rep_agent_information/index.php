@@ -125,9 +125,10 @@ NO_QUEUE_END;
         'queue'         =>  $sColaOmision,
         'agent'         =>  $sAgenteOmision,
     );
+    // Only string values are taken: an array (e.g. agent[]=1) keeps the default
     foreach (array_keys($paramConsulta) as $k) {
-        if (isset($_GET[$k])) $paramConsulta[$k] = $_GET[$k];
-        if (isset($_POST[$k])) $paramConsulta[$k] = $_POST[$k];
+        if (isset($_GET[$k]) && is_string($_GET[$k])) $paramConsulta[$k] = $_GET[$k];
+        if (isset($_POST[$k]) && is_string($_POST[$k])) $paramConsulta[$k] = $_POST[$k];
     }
     if($oFilterForm->validateForm($paramConsulta)) {
         // Exito, puedo procesar los datos ahora.
@@ -218,7 +219,8 @@ NO_QUEUE_END;
             $iTotalSeg += $tupla['total_break'];
         }
         for ($i = 0; $i < count($tempBreaks); $i++) {
-            $tempBreaks[$i][3] = number_format(100.0 * ($tempBreaks[$i][3] / $iTotalSeg), 2).' %';
+            // Breaks still open have no duration yet: no total, no percentage
+            $tempBreaks[$i][3] = number_format(($iTotalSeg > 0) ? 100.0 * ($tempBreaks[$i][3] / $iTotalSeg) : 0, 2).' %';
             $arrData[] = $tempBreaks[$i];
         }
 

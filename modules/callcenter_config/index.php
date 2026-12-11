@@ -127,12 +127,13 @@ function form_Configuration(&$oDB, $smarty, $module_name, $local_templates_dir)
         }
     }
     if (count($_POST) > 0) {
-        if (!isset($_POST['asterisk_astuser']) || trim($_POST['asterisk_astuser']) == '') {
+        if (!isset($_POST['asterisk_astuser']) || !is_string($_POST['asterisk_astuser'])
+            || trim($_POST['asterisk_astuser']) == '') {
             $_POST['asterisk_astuser'] = '';
             $_POST['asterisk_astpass_1'] = '';
             $_POST['asterisk_astpass_2'] = '';
         }
-        foreach ($camposConocidos as $dbfield => $formfield) if (isset($_POST[$formfield])) {
+        foreach ($camposConocidos as $dbfield => $formfield) if (isset($_POST[$formfield]) && is_string($_POST[$formfield])) {
             if (in_array($dbfield, array('dialer.debug', 'dialer.allevents',
                 'dialer.relatedevents', 'dialer.overcommit', 'dialer.predictivo')))
             {
@@ -142,7 +143,17 @@ function form_Configuration(&$oDB, $smarty, $module_name, $local_templates_dir)
 
         $action = getAction();
         if ($action == 'save') {
-            if (!$oForm->validateForm($_POST)) {
+            // A missing or non-string field is taken as empty ('off' for the
+            // checkboxes), so that the validation below reports it instead of
+            // saving an undefined value.
+            $arrPost = array();
+            foreach ($arrFormConference as $formfield => $infoCampo) {
+                if (isset($_POST[$formfield]) && is_string($_POST[$formfield]))
+                    $arrPost[$formfield] = $_POST[$formfield];
+                else
+                    $arrPost[$formfield] = ($infoCampo['INPUT_TYPE'] == 'CHECKBOX') ? 'off' : '';
+            }
+            if (!$oForm->validateForm($arrPost)) {
                 $smarty->assign("mb_title", _tr("Validation Error"));
                 $arrErrores=$oForm->arrErroresValidacion;
                 $strErrorMsg = "<b>"._tr('The following fields contain errors').":</b><br/>";
@@ -152,7 +163,7 @@ function form_Configuration(&$oDB, $smarty, $module_name, $local_templates_dir)
                     }
                 }
                 $smarty->assign("mb_message", $strErrorMsg);
-            } elseif ($_POST['dialer_qos'] < 0 || $_POST['dialer_qos'] >= 100) {
+            } elseif ($arrPost['dialer_qos'] < 0 || $arrPost['dialer_qos'] >= 100) {
                 $smarty->assign("mb_title", _tr("Validation Error"));
                 $arrErrores=array('Service Percent' => 'Not in range 1..99');
                 $strErrorMsg = "<b>"._tr('The following fields contain errors').":</b><br/>";
@@ -162,7 +173,7 @@ function form_Configuration(&$oDB, $smarty, $module_name, $local_templates_dir)
                     }
                 }
                 $smarty->assign("mb_message", $strErrorMsg);
-            } elseif ($_POST['asterisk_astpass_1'] != $_POST['asterisk_astpass_2']) {
+            } elseif ($arrPost['asterisk_astpass_1'] != $arrPost['asterisk_astpass_2']) {
                 $smarty->assign("mb_title", _tr("Validation Error"));
                 $strErrorMsg = _tr('Password and confirmation do not match.');
                 $smarty->assign("mb_message", $strErrorMsg);
@@ -174,13 +185,13 @@ function form_Configuration(&$oDB, $smarty, $module_name, $local_templates_dir)
                 $strErrorMsg = '';
                 $config = array();
                 foreach ($camposConocidos as $dbfield => $formfield) {
-                    if ($dbfield == 'asterisk.astpass' && $_POST[$formfield] == '') continue;
+                    if ($dbfield == 'asterisk.astpass' && $arrPost[$formfield] == '') continue;
                     
                     if (in_array($dbfield, array('dialer.debug', 'dialer.allevents',
                             'dialer.relatedevents', 'dialer.overcommit', 'dialer.predictivo'))) {
-                        $config[$dbfield] = ($_POST[$formfield] == 'on') ? 1 : 0;
+                        $config[$dbfield] = ($arrPost[$formfield] == 'on') ? 1 : 0;
                     } else {
-                        $config[$dbfield] = $_POST[$formfield];
+                        $config[$dbfield] = $arrPost[$formfield];
                     }
                 }
                 if (!isset($config['asterisk.astuser']) || $config['asterisk.astuser'] == '')

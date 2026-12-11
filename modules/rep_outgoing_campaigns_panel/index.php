@@ -469,8 +469,8 @@ function crearRespuestaVacia()
 function formatoLlamadaNoConectada($activecall)
 {
     $sFechaHoy = date('Y-m-d');
-    $sDesde = (!is_null($activecall['queuestart']))
-        ? $activecall['queuestart'] : $activecall['dialstart'];
+    $sDesde = (string)((!is_null($activecall['queuestart']))
+        ? $activecall['queuestart'] : $activecall['dialstart']);
     if (strpos($sDesde, $sFechaHoy) === 0)
         $sDesde = substr($sDesde, strlen($sFechaHoy) + 1);
     $sEstado = ($activecall['callstatus'] == 'placing' && !is_null($activecall['trunk']))
@@ -497,7 +497,7 @@ function formatoAgente($agent)
         if (isset($agent['onhold']) && $agent['onhold']) {
             $sEtiquetaStatus = _tr('Hold');
         } elseif (isset($agent['pauseinfo']) && !is_null($agent['pauseinfo'])) {
-            $sDesde = $agent['pauseinfo']['pausestart'];
+            $sDesde = (string)$agent['pauseinfo']['pausestart'];
             $sEtiquetaStatus .= ': '.$agent['pauseinfo']['pausename'];
         }
         break;
