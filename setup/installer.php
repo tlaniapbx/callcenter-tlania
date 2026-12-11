@@ -664,6 +664,13 @@ exten => _X.,1,NoOp(Issabel CallCenter: Callback attended transfer routing for $
 ';
         }
 
+        // Asterisk 21 removed app_macro. Its PBX (Tlania) keeps the
+        // macro-hangupcall context and enters it with Gosub, ending in
+        // Hangup() + Return(), so call it the same way there.
+        if ($astMajor >= 21) {
+            $sContextos = str_replace('Macro(hangupcall,)', 'Gosub(macro-hangupcall,s,1())', $sContextos);
+        }
+
         $contenido[] = stripDialplanComments($sContextos);
         $contenido[] = $sFinalContenido;
         if (file_put_contents($sArchivo, $contenido) === false) {
@@ -763,7 +770,7 @@ function instalarLoteParqueoCallCenter()
 ;
 ; It shares the "parkedcalls" context with the default lot: Asterisk only
 ; forbids overlapping generated *extensions*, and 70000/70001-70100 does not
-; overlap 7000/7001-7010. Sharing the context means 70001-70100 are already
+; overlap 7000/7001-7010 (Issabel) or 70/71-78 (Tlania). Sharing the context means 70001-70100 are already
 ; reachable from from-internal, so the dialer needs no new dialplan.
 ;
 [callcenter_hold]

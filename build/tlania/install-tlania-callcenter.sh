@@ -69,6 +69,13 @@ What it installs (dialer path):
     modules_custom.conf, and the [agent-defaults] template in agents.conf
     when missing. There is no uninstall: to revert, restore the backup and
     drop the include line;
+  - the Call Center dialplan contexts ([llamada_agendada], [agent-login],
+    [agents], [atxfer-*], [cbxfer-*]) in /etc/asterisk/extensions_custom.conf
+    and the [callcenter_hold] parking lot (70000, 70001-70100) in
+    /etc/asterisk/res_parking_custom_general.conf, written by
+    setup/installer.php as one marker-delimited block each (other content is
+    kept; a changed file is backed up as <file>.callcenter-bak.<timestamp>),
+    then 'dialplan reload' and 'module reload res_parking';
   - the systemd unit ${UNIT_NAME}.service, enabled and (re)started;
   - the web modules in ${WEB_MODULES_DIR}/<module> (asterisk:asterisk);
     other files there are left untouched;
@@ -505,7 +512,126 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# 6. systemd unit
+# 6. Dialplan contexts and the callcenter_hold parking lot
+# ---------------------------------------------------------------------------
+# setup/installer.php owns this configuration: its config part (the contexts
+# [llamada_agendada], [agent-login], [agents], [atxfer-*], [cbxfer-*] in
+# extensions_custom.conf, the [callcenter_hold] lot in
+# res_parking_custom_general.conf and the agents.conf checks) runs without
+# the staged Issabel package, so it is run as is. It replaces its own
+# marker-delimited block and keeps every other line, so a second run leaves
+# one copy. Each file is backed up first; the backup is kept only when the
+# file changed.
+AST_EXT_CUSTOM="$AST_ETC/extensions_custom.conf"
+AST_PARK_CUSTOM="$AST_ETC/res_parking_custom_general.conf"
+SRC_INSTALLER_PHP="$REPO_ROOT/setup/installer.php"
+# installer.php loads the database schema when this file exists.
+ISSABEL_STAGED_SQL=/tmp/new_module/callcenter/setup/call_center.sql
+EXT_MARKER_BEGIN='; BEGIN ISSABEL CALL-CENTER CONTEXTS DO NOT REMOVE THIS LINE'
+EXT_MARKER_END='; END ISSABEL CALL-CENTER CONTEXTS DO NOT REMOVE THIS LINE'
+PARK_MARKER_BEGIN='; BEGIN ISSABEL CALL-CENTER PARKING LOT DO NOT REMOVE THIS LINE'
+PARK_MARKER_END='; END ISSABEL CALL-CENTER PARKING LOT DO NOT REMOVE THIS LINE'
+
+# Number of lines of file $1 equal to $2 (0 when the file is missing).
+count_lines() {
+    if [ -f "$1" ]; then
+        grep -Fxc -- "$2" "$1" || true
+    else
+        echo 0
+    fi
+}
+
+# A file must hold no marker pair or exactly one: installer.php cannot tell
+# which of two blocks to replace.
+check_markers() {
+    local f="$1" b="$2" e="$3" nb ne
+    nb="$(count_lines "$f" "$b")"
+    ne="$(count_lines "$f" "$e")"
+    [ "$nb" = "$ne" ] && [ "$nb" -le 1 ] \
+        || die "$f has $nb begin and $ne end Call Center marker lines; fix it by hand (one pair at most)"
+}
+
+[ -f "$SRC_INSTALLER_PHP" ] || die "cannot find $SRC_INSTALLER_PHP"
+check_markers "$AST_EXT_CUSTOM" "$EXT_MARKER_BEGIN" "$EXT_MARKER_END"
+check_markers "$AST_PARK_CUSTOM" "$PARK_MARKER_BEGIN" "$PARK_MARKER_END"
+[ -e "$ISSABEL_STAGED_SQL" ] \
+    && die "$ISSABEL_STAGED_SQL exists: setup/installer.php would load it into the database; remove /tmp/new_module/callcenter first"
+
+if [ "$DRY_RUN" = true ]; then
+    plan "back up $AST_EXT_CUSTOM, $AST_PARK_CUSTOM and $AST_AGENTS_CONF and run setup/installer.php (config part only)"
+    plan "write the Call Center contexts block in $AST_EXT_CUSTOM and the [callcenter_hold] lot block in $AST_PARK_CUSTOM"
+    plan "run 'dialplan reload' and 'module reload res_parking' and check the contexts and the lot"
+else
+    systemctl is-active --quiet asterisk.service || die "asterisk.service is not active: cannot install the Call Center dialplan"
+    for f in "$AST_EXT_CUSTOM" "$AST_PARK_CUSTOM"; do
+        [ -f "$f" ] || install -m 0660 -o asterisk -g asterisk /dev/null "$f"
+    done
+
+    ts="$(date '+%Y%m%d%H%M%S')"
+    declare -A cfg_bak=()
+    for f in "$AST_EXT_CUSTOM" "$AST_PARK_CUSTOM" "$AST_AGENTS_CONF"; do
+        [ -f "$f" ] || continue
+        cfg_bak["$f"]="$f.callcenter-bak.$ts"
+        cp -a "$f" "${cfg_bak[$f]}"
+    done
+
+    info "Installing the Call Center dialplan contexts and parking lot (setup/installer.php)"
+    php_rc=0
+    php_out="$(cd "$REPO_ROOT/setup" && "$PHP_BIN" "$SRC_INSTALLER_PHP" 2>&1)" || php_rc=$?
+    [ -n "$php_out" ] && printf '%s\n' "$php_out" | sed 's/^/  installer.php: /'
+    if [ "$php_rc" -ne 0 ] || grep -Eq '^(ERR|(PHP )?(Fatal error|Parse error|Warning|Deprecated))' <<<"$php_out"; then
+        die "setup/installer.php failed (exit $php_rc); backups: ${cfg_bak[*]}"
+    fi
+
+    for f in "${!cfg_bak[@]}"; do
+        if cmp -s "$f" "${cfg_bak[$f]}"; then
+            rm -f "${cfg_bak[$f]}"
+            info "$f unchanged"
+        else
+            info "$f updated (backup: ${cfg_bak[$f]})"
+        fi
+    done
+    unset cfg_bak
+
+    [ "$(count_lines "$AST_EXT_CUSTOM" "$EXT_MARKER_BEGIN")" = 1 ] && [ "$(count_lines "$AST_EXT_CUSTOM" "$EXT_MARKER_END")" = 1 ] \
+        || die "$AST_EXT_CUSTOM does not hold exactly one Call Center contexts block"
+    [ "$(count_lines "$AST_PARK_CUSTOM" "$PARK_MARKER_BEGIN")" = 1 ] && [ "$(count_lines "$AST_PARK_CUSTOM" "$PARK_MARKER_END")" = 1 ] \
+        || die "$AST_PARK_CUSTOM does not hold exactly one Call Center parking lot block"
+
+    asterisk -rx 'dialplan reload' >/dev/null || die "'dialplan reload' failed"
+    asterisk -rx 'module reload res_parking' >/dev/null || die "'module reload res_parking' failed"
+
+    # Output is captured before grep: with pipefail, 'grep -q' quitting early
+    # would make the asterisk side of a pipe fail with SIGPIPE. A reload may
+    # still be finishing, so each check is retried for a few seconds.
+    # Usage: ast_check <fixed|regex> <pattern> <CLI command>
+    ast_check() {
+        local mode="$1" pattern="$2" cmd="$3" out i
+        for i in 1 2 3 4 5; do
+            out="$(asterisk -rx "$cmd" 2>/dev/null || true)"
+            if [ "$mode" = fixed ]; then
+                grep -Fq -- "$pattern" <<<"$out" && return 0
+            else
+                grep -Eq -- "$pattern" <<<"$out" && return 0
+            fi
+            sleep 1
+        done
+        return 1
+    }
+    for ctx in llamada_agendada agent-login agents atxfer-complete atxfer-hold atxfer-rebridge \
+               atxfer-consult atxfer-consult-answered atxfer-unhold atxfer-cancel-consult atxfer-bridge \
+               cbxfer-consult cbxfer-consult-answered cbxfer-cancel-consult cbxfer-done; do
+        ast_check fixed "Context '$ctx' created by 'pbx_config'" "dialplan show $ctx" \
+            || die "context [$ctx] is not loaded after 'dialplan reload'; see /var/log/asterisk/full"
+    done
+    info "Call Center dialplan contexts loaded"
+    ast_check regex '^Parking Spaces[[:space:]]*:[[:space:]]*70001-70100$' 'parking show callcenter_hold' \
+        || die "parking lot callcenter_hold is not loaded after 'module reload res_parking'; see /var/log/asterisk/full"
+    info "Parking lot callcenter_hold loaded (spaces 70001-70100)"
+fi
+
+# ---------------------------------------------------------------------------
+# 7. systemd unit
 # ---------------------------------------------------------------------------
 if [ "$DRY_RUN" = true ]; then
     plan "install $UNIT_FILE, daemon-reload, enable and (re)start $UNIT_NAME"
@@ -527,7 +653,7 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# 7. Web modules
+# 8. Web modules
 # ---------------------------------------------------------------------------
 # Every module directory is copied over the installed one: files of the
 # release are replaced, other files in /var/www/html/modules are kept.
@@ -550,7 +676,7 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# 8. Menu
+# 9. Menu
 # ---------------------------------------------------------------------------
 # tlania-module-sync takes the module version from dpkg-query, so a checkout
 # install cannot use it: stage the module files outside its directory and
