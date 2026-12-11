@@ -97,6 +97,10 @@ update and is safe to repeat:
   - the ECCP certificate, the Apache snippet and the logrotate rules are
     kept when unchanged;
   - ${UNIT_NAME} is restarted, so it runs the new code.
+build/tlania/update-tlania-callcenter.sh -l wraps this path: it refuses
+when the module is not installed, stops ${UNIT_NAME}, runs this installer,
+waits until ${UNIT_NAME} is active and prints the version before and after
+(see its --help).
 
 The asterisk user's login shell is not changed: systemd starts the dialer
 with User=asterisk, so no login shell is needed (the Issabel installer set
