@@ -209,7 +209,7 @@ function reportReportedeTroncalesusadasporHoraeneldia($smarty, $module_name, $lo
     $smarty->assign("SHOW", _tr("Show"));
     $oFilterForm = new paloForm($smarty, $arrFormFilterReportedeTroncalesusadasporHoraeneldia);
 
-    $htmlFilter = $oFilterForm->fetchForm("$local_templates_dir/filter.tpl","",$_POST, $_GET);
+    $htmlFilter = $oFilterForm->fetchForm("$local_templates_dir/filter.tpl","",$_POST);
     //end section filter
     $oGrid->showFilter($htmlFilter);
     if($bIssabelNuevo){

@@ -795,6 +795,10 @@ else
         chown -R asterisk:asterisk "$WEB_MODULES_DIR/$m"
         n=$((n + 1))
     done
+    # Files dropped from the release. agent_console/libs/paloSantoDB.class.php
+    # was an unused copy of the framework paloDB; Tlania puts the module libs/
+    # first on include_path, so a bare require of it would shadow the system one.
+    rm -f "$WEB_MODULES_DIR/agent_console/libs/paloSantoDB.class.php"
     info "Installed $n web modules"
 fi
 

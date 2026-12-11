@@ -130,7 +130,7 @@ function listBreaks(&$smarty, $module_name, &$pDB, $local_templates_dir)
     $oGrid->setTitle(_tr("Breaks List"));
     $oGrid->setWidth("99%");
     $oGrid->setIcon("images/list.png");
-    $oGrid->setURL(array('menu' => $module_name), array('nav', 'start'));
+    $oGrid->setURL(array('menu' => $module_name));
     $oGrid->setColumns(array('', _tr("Name Break"), _tr("Description Break"), _tr("Status"), _tr("Options")));
 
     //obtenemos los breaks
