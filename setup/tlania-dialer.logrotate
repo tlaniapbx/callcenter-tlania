@@ -1,0 +1,22 @@
+# Tlania Call Center dialer log, installed as /etc/logrotate.d/tlania-dialer
+# by build/tlania/install-tlania-callcenter.sh.
+#
+# "su" is required: /opt/tlania/dialer is owned and writable by asterisk.
+# dialerd answers SIGHUP by forwarding it to its tasks and reopening
+# dialerd.log ("switching logs"); it does not stop. The tlania-dialer unit runs
+# "dialerd -d" in the foreground, so dialerd.pid holds the systemd MainPID.
+/opt/tlania/dialer/dialerd.log {
+    su asterisk asterisk
+    daily
+    maxsize 100M
+    missingok
+    notifempty
+    rotate 7
+    compress
+    delaycompress
+    create 0644 asterisk asterisk
+    postrotate
+        pid="$(cat /opt/tlania/dialer/dialerd.pid 2>/dev/null)"
+        [ -n "$pid" ] && /bin/kill -HUP "$pid" 2>/dev/null || true
+    endscript
+}

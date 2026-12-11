@@ -6,7 +6,9 @@
 # user, the dialer under /opt/tlania/dialer, the ECCP TLS certificate, the
 # tlania-dialer systemd unit, the web modules under /var/www/html/modules,
 # the Call Center menu and the Apache snippet that serves the agent console
-# Server-Sent Events (conf-available/tlania-callcenter-sse.conf, a2enconf).
+# Server-Sent Events (conf-available/tlania-callcenter-sse.conf, a2enconf),
+# the web module log directory /var/log/callcenter-module and the logrotate
+# rules for the dialer and web module logs.
 #
 # Run with --help for usage. Safe to run again: an existing database, database
 # user, password and certificate are kept.
@@ -37,6 +39,12 @@ MENU_MERGE=/usr/bin/tlania-menumerge
 SSE_CONF_NAME=tlania-callcenter-sse
 SSE_CONF="/etc/apache2/conf-available/$SSE_CONF_NAME.conf"
 SSE_LINK="/etc/apache2/conf-enabled/$SSE_CONF_NAME.conf"
+# Web module debug log (modules/agent_console/libs/issabel2.lib.php) and the
+# logrotate rules for it and for the dialer log.
+MODULE_LOG_DIR=/var/log/callcenter-module
+LOGROTATE_DIR=/etc/logrotate.d
+LOGROTATE_DIALER="$LOGROTATE_DIR/tlania-dialer"
+LOGROTATE_MODULES="$LOGROTATE_DIR/tlania-callcenter-modules"
 DB_NAME=call_center
 DB_USER=callcenter
 SUPPORTED_ASTERISK_MAJORS="22 24"
@@ -100,7 +108,14 @@ What it installs (dialer path):
     php-fpm worker on /run/php/tlania-fpm.sock that flushes every event.
     apache2 is reloaded only when something changed and
     'apache2ctl configtest' passes; on a failed configtest the previous
-    state is restored, an ERR line is printed and the install goes on.
+    state is restored, an ERR line is printed and the install goes on;
+  - the web module log directory ${MODULE_LOG_DIR} (asterisk:asterisk
+    0750, written by the php-fpm "tlania" pool, which runs as asterisk);
+  - logrotate rules ${LOGROTATE_DIALER} (from setup/tlania-dialer.logrotate,
+    ${DIALER_DIR}/dialerd.log, SIGHUP to dialerd after rotation) and
+    ${LOGROTATE_MODULES} (from setup/callcenter-modules.logrotate,
+    ${MODULE_LOG_DIR}/debug.log), root:root 0644, copied only when their
+    content changed.
 
 Credentials are read at run time from /etc/tlania.conf (mysqlrootpwd,
 amiadminpwd), falling back to /etc/issabel.conf. They are never printed or
@@ -190,8 +205,11 @@ SRC_MODULES="$REPO_ROOT/modules"
 SRC_MENU="$REPO_ROOT/menu.xml"
 SRC_VERSION="$REPO_ROOT/VERSION"
 SRC_SSE="$REPO_ROOT/setup/tlania-sse.conf"
+SRC_LOGROTATE_DIALER="$REPO_ROOT/setup/tlania-dialer.logrotate"
+SRC_LOGROTATE_MODULES="$REPO_ROOT/setup/callcenter-modules.logrotate"
 for f in "$SRC_DIALER/dialerd" "$SRC_DIALER/eccp-cert.sh" "$SRC_DIALER/PBXConfig.class.php" "$SRC_UNIT" "$SRC_HELPER" "$SRC_SQL" \
-         "$SRC_MODULES/agent_console/index.php" "$SRC_MENU" "$SRC_VERSION" "$SRC_SSE"; do
+         "$SRC_MODULES/agent_console/index.php" "$SRC_MENU" "$SRC_VERSION" "$SRC_SSE" \
+         "$SRC_LOGROTATE_DIALER" "$SRC_LOGROTATE_MODULES"; do
     [ -e "$f" ] || die "cannot find $f - is $REPO_ROOT a callcenter-tlania checkout?"
 done
 
@@ -847,6 +865,46 @@ else
     fi
     if [ -n "$sse_bak" ]; then rm -f "$sse_bak"; fi
 fi
+
+# ---------------------------------------------------------------------------
+# 11. Log directory and logrotate rules
+# ---------------------------------------------------------------------------
+# The web modules write $MODULE_LOG_DIR/debug.log from the php-fpm "tlania"
+# pool, which runs as asterisk. dialerd reopens dialerd.log on SIGHUP and
+# keeps running, so the dialer rule only signals it (see
+# setup/tlania-dialer.logrotate). The Issabel rule setup/issabeldialer.logrotate
+# points at /opt/issabel and is not used here.
+if [ "$DRY_RUN" = true ]; then
+    plan "create $MODULE_LOG_DIR (asterisk:asterisk 0750)"
+else
+    info "Creating $MODULE_LOG_DIR (asterisk:asterisk 0750)"
+    install -d -o asterisk -g asterisk -m 0750 "$MODULE_LOG_DIR"
+fi
+# Usage: install_logrotate <source> <target>
+install_logrotate() {
+    local src="$1" dst="$2" tmp
+    if [ -f "$dst" ] && cmp -s "$src" "$dst"; then
+        if [ "$DRY_RUN" != true ]; then
+            chown root:root "$dst"
+            chmod 0644 "$dst"
+        fi
+        info "logrotate rule $dst unchanged"
+        return 0
+    fi
+    if [ "$DRY_RUN" = true ]; then
+        plan "install $src as $dst (root:root 0644)"
+        return 0
+    fi
+    install -d -m 0755 "$LOGROTATE_DIR"
+    tmp="$(mktemp "$LOGROTATE_DIR/.$(basename "$dst").XXXXXX")"
+    cp "$src" "$tmp"
+    chown root:root "$tmp"
+    chmod 0644 "$tmp"
+    mv -f "$tmp" "$dst"
+    info "Installed logrotate rule $dst"
+}
+install_logrotate "$SRC_LOGROTATE_DIALER" "$LOGROTATE_DIALER"
+install_logrotate "$SRC_LOGROTATE_MODULES" "$LOGROTATE_MODULES"
 
 unset MYSQL_ROOT_PWD AMI_ADMIN_PWD DB_PWD STORED_PWD
 if [ "$DRY_RUN" = true ]; then
