@@ -127,6 +127,7 @@ every gate below passes.
 
 **Goal:** a reproducible, revertible test VM with key-based access.
 
+- [x] Tlania beta.1 VMs 205 (DAHDI FXO, .212), 206 (.213), 207 (.214), 208 (.215): lab key installed via `qm guest exec`, snapshot `callcenter-baseline` (clean beta.1) on each; aliases `tlania-vm205..208` come from a local wrapper (`PATH=~/.config/tlania/bin:$PATH`, never committed). Run lab.sh against them with `LAB_VM=tlania-vm206 LAB_VMID=206`. Beta.1 stack matches alpha.7 (framework 5.0.0.58, Asterisk 24.0.0-13, PHP 8.4.28, MariaDB 11.8.9); `a4d766e` installs and passes lint, AMI, recording, utf8mb4, session-lock, web and 90 s dialer runs on 206.
 - [x] VM 211 (`192.168.100.210`) reachable by SSH as root with the dedicated key
       `~/.ssh/id_ed25519_tlania_vm` (added to `/root/.ssh/authorized_keys` from the Proxmox console).
 - [x] Add a `Host tlania-vm211` alias to `~/.ssh/config` (key, `IdentitiesOnly yes`).
@@ -204,6 +205,8 @@ MariaDB 11.8
 
 **Goal:** zero fatal errors and zero deprecations on PHP 8.4 in modules and dialer.
 
+- [ ] Beta.1 (VM 206): `sip-agent-login` fails on `Deprecated: SQLWorkerProcess.class.php line 1249 - Implicit conversion from float 1797010801.074615 to int loses precision` (float epoch passed where int expected); fix and rerun `sip-agent-login`.
+- [ ] Beta.1 (VM 206): with a failing DB login, `modules/agent_console/libs/paloSantoConsola.class.php:71` creates dynamic property `PaloSantoConsola::$_errMsg` and `modules/calls_detail/index.php:105,637,645` hit `foreach()` on null; declare the property and guard the loops.
 - [ ] Run `tests/lint.sh` on the VM's PHP 8.4; fix every parse error.
 - [x] Replace PEAR `Console_Getopt` / `PEAR::isError` in `setup/dialer_process/dialer/dialerd:52-57` with native `getopt()` (PEAR is **not** installed on Tlania — the dialer cannot start without this fix).
 - [x] Replace `PEAR::isError` in `modules/agent_console/libs/JSON.php:769` (or drop `JSON.php` and use `json_encode`/`json_decode`).
@@ -313,6 +316,8 @@ T1–T8 in Phase 9 pass on the VM.
 **Goal:** one command installs, updates and removes the module on a clean Tlania VM.
 
 Installer (`build/tlania/install-tlania-callcenter.sh`)
+- [ ] Beta.1 (VM 206): re-running `setup/installer.php` after install resets `'callcenter'@'localhost'` to the literal password `callcenter` (`setup/installer.php:98-102`), while the shell installer stores a random `dbpass` in `db.conf` (`install-tlania-callcenter.sh:278+`); afterwards dialer and web fail with `SQLSTATE[HY000] [1045] Access denied`. Make the DB step reuse the existing `db.conf` password (idempotent upgrades); verify `installer-db-test` then the full lab suite in any order.
+- [ ] Installer prints `find: failed to restore initial working directory: /usr/src/callcenter-tlania: Permission denied`; `tests/lab/lab.sh sync` carries the source dir mode (0700 from `mktemp -d`), so `asterisk` cannot read `$LAB_SRC`. `chmod 755 $LAB_SRC` after extraction and run `find` from a readable cwd.
 - [ ] `apt-get install` for missing deps (`php8.4-cli`, `php8.4-mysql`, `php8.4-mbstring`, `php8.4-xml`, `openssl`, ...).
 - [ ] Remove Rocky-only steps: `dnf`, `rpm -q`, `util-linux-user`, `/etc/rocky-release` check, `chown asterisk.asterisk` (use `:`).
 - [ ] Apache SSE snippet: install to `/etc/apache2/conf-available/tlania-callcenter-sse.conf` + `a2enconf`, socket
