@@ -1,0 +1,250 @@
+<?php
+/*
+ * Field audit of the dialer AMI event handlers against real Asterisk 24
+ * captures. Run with PHP 8.4:
+ *
+ *   php tests/ami-fixture-fields-test.php              # default fixtures
+ *   php tests/ami-fixture-fields-test.php <fixture-dir> # another copy
+ *
+ * The fixture files (tests/fixtures/ami/asterisk24/*.txt) are parsed into
+ * event arrays the same way AMIClientConn does it ("Key: Value" lines, a
+ * blank line ends a packet). For every event the dialer consumes, the test
+ * checks that each $params['Field'] the matching msg_* handler in
+ * AMIEventProcess.class.php (and the helpers or QueueShadow methods it
+ * calls) reads on its main path exists in every captured event of that
+ * type. "A|B" means the handler reads A and falls back to B (or the other
+ * way round): at least one must be present.
+ *
+ * A rule may name a guard field: the handler returns early without reading
+ * anything else when the guard is missing (for example msg_Dial ignores a
+ * DialBegin with no caller Channel, which is what an AMI Originate emits).
+ * Such events are counted as guarded and skipped; at least one capture of
+ * each audited event must pass the guard.
+ *
+ * The test also checks, from the handler registration code, that each
+ * audited event is routed to the handler the field list was derived from.
+ *
+ * Exit code: 0 when every check passes, 1 otherwise. One PASS/FAIL line is
+ * printed per audited event type. Any PHP notice, warning or deprecation is
+ * turned into a failure.
+ */
+error_reporting(E_ALL);
+ini_set('display_errors', 'stderr');
+
+$GLOBALS['failures'] = 0;
+set_error_handler(function ($errno, $errstr, $errfile, $errline) {
+    fwrite(STDERR, "FAIL: PHP error $errno: $errstr at $errfile:$errline\n");
+    $GLOBALS['failures']++;
+    return TRUE;
+});
+
+$repoRoot = dirname(__DIR__);
+$fixtureDir = isset($argv[1]) ? rtrim($argv[1], '/') : $repoRoot.'/tests/fixtures/ami/asterisk24';
+$handlerSource = $repoRoot.'/setup/dialer_process/dialer/AMIEventProcess.class.php';
+
+/* Required fields per AMI event, derived from the handler code.
+ * Keys are the event names Asterisk 24 sends. */
+$rules = array(
+    // msg_Newchannel: Channel (Local leg detection, isset-guarded), Uniqueid
+    // (leg 1/2 bookkeeping)
+    'Newchannel'         => array('msg_Newchannel', array('Channel', 'Uniqueid'), 'Channel'),
+    // msg_Dial (registered for DialBegin): source uniqueid, destination
+    // uniqueid and destination channel, with pre-12 names first. It returns
+    // early when Channel is not set (DialBegin of an AMI Originate).
+    'DialBegin'          => array('msg_Dial', array('Channel',
+        'SrcUniqueID|UniqueID|Uniqueid', 'DestUniqueID|DestUniqueid',
+        'Destination|DestChannel'), 'Channel'),
+    // msg_Hangup, _manejarHangupAgentLoginFallido, _procesarLlamadaColgada,
+    // auxiliary-channel failure path (actualizarCausaFallo)
+    'Hangup'             => array('msg_Hangup', array('Channel', 'Uniqueid',
+        'Cause', 'Cause-txt')),
+    // msg_OriginateResponse -> Llamada::llamadaFueOriginada(), CALLERID(num)
+    // fix-up; _manejarLlamadaEspecialECCP -> respuestaLoginAgente(). Every
+    // dialer Originate carries an ActionID; without one it returns early.
+    'OriginateResponse'  => array('msg_OriginateResponse', array('ActionID',
+        'Response', 'Uniqueid', 'Channel', 'CallerIDNum'), 'ActionID'),
+    // msg_Join (registered for QueueCallerJoin) + QueueShadow::msg_Join
+    'QueueCallerJoin'    => array('msg_Join', array('Queue', 'Uniqueid',
+        'Channel', 'CallerIDNum|CallerID')),
+    // msg_Leave (registered for QueueCallerLeave) -> QueueShadow::msg_Leave
+    'QueueCallerLeave'   => array('msg_Leave', array('Queue')),
+    // msg_QueueCallerAbandon: call lookup by Uniqueid
+    'QueueCallerAbandon' => array('msg_QueueCallerAbandon', array('Uniqueid')),
+    // msg_AgentCalled -> QueueShadow::msg_AgentCalled
+    'AgentCalled'        => array('msg_AgentCalled', array('Queue')),
+    // msg_AgentConnect -> QueueShadow::msg_AgentConnect (Member, else Interface)
+    'AgentConnect'       => array('msg_AgentConnect', array('Queue', 'Member|Interface')),
+    // msg_AgentComplete -> QueueShadow::msg_AgentComplete (Member, else Interface)
+    'AgentComplete'      => array('msg_AgentComplete', array('Queue', 'Member|Interface')),
+    // msg_Agentlogin: 'Agent/'.$params['Agent'], login channel from Channel
+    'AgentLogin'         => array('msg_Agentlogin', array('Agent', 'Channel')),
+    // msg_Agentlogoff: 'Agent/'.$params['Agent'], Event passed to the logoff
+    'AgentLogoff'        => array('msg_Agentlogoff', array('Agent', 'Event')),
+    // msg_QueueMemberStatus + QueueShadow::msg_QueueMemberStatus
+    'QueueMemberStatus'  => array('msg_QueueMemberStatus', array('Queue',
+        'Location|Interface', 'Status', 'Paused')),
+    // msg_QueueMemberPaused (registered for QueueMemberPause) -> QueueShadow
+    'QueueMemberPause'   => array('msg_QueueMemberPaused', array('Queue',
+        'Location|Interface', 'Paused')),
+    // msg_QueueMemberAdded + QueueShadow::msg_QueueMemberAdded
+    'QueueMemberAdded'   => array('msg_QueueMemberAdded', array('Queue',
+        'Location|Interface', 'Status', 'Paused')),
+    // msg_QueueMemberRemoved + QueueShadow; Event passed to the logoff
+    'QueueMemberRemoved' => array('msg_QueueMemberRemoved', array('Queue',
+        'Location|Interface', 'Event')),
+    // msg_BridgeEnter (builds the Channel1/Channel2/Uniqueid1/Uniqueid2
+    // params that msg_Link and _identificarCanalAgenteLink read)
+    'BridgeEnter'        => array('msg_BridgeEnter', array('BridgeTechnology',
+        'BridgeUniqueid', 'BridgeNumChannels', 'Channel', 'Uniqueid')),
+    // msg_VarSet: Variable always; Channel, Uniqueid and Value on the
+    // MIXMONITOR_FILENAME path (generic VarSet fields)
+    'VarSet'             => array('msg_VarSet', array('Variable', 'Channel',
+        'Uniqueid', 'Value')),
+);
+
+/* Consumed events with no capture in the fixtures. Listed, not audited. */
+$notCaptured = array(
+    'AgentDump'        => 'needs an agent that rejects a ringing call (README "Not captured")',
+    'ParkedCall'       => 'needs DTMF park from a real phone (README "Not captured")',
+    'ParkedCallGiveUp' => 'needs DTMF park from a real phone (README "Not captured")',
+);
+
+/* Parse AMI packets as AMIClientConn::parseResponse() does: a line is a
+ * field only when it contains ': '; a blank line ends the packet. Returns
+ * a list of array(file, line, packet). */
+function parse_fixture_file($path)
+{
+    $packets = array();
+    $packet = array();
+    $start = NULL;
+    $n = 0;
+    foreach (file($path, FILE_IGNORE_NEW_LINES) as $line) {
+        $n++;
+        $line = rtrim($line, "\r");
+        if ($line === '') {
+            if (count($packet) > 0) $packets[] = array(basename($path), $start, $packet);
+            $packet = array();
+            $start = NULL;
+            continue;
+        }
+        $a = strpos($line, ': ');
+        if ($a) {
+            if (is_null($start)) $start = $n;
+            $packet[substr($line, 0, $a)] = substr($line, $a + 2);
+        }
+    }
+    if (count($packet) > 0) $packets[] = array(basename($path), $start, $packet);
+    return $packets;
+}
+
+/* Event name (lowercase) -> handler method, read from the registration code
+ * of AMIEventProcess (the foreach list of msg_<Event> handlers plus the
+ * explicit add_event_handler() aliases such as DialBegin -> msg_Dial). */
+function registered_handlers($source)
+{
+    $map = array();
+    $regs = NULL;
+    if (preg_match('/foreach\s*\(\s*array\(\s*(\'Newchannel\'.*?)\)\s*as\s*\$k\s*\)\s*\$astman->add_event_handler/s', $source, $regs)) {
+        $list = preg_replace('#/\*.*?\*/#s', '', $regs[1]);
+        preg_match_all("/'(\w+)'/", $list, $names);
+        foreach ($names[1] as $ev) $map[strtolower($ev)] = 'msg_'.$ev;
+    }
+    preg_match_all('/add_event_handler\(\s*\'(\w+)\'\s*,\s*array\(\s*\$this\s*,\s*["\'](msg_\w+)["\']\s*\)\s*\)/', $source, $m, PREG_SET_ORDER);
+    foreach ($m as $r) $map[strtolower($r[1])] = $r[2];
+    return $map;
+}
+
+if (!is_dir($fixtureDir)) {
+    echo "FAIL fixture directory not found: $fixtureDir\n";
+    exit(1);
+}
+$files = glob($fixtureDir.'/*.txt');
+sort($files);
+$events = array();
+foreach ($files as $f) {
+    foreach (parse_fixture_file($f) as $p) {
+        if (!isset($p[2]['Event'])) continue;
+        $events[strtolower($p[2]['Event'])][] = $p;
+    }
+}
+echo 'Fixtures: '.count($files).' files in '.$fixtureDir.', '.
+    array_sum(array_map('count', $events))." events\n";
+
+$source = file_get_contents($handlerSource);
+$handlers = registered_handlers($source);
+if (count($handlers) == 0) {
+    echo "FAIL cannot read the handler registration list from $handlerSource\n";
+    $GLOBALS['failures']++;
+}
+
+foreach ($rules as $evName => $rule) {
+    $handler = $rule[0];
+    $fields = $rule[1];
+    $guard = isset($rule[2]) ? $rule[2] : NULL;
+    $errors = array();
+    $deadAlternatives = array();
+    $key = strtolower($evName);
+
+    $registered = isset($handlers[$key]) ? $handlers[$key] : NULL;
+    if ($registered !== $handler) {
+        $errors[] = "registered handler is ".var_export($registered, TRUE).", expected $handler";
+    }
+    if (!preg_match('/function\s+'.preg_quote($handler, '/').'\s*\(/', $source)) {
+        $errors[] = "handler $handler not found in AMIEventProcess.class.php";
+    }
+
+    $all = isset($events[$key]) ? $events[$key] : array();
+    $captures = array();
+    foreach ($all as $c) {
+        if (is_null($guard) || array_key_exists($guard, $c[2])) $captures[] = $c;
+    }
+    $guarded = count($all) - count($captures);
+    if (count($all) == 0) {
+        $errors[] = 'no fixture capture';
+    } elseif (count($captures) == 0) {
+        $errors[] = "no fixture capture with guard field $guard";
+    }
+    foreach ($fields as $spec) {
+        $alts = explode('|', $spec);
+        $seen = array_fill_keys($alts, FALSE);
+        foreach ($captures as $c) {
+            list($file, $line, $packet) = $c;
+            $found = FALSE;
+            foreach ($alts as $alt) {
+                if (array_key_exists($alt, $packet)) {
+                    $found = TRUE;
+                    $seen[$alt] = TRUE;
+                }
+            }
+            if (!$found) $errors[] = "missing $spec in $file:$line";
+        }
+        if (count($alts) > 1 && count($captures) > 0) {
+            foreach ($seen as $alt => $b) if (!$b) $deadAlternatives[] = $alt;
+        }
+    }
+
+    $label = "$evName -> $handler (".count($captures).' captures'.
+        ($guarded > 0 ? ", $guarded without $guard skipped" : '').
+        '; fields: '.implode(', ', $fields).')';
+    if (count($errors) == 0) {
+        echo "PASS $label\n";
+        if (count($deadAlternatives) > 0)
+            echo '  info: legacy names never sent by Asterisk 24: '.implode(', ', $deadAlternatives)."\n";
+    } else {
+        echo "FAIL $label\n";
+        // Repeated misses of one field: report the first few only
+        $shown = array_slice(array_values(array_unique($errors)), 0, 5);
+        foreach ($shown as $e) echo "  $e\n";
+        if (count($errors) > count($shown))
+            echo '  ... '.(count($errors) - count($shown))." more\n";
+        $GLOBALS['failures']++;
+    }
+}
+
+foreach ($notCaptured as $evName => $why) {
+    $n = isset($events[strtolower($evName)]) ? count($events[strtolower($evName)]) : 0;
+    echo "SKIP $evName: not audited, $n captures - $why\n";
+}
+
+echo ($GLOBALS['failures'] == 0 ? 'PASS' : 'FAIL').' total failures: '.$GLOBALS['failures']."\n";
+exit($GLOBALS['failures'] == 0 ? 0 : 1);
