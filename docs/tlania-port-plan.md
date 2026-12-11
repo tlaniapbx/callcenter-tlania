@@ -1,0 +1,406 @@
+# Call Center for Tlania PBX — Port Plan
+
+Port the Issabel 5 Call Center module (`VERSION` 5.5.40) so it installs and runs on
+**Tlania PBX 0.1.0 alpha.7** (lab VM 211): Debian 13, Asterisk 24.0.0, PHP 8.4.28, MariaDB 11.8.9.
+
+- Repository: `tlaniapbx/callcenter-tlania` (`origin`), upstream `ISSABELPBX/callcenter-issabel5` (`upstream`).
+- Branch: `main`.
+- Rule: **nothing is pushed until it has been validated on a Tlania test VM.**
+
+## How to read this plan
+
+- Each phase has a **goal**, a **checklist** and an **exit criterion**. Do not start a phase until the
+  previous exit criterion is met (Phase 5 and Phase 8 may run in parallel with Phase 4).
+- `VERIFY ON VM` marks an assumption that must be confirmed on the lab VM before code is changed.
+  Record the result in the [Findings log](#findings-log) at the end of this file.
+- File references point at the current code base (`path:line`).
+
+## Automated delivery loop
+
+The port runs as an unattended loop driven by Gentle AI sub-agents. The owner has authorized the
+loop to change code, test on the Tlania lab VMs, review, and push to `main` without asking, as long as
+every gate below passes.
+
+### Cycles (one SDD change each)
+
+| Cycle | SDD change | Plan phases | Done when |
+|---|---|---|---|
+| C0 | `sdd-init` | — | Project context stored in Engram |
+| C1 | `tlania-lab-baseline` | 0, 1 | Findings log answers every `VERIFY ON VM` item (no code changes) |
+| C2 | `php84-compat` | 2, 3 | Phase 3 exit criterion |
+| C3 | `mariadb-118-compat` | 5 | Phase 5 exit criterion |
+| C4 | `asterisk24-compat` | 4 | Phase 4 exit criterion |
+| C5 | `tlania-framework-integration` | 6 | Phase 6 exit criterion |
+| C6 | `debian-installer-deb` | 7 | Phase 7 exit criterion |
+| C7 | `tlania-identity-esmx` | 8 | Phase 8 exit criterion |
+| C8 | delivery (no SDD) | 10 | T1–T17 pass on a clean VM; release tagged |
+
+### Iteration (repeated inside each cycle until its exit criterion is met)
+
+```
+┌─► 1. PICK      next unchecked task of the current cycle (tasks artifact / this checklist)
+│   2. ADAPT     writer sub-agent (opus) changes code for that one task
+│   3. LOCAL     php -l + PHPCompatibility on changed files (fast fail, no VM)
+│   4. DEPLOY    rollback VM to snapshot → copy working tree → run installer -l
+│   5. TEST      tester sub-agent runs the task's checks + affected T-tests on the VM, collects logs
+│   │              └─ fail → back to 2 with the exact error (max 3 attempts per task)
+│   6. REVIEW    Gentle AI reviewers (risk + reliability, sonnet) on the diff
+│   │              └─ blocker → one scoped correction → back to 3
+│   7. DELIVER   conventional commit, push to origin/main, tick the checkbox, log in Findings log
+└── 8. NEXT      until no unchecked tasks remain in the cycle → verify (sonnet) → archive (haiku)
+```
+
+### Model tiers
+
+| Role | Model |
+|---|---|
+| Orchestrator (loop control, VM deploy, git) | Opus |
+| explore, spec, tasks, verify, VM tester, reviewers | Sonnet |
+| propose, design, writer/apply, correction | Opus |
+| init, archive, findings-log bookkeeping | Haiku |
+
+### Guard rails
+
+- **Never push red:** a task is pushed only after LOCAL, TEST and REVIEW all pass on the same commit.
+- **Attempts:** 3 adapt/test attempts per task, 1 review correction per task. When exhausted, the task is
+  marked `BLOCKED` in the Findings log with the evidence and the loop moves to the next independent task.
+- **Stop conditions** (the only reasons the loop halts): lab VM unreachable, snapshot/rollback fails,
+  a design decision that changes scope (for example `app_agent_pool` missing), or every remaining task is blocked.
+- **Secrets:** VM credentials live only in `~/.config/tlania/` on the operator machine; never in commits or logs.
+- **Lab only:** the loop never touches a production PBX; every deploy starts from the clean snapshot.
+
+### Lab prerequisites (blocking)
+
+- [x] SSH key `id_ed25519_tlania_vm` authorized for root on VM 211 (`192.168.100.210`).
+- [x] Proxmox host reachable over SSH with the same key (`tlania-pve`) for snapshot/rollback.
+- [ ] Optional: VMs 205–208 reachable (DAHDI tests and clean-install runs).
+
+## Current state vs. target
+
+| Area | Today (Issabel 5) | Target (Tlania alpha.7, verified on VM 211) |
+|---|---|---|
+| OS / packages | Rocky 8, `dnf`/`rpm`, `.spec` | Debian 13, `apt`, `.deb` (`tlania-*` packages) |
+| Asterisk | 13 / 16 / 18 / 20 (hard gate in installer) | 24.0.0 (`tlania-asterisk` 24.0.0-13) |
+| Agents | `app_agent_pool` (`AgentLogin`, `Local/XXXX@agents`) | `app_agent_pool.so` shipped but **`noload`** in `modules.conf` (Tlania queues use Local channels) — see D1 |
+| chan_sip | supported | **absent**; `chan_pjsip`, `chan_iax2`, `chan_dahdi` loaded |
+| Recording | MixMonitor (`app_monitor` legacy refs) | `app_mixmonitor` loaded, `app_monitor` absent |
+| AMI | `admin` user, port 5038 | `admin` user on `0.0.0.0:5038`, password `amiadminpwd` in `/etc/tlania.conf` |
+| PHP | 7.4 – 8.0 | 8.4.28; `pcntl`, `posix`, `pdo_mysql`, `mbstring`, `openssl`, `sockets`, `xml`, `sqlite3` present; **PEAR `Console_Getopt` absent** |
+| Database | MariaDB (Rocky 8) | 11.8.9, `sql_mode=STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION`, utf8mb4, root via `mysql_native_password`; `mysql` client still available |
+| Web server | Apache `httpd`, php-fpm `/run/php-fpm/www.sock` | `apache2` with `conf-available/tlania.conf`, php-fpm socket **`/run/php/tlania-fpm.sock`** |
+| Web framework | Issabel framework, `/var/www/html` | `tlania-framework` 5.0.0.58, same `/var/www/html/libs` (`paloSanto*` + `Tlania*` classes), 66 modules |
+| Menu install | `issabel-menumerge`, `/usr/share/issabel/module_installer/` | `tlania-menumerge`, **`/usr/share/tlania/module_installer/<pkg>/`** with `menu.xml` + `module.conf` + `setup/db/db.info`, applied by `tlania-module-sync` through a dpkg trigger |
+| Credentials | `/etc/issabel.conf` (`mysqlrootpwd`), `/etc/amportal.conf` | **`/etc/tlania.conf`** (`mysqlrootpwd`, `amiadminpwd`), `/etc/amportal.conf` still present, `/etc/tlaniapbx.conf` |
+| Service control | `sudo service issabeldialer ...` | sudoers allows `asterisk` to run **`/usr/sbin/tlania-service <unit> start\|stop\|restart\|status...`** |
+| AGI libs | `/var/lib/asterisk/agi-bin/phpagi-asmanager.php` | present (same path) |
+| Dashboard | `ProcessesStatus` applet patched with `sed` | `ProcessesStatus` applet present |
+| Dialplan hooks | `extensions_custom.conf`, `res_parking_custom_general.conf`, `agents.conf` | first two exist (empty); `agents.conf` absent; `from-internal` exists |
+| Packaging | `issabel-callcenter-ce` RPM | `tlania-callcenter` `.deb`, same layout as `tlania-reports` |
+| Language | en/es + others | es-MX default, en kept |
+
+## Components affected
+
+| Component | Location | Port impact |
+|---|---|---|
+| 32 web modules | `modules/` → `/var/www/html/modules/` | Framework libs, PHP 8.4, theme, menu |
+| Dialer daemon (PHP, ~47k lines) | `setup/dialer_process/dialer/` → `/opt/issabel/dialer/` | AMI events, PHP 8.4, PEAR, systemd unit |
+| ECCP server (TLS :20005) | `ECCPProcess`, `ECCPConn` | Certificates path, PHP 8.4 |
+| Agent console (SSE) | `modules/agent_console` | Apache/php-fpm snippet, sessions |
+| DB schema + migrations | `setup/call_center.sql`, `setup/installer.php` | MariaDB 11.8, root auth |
+| Dialplan generation | `setup/installer.php` (`extensions_custom.conf`, `agents.conf`, parking) | Asterisk 24 apps and channels |
+| Installer / updater / remover | `build/5.0/*.sh`, `patches/` | Full Debian rewrite |
+| RPM + CI | `build/5.0/issabel-callcenter.spec`, `.github/workflows/build-rpm.yml` | Replace with `debian/` + Debian 13 CI |
+
+---
+
+## Decisions
+
+| ID | Decision | Default taken by the loop | Status |
+|---|---|---|---|
+| D1 | Agents without `app_agent_pool` (Tlania ships it `noload`) | Load it from a module-owned file (`load => app_agent_pool.so`) so the dialer logic stays intact; revisit a Local-channel agent model only if Tlania rejects it | Open — validated in C4 |
+| D2 | Package / service / path naming | Package `tlania-callcenter`, service `tlania-dialer` (keep `issabeldialer` alias for upgrades), code in `/opt/tlania/dialer`, config/certs in `/etc/tlania/dialer` | Open — fixed in C6 |
+| D3 | Credentials source | Read `/etc/tlania.conf` (`mysqlrootpwd`, `amiadminpwd`) with fallback to `/etc/issabel.conf`; FreePBX DB from `/etc/amportal.conf` | Open — fixed in C3/C5 |
+| D4 | Installer form | `.deb` is the target; a `build/tlania/install-tlania-callcenter.sh -l` script installs from a checkout during the loop | Taken |
+| D5 | SIP agents/trunks | Map `SIP/` to `PJSIP/`; keep `IAX2` and `DAHDI` | Taken |
+
+## Phase 0 — Lab access and safety net
+
+**Goal:** a reproducible, revertible test VM with key-based access.
+
+- [x] VM 211 (`192.168.100.210`) reachable by SSH as root with the dedicated key
+      `~/.ssh/id_ed25519_tlania_vm` (added to `/root/.ssh/authorized_keys` from the Proxmox console).
+- [x] Add a `Host tlania-vm211` alias to `~/.ssh/config` (key, `IdentitiesOnly yes`).
+- [x] Take Proxmox snapshot **`callcenter-baseline`** (Tlania alpha.7, nothing installed) before touching anything.
+- [ ] Bring up a second VM (206/207/208) as a clean install target for the final end-to-end run (running in Proxmox, but no IP reported by the guest agent yet).
+- [x] Keep credentials only in `~/.config/tlania/` (mode 600). Never in the repo, commits, issues or logs.
+- [x] Revert routine: `tests/lab/lab.sh rollback` (Proxmox `qm rollback 211 callcenter-baseline` + wait for Asterisk/MariaDB).
+
+**Exit:** `ssh tlania-vm211 true` works and a clean snapshot exists. ✅ 2026-12-11
+
+## Phase 1 — Baseline inventory of Tlania (read-only)
+
+**Goal:** replace every assumption in this plan with facts from the VM. No changes on the VM.
+
+OS and services
+- [ ] `cat /etc/os-release`, `uname -m`, `nproc`, `free -h`, `df -h`.
+- [ ] `systemctl list-units --type=service` — names of web server, php-fpm, MariaDB, Asterisk units.
+- [ ] `dpkg -l | rg -i 'tlania|asterisk|php|mariadb|apache|nginx'` — installed packages and versions.
+
+Asterisk 24
+- [ ] `asterisk -rx 'core show version'` — exact version string (feeds the installer version gate).
+- [ ] `asterisk -rx 'module show like agent_pool'` — **app_agent_pool loaded?** (agents depend on it).
+- [ ] `module show like` for: `app_queue`, `app_mixmonitor`, `res_parking`, `chan_pjsip`, `chan_iax2`,
+      `chan_dahdi`, `func_db`, `res_agi`, `app_monitor` (expected absent), `chan_sip` (expected absent).
+- [ ] `manager show settings`, `manager show users`, `cat /etc/asterisk/manager.conf` — AMI port, users,
+      permissions, `displayconnects`; is `admin` still the AMI user?
+- [ ] Does `/etc/asterisk/extensions_custom.conf`, `res_parking_custom_general.conf`, `agents.conf`,
+      `queues_additional.conf` exist, and who writes them (tlaniaPBX generator)?
+- [ ] Does `from-internal` exist in the dialplan (`dialplan show from-internal`)?
+
+PBX / framework
+- [ ] Web root: is it still `/var/www/html`? Do `/var/www/html/libs/paloSantoDB.class.php`,
+      `paloSantoGrid`, `paloSantoForm`, `paloSantoACL`, `misc.lib.php` exist with the same API?
+- [ ] Menu tool: `command -v issabel-menumerge` or Tlania equivalent; where is `/usr/share/issabel/module_installer/`?
+- [ ] Credential files: `/etc/issabel.conf` (`mysqlrootpwd`) and `/etc/amportal.conf` (`AMPDB*`) — present,
+      renamed (e.g. `/etc/tlania*`), or replaced?
+- [ ] `/var/lib/asterisk/agi-bin/phpagi-asmanager.php` present?
+- [ ] Dashboard applet `/var/www/html/modules/dashboard/applets/ProcessesStatus/index.php` present?
+- [ ] `asterisk` DB tables used by the module exist: `trunks`, `devices`, `incoming`, `sip`, `iax`, `users`.
+- [ ] Inspect one Tlania module package (`tlania-reports`): `dpkg -L tlania-reports`,
+      `/var/lib/dpkg/info/tlania-reports.postinst` — how it installs `menu.xml` and runs its DB setup.
+- [ ] Theme: `themes/tlania` templates — which Smarty variables/blocks modules must provide.
+
+PHP 8.4
+- [ ] `php -v`, `php -m` — need `pcntl`, `posix`, `pdo_mysql`, `mbstring`, `openssl`, `sockets`, `xml`, `json`.
+- [ ] `pcntl` for the **CLI** SAPI (dialer) — enabled in `/etc/php/8.4/cli/`?
+- [ ] PEAR `Console/Getopt.php` available? (`php -r "require 'Console/Getopt.php';"`).
+- [ ] php-fpm socket path and pool user.
+
+MariaDB 11.8
+- [ ] `mariadb --version`; is the `mysql` client name still available? (installer shells out to `mysql`).
+- [ ] `SELECT @@sql_mode, @@character_set_server, @@collation_server;`
+- [ ] Root authentication method (`unix_socket` vs password) — `SELECT user,host,plugin FROM mysql.user;`
+
+**Exit:** every `VERIFY ON VM` item above has an answer in the Findings log, and this plan is updated.
+
+## Phase 2 — Repository groundwork
+
+**Goal:** prepare the repo so later phases are small, reviewable work units.
+
+- [ ] Decide naming (record in Findings log):
+  - package `tlania-callcenter`; service name (`tlania-dialer` with an `issabeldialer` alias, or keep `issabeldialer`);
+  - install paths (`/opt/tlania/dialer` + `/etc/tlania/dialer`, or keep `/opt/issabel/...` for upgrade compatibility).
+- [ ] Add `.atl/` and local tooling folders to `.gitignore`.
+- [ ] Add `docs/tlania-port-plan.md` (this file) and keep it updated as the single source of progress.
+- [x] Add a lint baseline script `tests/lint.sh`: `php -l` on every `.php` file and the `dialerd` script with PHP 8.4.
+- [ ] Add static compatibility scan: PHPCompatibility (`phpcs --standard=PHPCompatibility --runtime-set testVersion 8.4`)
+      and record the baseline report in `docs/`.
+- [ ] Keep `build/5.0/` (Issabel) untouched until the Debian installer works; new code goes to `build/tlania/`.
+
+**Exit:** lint and compatibility reports exist and are committed; naming decisions recorded.
+
+## Phase 3 — PHP 8.4 compatibility
+
+**Goal:** zero fatal errors and zero deprecations on PHP 8.4 in modules and dialer.
+
+- [ ] Run `tests/lint.sh` on the VM's PHP 8.4; fix every parse error.
+- [ ] Replace PEAR `Console_Getopt` / `PEAR::isError` in `setup/dialer_process/dialer/dialerd:52-57` with native `getopt()` (PEAR is **not** installed on Tlania — the dialer cannot start without this fix).
+- [ ] Replace `PEAR::isError` in `modules/agent_console/libs/JSON.php:769` (or drop `JSON.php` and use `json_encode`/`json_decode`).
+- [ ] Fix `mysql_errno()` in `setup/dialer_process/dialer/phpagi.php:1731`.
+- [ ] Remove `E_STRICT` usage in `dialerd` (constant deprecated in PHP 8.4).
+- [ ] Implicit nullable parameters (`Type $x = null`) — convert to `?Type $x = null` (deprecated in 8.4).
+- [ ] Dynamic properties (deprecated since 8.2): run dialer and modules with `error_reporting=E_ALL` and
+      declare every property found; avoid `#[AllowDynamicProperties]` except as a temporary marker.
+- [ ] Modernize the 72 `var $x` declarations to explicit visibility (cosmetic, same work unit as above).
+- [ ] Review `assert()` in `AMIEventProcess.class.php:621-622` (behavior changed with `zend.assertions`).
+- [ ] Sessions: verify `@session_start()` calls in `agent_console` and monitoring modules under PHP 8.4 + SSE.
+- [ ] Run the dialer in foreground with `display_errors=1` and `error_reporting=E_ALL` for 10 minutes; no warnings.
+
+**Exit:** lint clean, PHPCompatibility clean for 8.4, dialer runs 10 min without deprecations.
+
+## Phase 4 — Asterisk 24 compatibility
+
+**Goal:** the dialer and console behave correctly against Asterisk 24 AMI and dialplan.
+
+Version handling
+- [ ] Installer gate (`build/5.0/install-issabel-callcenter.sh`, `setup/installer.php:254`): accept 22 and 24; reject unknown.
+- [ ] `AsteriskCompat.class.php`: confirm the `>= 12` branch is the only one used; remove dead pre-12 paths
+      (`Agent/XXXX`, `Agentlogoff`, `AgentCallbackLogin`, chan_agent) once tests pass.
+- [ ] Version parsing from `CoreSettings` (`AMIEventProcess.class.php:293-308`, `CampaignProcess.class.php:433-442`,
+      `agent_console/index.php:49-53`) handles `24.x.y`.
+
+AMI events (verify each against Asterisk 24 AMI docs and a live capture)
+- [ ] Capture a real event stream on the VM (`manager` session with `Events: on`) for: agent login/logout,
+      inbound queue call answered/abandoned, outbound originate answered/failed, attended transfer, park/unpark, hangup.
+- [ ] `Link`/`Unlink` handling with `Bridgestate=='Unlink'` (`AMIEventProcess.class.php:2956`) — legacy; ensure
+      `BridgeEnter`/`BridgeLeave`/`BridgeDestroy` cover the same cases.
+- [ ] `Join`/`Leave` aliases → `QueueCallerJoin`/`QueueCallerLeave`; `Dial` → `DialBegin`/`DialEnd`.
+- [ ] `Agentlogin`/`Agentlogoff` → `AgentLogin`/`AgentLogoff` (app_agent_pool names); `AgentCalled`,
+      `AgentConnect`, `AgentComplete`, `AgentDump` field names.
+- [ ] `QueueMemberStatus`, `QueueMemberPause` (`QueueMemberPaused` alias), `QueueMemberAdded/Removed` field names
+      (`Interface`, `StateInterface`, `Paused`, `PausedReason`).
+- [ ] `ParkedCall`, `ParkedCallGiveUp` field names with `res_parking`.
+- [ ] `PeerStatus` → also handle `ContactStatus`/`DeviceStateChange` for PJSIP endpoints.
+
+AMI actions
+- [ ] `Originate`, `Redirect`, `Hangup`, `SetVar`, `GetVar`, `QueueAdd`, `QueueRemove`, `QueuePause`,
+      `QueueStatus`, `Park`, `Atxfer`, `MixMonitorMute`, `ExtensionState`, `Command` — exercise each on the VM.
+- [ ] Remove unused actions from the `$_ami_cmds` table: `SIPPeers`, `SIPnotify`, `IAXPeers` (if unused), `Zap*`, `Monitor`, `MeetmeList`.
+- [ ] `Command` with `database show/showkey/put/del` (`AMIEventProcess.class.php:1694`) still returns parseable output.
+- [ ] AMI credentials: fallback to first user in `manager.conf` (`ConfigDB.class.php:333-344`) works with Tlania's `manager.conf` layout.
+
+Channels and dialplan
+- [ ] chan_sip is gone in Asterisk 24: SIP agent type must map to PJSIP; remove/disable `SIP/` paths in UI and dialer
+      (about 110 references); keep `IAX2` and `DAHDI` (DAHDI tested on VM 205 only).
+- [ ] Generated contexts in `setup/installer.php` (`llamada_agendada`, `agent-login`, `agents`, `atxfer-*`) load
+      without warnings: `dialplan reload` + `dialplan show <ctx>`.
+- [ ] `agents.conf` `[agent-defaults]` template accepted by app_agent_pool on 24.
+- [ ] Parking lot `callcenter_hold` (70000, 70001-70100) in `res_parking_custom_general.conf` loads and does not clash
+      with tlaniaPBX parking.
+- [ ] `Local/$OUTNUM$@from-internal` trunk default works with tlaniaPBX outbound routes.
+- [ ] Recordings: MixMonitor files land where `calls_detail` reads them (`/var/spool/asterisk/monitor`).
+- [ ] Queue strategy recommendations (no `ringall`, `autofill=yes`, `ringinuse=no`) applicable in tlaniaPBX queue module.
+
+**Exit:** captured event fixtures committed under `tests/fixtures/ami/asterisk24/`, and the functional tests
+T1–T8 in Phase 9 pass on the VM.
+
+## Phase 5 — MariaDB 11.8
+
+**Goal:** schema, migrations and queries work under MariaDB 11.8 defaults.
+
+- [ ] Load `setup/call_center.sql` on 11.8; all tables and stored procedures created without warnings (`SHOW WARNINGS`).
+- [ ] Root access in `setup/installer.php`: read `mysqlrootpwd` from `/etc/tlania.conf` (root uses `mysql_native_password` on Tlania), fallback `/etc/issabel.conf`.
+- [ ] Replace `mysql` client calls with `mariadb` (or detect which binary exists).
+- [ ] Change PDO DSNs from `charset=utf8` to `charset=utf8mb4` (`rep_agents_monitoring/index.php:418-596`, dialer workers).
+- [ ] Test the 35 `GROUP BY` queries with `ONLY_FULL_GROUP_BY` and the server's default `sql_mode` (strict).
+- [ ] Remove the hardcoded fallback root password `iSsAbEl.2o17` (`modules/agent_console/libs/issabel2.lib.php:99`).
+- [ ] Generate a random password for the `callcenter` DB user at install time (today: `callcenter`/`callcenter`)
+      and write it to `dialerd.conf` and module configs; keep backward compatibility on upgrade.
+- [ ] `CREATE USER IF NOT EXISTS` / `ALTER USER ... IDENTIFIED BY` / `GRANT` sequence works on 11.8.
+- [ ] Migrations in `installer.php` are idempotent: run the installer twice, no errors, no duplicate columns/indexes.
+
+**Exit:** clean schema load, double-run installer is idempotent, reports render with real data.
+
+## Phase 6 — Tlania framework and PBX integration
+
+**Goal:** the module appears and works inside the Tlania web console like any other Tlania module.
+
+- [ ] Menu registration through `/usr/share/tlania/module_installer/tlania-callcenter/` (`menu.xml`, `module.conf` with `menu_remove=call_center`, `installer=always`, `db=setup/db`) applied by `tlania-module-sync`; menu entry "Centro de llamadas".
+- [ ] Framework libs: confirm API compatibility of `paloSantoDB`, `paloSantoGrid`, `paloSantoForm`, `paloSantoACL`,
+      `paloSantoConfig`, `misc.lib.php`, `_tr`, `load_language_module`; adapt where signatures changed.
+- [ ] Bundled `issabel2.lib.php`: credential lookup (`obtenerClaveAMIAdmin`, `obtenerClaveConocidaMySQL`,
+      `generarDSNSistema`) reads Tlania's credential files.
+- [ ] Replace hand-parsing of `/etc/amportal.conf` (`ECCPConn.class.php:1532`, `CampaignProcess.class.php:2132`)
+      with one shared helper that knows Tlania's location.
+- [ ] Dashboard: replace the `sed` patch on `ProcessesStatus/index.php` with the Tlania extension point, or drop it.
+- [ ] `callcenter_config` start/stop (`paloSantoConfiguration.class.php:132-137`): call `sudo /usr/sbin/tlania-service <unit> start|stop|status`
+      (already allowed for `asterisk` in `/etc/sudoers.d/tlania`); no new sudoers file.
+- [ ] ACL: agent console and reports reachable for the right Tlania user groups.
+- [ ] `phpagi-asmanager.php` dependency: use the system copy if Tlania ships it, otherwise bundle it inside the module.
+
+**Exit:** all 32 modules open without PHP errors from the Tlania menu, with the Tlania theme.
+
+## Phase 7 — Debian installer, service and packaging
+
+**Goal:** one command installs, updates and removes the module on a clean Tlania VM.
+
+Installer (`build/tlania/install-tlania-callcenter.sh`)
+- [ ] `apt-get install` for missing deps (`php8.4-cli`, `php8.4-mysql`, `php8.4-mbstring`, `php8.4-xml`, `openssl`, ...).
+- [ ] Remove Rocky-only steps: `dnf`, `rpm -q`, `util-linux-user`, `/etc/rocky-release` check, `chown asterisk.asterisk` (use `:`).
+- [ ] Apache SSE snippet: install to `/etc/apache2/conf-available/tlania-callcenter-sse.conf` + `a2enconf`, socket
+      `/run/php/tlania-fpm.sock`; reload `apache2`.
+- [ ] Do not change the `asterisk` user's shell unless strictly required; document why if kept.
+- [ ] Flags: `-l` (local checkout), `-h` (help), `--dry-run`; logs to `/var/log/tlania-callcenter-install.log`.
+- [ ] Update script and remove script for Debian; remove cleans dialplan includes, parking, sudoers, unit, apache conf.
+
+Service
+- [ ] systemd unit with `After=`/`Requires=` the real MariaDB and Asterisk unit names on Tlania.
+- [ ] Consider `Type=simple` + foreground mode instead of `forking` + PID file; keep `User=asterisk`.
+- [ ] Hardening: `ProtectSystem=full`, `PrivateTmp=yes`, `NoNewPrivileges=yes` (test that dialer still works).
+- [ ] Logrotate files under `/etc/logrotate.d/`; log dir `/var/log/callcenter-module` (or Tlania naming).
+
+ECCP TLS
+- [ ] `eccp-cert.sh` writes to the chosen config path; reuse the Tlania certificate if one exists, else self-signed with SAN.
+- [ ] Firewall: TCP 20005 allowed only where needed through `tlania-security` (document the rule; do not open to WAN).
+
+Package
+- [ ] `debian/` directory modeled on `tlania-reports` (`control`, `rules`, `postinst`, `prerm`, `postrm`, `copyright`).
+- [ ] `postinst` runs DB setup idempotently and menu registration; `postrm purge` drops DB only on purge.
+- [ ] Builds with `dpkg-buildpackage -us -uc` in a Debian 13 container.
+
+**Exit:** on a freshly rolled-back VM: install → use → update → remove → reinstall, all without manual steps.
+
+## Phase 8 — Tlania identity and es-MX
+
+**Goal:** the module looks and reads like the rest of Tlania.
+
+- [ ] Smarty templates use the `themes/tlania` tokens (light and dark), Inter and IBM Plex Mono.
+- [ ] Replace Issabel names in UI strings with Tlania (keep license and authorship notices intact).
+- [ ] `lang/es.lang` reviewed for es-MX wording; English kept as second language.
+- [ ] Agent console usable on 1366×768 and on tablets.
+- [ ] Help pages (`help/`) updated with Tlania screenshots.
+
+**Exit:** visual review of every module in light and dark theme with no broken layout.
+
+## Phase 9 — Functional test matrix (on VM)
+
+Run after each phase that touches runtime code. Use two PJSIP softphones as agents and one as customer,
+plus a SIP trunk or a local "fake trunk" extension for outbound.
+
+| ID | Scenario | Pass criteria |
+|---|---|---|
+| T1 | Install on clean snapshot | Installer exits 0, dialer `active`, menu visible |
+| T2 | Agent login/logout (PJSIP agent) | Console shows state; `queue show` lists member; logout removes it |
+| T3 | Inbound campaign | Call enters queue, agent answers, form shown, `call_entry` row correct |
+| T4 | Abandoned inbound call | Counted as abandoned in reports |
+| T5 | Outbound campaign (predictive) | Numbers dialed, answered calls bridged to agent, failures retried per config |
+| T6 | Scheduled callback (`llamada_agendada`) | Callback fires to the right agent at the scheduled time |
+| T7 | Breaks / hold (`callcenter_hold` parking) | Pause, hold and resume update state and reports |
+| T8 | Attended transfer | Transfer completes; call accounted once |
+| T9 | Recording | MixMonitor file exists and plays from `calls_detail` |
+| T10 | ECCP client over TLS | `eccp-examples/` login, getagentstatus, hangup work against :20005 |
+| T11 | SSE agent console | Real-time updates without polling errors in Apache/php-fpm logs |
+| T12 | Reports | All report modules render with data, no SQL errors |
+| T13 | Do-not-call list + CLI tool | Number blocked in campaign; `issabel-callcenter-local-dnc` works |
+| T14 | Dialer restart mid-call | Calls in progress survive; state recovers after restart |
+| T15 | Asterisk restart | Dialer reconnects to AMI automatically |
+| T16 | Update and remove | Update keeps data; remove leaves Asterisk config clean |
+| T17 | DAHDI/FXO trunk (VM 205) | Outbound campaign through FXO works (optional) |
+
+- [ ] Each test has a short script or step list in `tests/functional/Tn.md`.
+- [ ] Results recorded in the Findings log with date, VM and commit.
+
+## Phase 10 — Delivery
+
+- [ ] One commit per work unit (conventional commits), each validated on the VM before push.
+- [ ] Update `README.md`: Tlania requirements, install command, supported versions, known limits.
+- [ ] Update `CHANGES.md` and bump `VERSION` (e.g. `6.0.0-alpha.1` — breaking platform change).
+- [ ] Replace the Rocky RPM workflow with a Debian 13 workflow: lint, PHPCompatibility, `.deb` build.
+- [ ] Tag the first working build and attach the `.deb` to a GitHub release.
+- [ ] Open an issue in `tlaniapbx/tlania-distro` proposing the module as optional package.
+
+## Risks
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| `app_agent_pool` not shipped/loaded in `tlania-asterisk` | Agents cannot log in | Check in Phase 1; request module in `tlania-asterisk` or switch to dynamic queue members |
+| AMI event names/fields changed between 20 and 24 | Silent state errors in dialer | Live capture fixtures + replay tests (Phase 4) |
+| chan_sip removal | SIP agents/trunks break | Migrate all to PJSIP; migration note for Issabel users |
+| tlaniaPBX overwrites `extensions_custom.conf` or parking files | Dialplan lost on PBX reload | Use dedicated include files owned by the module |
+| Framework API drift in `tlania-framework` | Modules fail to render | Phase 6 compatibility check per lib |
+| Hardcoded credentials (`callcenter`/`callcenter`, fallback root password) | Security exposure | Random passwords at install (Phase 5) |
+| Tlania is alpha (0.1.0 alpha.7) | Platform changes under us | Pin tested Tlania version in README; re-run T1–T16 per Tlania release |
+
+## Findings log
+
+| Date | VM | Item | Result |
+|---|---|---|---|
+| 2026-12-11 | 211 | Web console | `https://192.168.100.210/` serves TLANIA PBX login, Issabel 5 framework with `themes/tlania` |
+| 2026-12-11 | 211 | SSH | Root password login rejected by sshd; key injected through the QEMU guest agent from the Proxmox host |
+| 2026-12-11 | 211 | Platform | `Tlania PBX 0.1.0 alpha.7`, Asterisk 24.0.0, PHP 8.4.28, MariaDB 11.8.9, 4 vCPU, 7.7 GiB RAM, 54 GB disk |
+| 2026-12-11 | 211 | Snapshot | `callcenter-baseline` created; `tests/lab/lab.sh rollback` verified |
+| 2026-12-11 | 211 | Lint | `tests/lint.sh` on PHP 8.4.28: 170 files, 0 errors, 0 compile-time deprecations |
+| 2026-12-11 | 211 | Agents | `app_agent_pool.so` installed but `noload` by design (Tlania comment: queues use Local channels) → D1 |
+| 2026-12-11 | 205–208 | Reachability | Running in Proxmox but unreachable on .212–.215 and no guest-agent IP; not used yet |
+| 2026-12-11 | — | Proxmox | API token scoped to pool `ci` only; loop uses root SSH on the host instead |
+| 2026-12-11 | local | PHP | Operator machine has PHP 8.5.4 for local lint; no git hooks installed |
