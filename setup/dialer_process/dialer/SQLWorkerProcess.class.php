@@ -1216,6 +1216,10 @@ class SQLWorkerProcess extends TuberiaProcess
      */
     private function _marcarInicioSesionAgente($idAgente, $iTimestampLogin, $sExtension = NULL)
     {
+        // El timestamp llega como float de microtime(TRUE); date() exige int en PHP 8.1+
+        // The timestamp arrives as a microtime(TRUE) float; date() requires int on PHP 8.1+
+        $iTimestampLogin = (int)floor($iTimestampLogin);
+
         // Verificación de sesión activa
         // Active session verification
         $sPeticionExiste = <<<SQL_EXISTE_AUDIT

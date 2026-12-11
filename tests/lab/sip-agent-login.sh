@@ -22,7 +22,12 @@
 #   2. loginagent for agent SIP/9902 on extension 9902 must not fail, and
 #      getagentstatus must report online within 20 s; then logoutagent.
 #      dialer.debug is set to 1 in valor_config for the run (restored on exit)
-#      so dialerd.log records the QueueMemberAdded event of the login.
+#      so dialerd.log records the QueueMemberAdded event of the login;
+#   3. the call_center audit row of that login must have a datetime_init in
+#      the run window (whole seconds, not NULL or 1970), proving the
+#      microtime(TRUE) login timestamp reaches the INSERT as an int.
+# After logout it waits POST_WAIT seconds (default 60) so the window covers
+# the minute after login and logout.
 # Finally it checks the dialer window: tlania-dialer active, no "No such
 # command" and no PHP Warning/Notice/Deprecated/Fatal lines in dialerd.log or
 # the journal, and prints the dialerd.log lines about SIP/9902 as evidence.
@@ -41,6 +46,7 @@ QUEUE=9890
 REG=cc-sip-agent-login-reg
 MARK_BEGIN='; BEGIN tests/lab/sip-agent-login.sh (temporary, removed on exit)'
 MARK_END='; END tests/lab/sip-agent-login.sh'
+POST_WAIT="${POST_WAIT:-60}"
 PATTERN='PHP (Warning|Notice|Deprecated|Fatal)|Deprecated:|Warning:|Notice:|Fatal error|TypeError'
 WORK=""
 rc=0
@@ -184,6 +190,22 @@ cat "$WORK/eccp.out"
 grep -qE "$PATTERN" "$WORK/eccp.out" && fail "PHP error lines in the ECCP client output"
 sleep 3
 
+# ---- Audit row of the login ---------------------------------------------------
+END_TS="$(date '+%Y-%m-%d %H:%M:%S')"
+AUDIT=$(sql call_center -e "SELECT a.id, a.datetime_init, IFNULL(a.datetime_end, 'NULL')
+    FROM audit a JOIN agent g ON g.id = a.id_agent
+    WHERE g.name = 'zz_sl_agent' AND a.id_break IS NULL ORDER BY a.id DESC LIMIT 1")
+echo "== audit (id, datetime_init, datetime_end): ${AUDIT:-none}"
+INIT=$(printf '%s' "$AUDIT" | cut -f2)
+if [[ "$INIT" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}\ [0-9]{2}:[0-9]{2}:[0-9]{2}$ ]] &&
+    [[ ! "$INIT" < "$START_TS" ]] && [[ ! "$INIT" > "$END_TS" ]]; then
+    ok "audit datetime_init $INIT within the run window [$START_TS, $END_TS]"
+else
+    fail "audit datetime_init '${INIT:-none}' not within [$START_TS, $END_TS]"
+fi
+echo "== waiting ${POST_WAIT} s after login/logout before scanning the dialer window"
+sleep "$POST_WAIT"
+
 # ---- Dialer window ------------------------------------------------------------
 systemctl is-active -q "$UNIT" && ok "$UNIT active" || fail "$UNIT not active"
 tail -n +"$START_LINE" "$LOG" > "$WORK/dialerd.log"
@@ -196,19 +218,16 @@ grep -A25 -E '\[Event\] => QueueMember(Added|Removed)$' "$WORK/dialerd.log" |
 nsuch=$(cat "$WORK/dialerd.log" "$WORK/journal.log" | grep -c 'No such command')
 cat "$WORK/dialerd.log" "$WORK/journal.log" | grep -E "$PATTERN" |
     sed -E 's/^[0-9-]+ [0-9:]+ PID= *[0-9]+ : //' > "$WORK/php.log"
-# Pre-existing, unrelated to SIP/PJSIP: any agent login/logout passes a float
-# timestamp to date() in the audit helpers (seen on the code before this
-# change too). They are reported, not counted.
-KNOWN='Deprecated: /opt/tlania/dialer/(SQLWorkerProcess\.class\.php line 1254|ECCPHelper\.lib\.php line 337) - Implicit conversion from float [0-9.]+ to int loses precision$'
-nknown=$(grep -cE "$KNOWN" "$WORK/php.log")
-nphp=$(grep -cvE "$KNOWN" "$WORK/php.log")
+nfloat=$(grep -c 'Implicit conversion from float' "$WORK/php.log")
+nphp=$(wc -l < "$WORK/php.log")
 [ "$nsuch" -eq 0 ] && ok "no 'No such command' in the dialer window" || fail "$nsuch 'No such command' lines in the dialer window"
-[ "$nknown" -gt 0 ] && echo "INFO $nknown known pre-existing audit timestamp Deprecated line(s), not counted"
+[ "$nfloat" -eq 0 ] && ok "no 'Implicit conversion from float' Deprecated line in the dialer window" ||
+    fail "$nfloat 'Implicit conversion from float' Deprecated line(s) in the dialer window"
 if [ "$nphp" -eq 0 ]; then
-    ok "no new PHP Warning/Notice/Deprecated/Fatal lines in dialerd.log ($(wc -l < "$WORK/dialerd.log") lines) or the journal"
+    ok "no PHP Warning/Notice/Deprecated/Fatal lines in dialerd.log ($(wc -l < "$WORK/dialerd.log") lines) or the journal"
 else
     fail "$nphp PHP error lines in the dialer window:"
-    grep -vE "$KNOWN" "$WORK/php.log" | sort | uniq -c | sort -rn | head -n 20
+    sort "$WORK/php.log" | uniq -c | sort -rn | head -n 20
 fi
 [ "$rc" -eq 0 ] && echo "PASS" || echo "FAIL"
 exit "$rc"

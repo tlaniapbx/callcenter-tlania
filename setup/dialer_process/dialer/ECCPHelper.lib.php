@@ -334,7 +334,8 @@ INFO_FORMULARIOS;
  */
 function marcarFinalBreakAgente($db, $idAuditBreak, $iTimestampLogout)
 {
-    $sTimeStamp = date('Y-m-d H:i:s', $iTimestampLogout);
+    // Callers may pass a microtime(TRUE) float; date() requires int on PHP 8.1+
+    $sTimeStamp = date('Y-m-d H:i:s', (int)floor($iTimestampLogout));
     $sth = $db->prepare(
             'UPDATE audit SET datetime_end = ?, duration = TIMEDIFF(?, datetime_init) WHERE id = ?');
     $sth->execute(array($sTimeStamp, $sTimeStamp, $idAuditBreak));
