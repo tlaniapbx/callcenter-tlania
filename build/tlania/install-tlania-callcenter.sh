@@ -19,6 +19,11 @@
 # to /bin/bash because its init script started the dialer through
 # 'su asterisk'. Here systemd starts the dialer with User=asterisk and
 # runuser is only used with an explicit command, so no login shell is needed.
+#
+# The dashboard ProcessesStatus applet is not patched. The Issabel installer
+# added the dialer to it with sed; on Tlania the applet belongs to the
+# tlania-system package, keeps a fixed service list with no drop-in directory,
+# and must not be edited by this module.
 set -euo pipefail
 
 PROG="$(basename "$0")"
