@@ -4280,7 +4280,7 @@ FROM agent
 LEFT JOIN audit
     ON agent.id = audit.id_agent AND audit.id_break IS NULL
     AND audit.datetime_init BETWEEN ? AND ?
-WHERE estatus = 'A' GROUP BY agent.id
+WHERE estatus = 'A' GROUP BY agent.id, agent.type, agent.number, agent.name
 LEER_AGENTE_AUDIT;
         $recordset = $this->_db->prepare($sPeticionSQL);
         $recordset->execute(array($sFechaInicio.' 00:00:00', $sFechaFin.' 23:59:59'));

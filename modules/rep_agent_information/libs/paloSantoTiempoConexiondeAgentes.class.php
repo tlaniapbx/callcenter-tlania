@@ -84,7 +84,7 @@ class paloSantoTiempoConexiondeAgentes
 SELECT MIN(audit.datetime_init) AS primera_conexion, 
     MAX(audit.datetime_end) AS ultima_conexion, 
 	SUM(TIME_TO_SEC(audit.duration)) AS tiempo_conexion, 
-	COUNT(*) AS conteo_conexion, agent.name, agent.number 
+	COUNT(*) AS conteo_conexion, MIN(agent.name) AS name, agent.number 
 FROM audit, agent 
 WHERE audit.id_agent = agent.id AND agent.estatus = "A" 
     AND audit.id_break IS NULL AND agent.number = ? 
@@ -126,7 +126,7 @@ FROM audit, agent, break
 WHERE audit.id_agent = agent.id AND agent.estatus = "A" 
     AND audit.id_break = break.id AND agent.number = ?
     AND audit.datetime_init BETWEEN ? AND ?
-GROUP BY break.id ORDER BY break.name
+GROUP BY break.id, break.name ORDER BY break.name
 SQL_REPORTE_BREAKS;
         $recordset = $this->_DB->fetchTable($sPeticionSQL, TRUE, array($sNumAgente, $sFechaInicial, $sFechaFinal));
         if (!is_array($recordset)) {

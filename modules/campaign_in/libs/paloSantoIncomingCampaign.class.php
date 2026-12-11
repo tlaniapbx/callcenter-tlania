@@ -136,7 +136,11 @@ SELECT ce.id, ce.name, qce.queue, ce.datetime_init, ce.datetime_end,
     ce.id_form, ce.id_url, ce.id_url2, ce.id_url3
 FROM (campaign_entry ce, queue_call_entry qce)
 LEFT JOIN (call_entry) ON (ce.id = call_entry.id_campaign)
-WHERE $sWhere GROUP BY ce.id ORDER BY ce.datetime_init, ce.daytime_init
+WHERE $sWhere
+GROUP BY ce.id, ce.name, qce.queue, ce.datetime_init, ce.datetime_end,
+    ce.daytime_init, ce.daytime_end, ce.script, ce.estatus,
+    ce.id_form, ce.id_url, ce.id_url2, ce.id_url3
+ORDER BY ce.datetime_init, ce.daytime_init
 SQL_CAMPANIAS;
         if (!is_null($limit)) {
             $sPeticionSQL .= ' LIMIT ? OFFSET ?';

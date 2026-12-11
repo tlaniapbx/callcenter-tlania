@@ -468,7 +468,7 @@ function consultarTiempoBreakAgentes($datetimeStart = NULL, $datetimeEnd = NULL)
            "WHERE break.tipo = 'B' " .
            "AND audit.datetime_init <= :end2 " .
            "AND (audit.datetime_end IS NULL OR audit.datetime_end >= :start2) " .
-           "GROUP BY agent.id " .
+           "GROUP BY agent.id, agent.type, agent.number " .
            "HAVING sec_breaks > 0";
     $stmt = $pDB->prepare($sql);
     $stmt->execute(array(
@@ -532,7 +532,7 @@ function consultarTiempoHoldAgentes($datetimeStart = NULL, $datetimeEnd = NULL)
            "WHERE break.tipo = 'H' " .
            "AND audit.datetime_init <= :end2 " .
            "AND (audit.datetime_end IS NULL OR audit.datetime_end >= :start2) " .
-           "GROUP BY agent.id " .
+           "GROUP BY agent.id, agent.type, agent.number " .
            "HAVING sec_holds > 0";
     $stmt = $pDB->prepare($sql);
     $stmt->execute(array(
@@ -588,7 +588,7 @@ function consultarTiempoLoginAgentes($datetimeStart = NULL, $datetimeEnd = NULL)
            "WHERE audit.id_break IS NULL " .
            "AND audit.datetime_init <= :end2 " .
            "AND (audit.datetime_end IS NULL OR audit.datetime_end >= :start2) " .
-           "GROUP BY agent.id " .
+           "GROUP BY agent.id, agent.type, agent.number " .
            "HAVING logintime > 0";
     $stmt = $pDB->prepare($sql);
     $stmt->execute(array(
@@ -638,7 +638,7 @@ function consultarLlamadasAgentes($datetimeStart = NULL, $datetimeEnd = NULL)
            "WHERE call_entry.datetime_init >= :start2 " .
            "AND call_entry.datetime_init <= :end2 " .
            "AND call_entry.duration IS NOT NULL " .
-           "GROUP BY call_entry.id_agent";
+           "GROUP BY call_entry.id_agent, agent.type, agent.number";
     $stmt = $pDB->prepare($sql);
     $stmt->execute(array(
         ':start1' => $datetimeStart,
@@ -664,7 +664,7 @@ function consultarLlamadasAgentes($datetimeStart = NULL, $datetimeEnd = NULL)
             "WHERE calls.start_time >= :start2 " .
             "AND calls.start_time <= :end2 " .
             "AND calls.duration IS NOT NULL " .
-            "GROUP BY calls.id_agent";
+            "GROUP BY calls.id_agent, agent.type, agent.number";
     $stmt2 = $pDB->prepare($sql2);
     $stmt2->execute(array(
         ':start1' => $datetimeStart,

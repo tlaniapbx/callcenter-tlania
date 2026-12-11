@@ -122,7 +122,7 @@ class paloSantoCallsAgent {
     function obtenerCallsAgent($date_start = NULL, $date_end = NULL, $fieldPat = array())
     {
     	$sPeticion_incoming = <<<SQL_INCOMING
-SELECT agent.number AS agent_number, agent.name AS agent_name,
+SELECT agent.number AS agent_number, MIN(agent.name) AS agent_name,
     'Inbound' AS type, queue_call_entry.queue AS queue,
     COUNT(*) AS num_answered, SUM(call_entry.duration) AS sum_duration,
     AVG(call_entry.duration) AS avg_duration, MAX(call_entry.duration) AS max_duration 
@@ -136,7 +136,7 @@ SQL_INCOMING;
         $sPeticion_incoming .= $sWhere_incoming.' GROUP BY agent.number, queue';
 
         $sPeticion_outgoing = <<<SQL_OUTGOING
-SELECT agent.number AS agent_number, agent.name AS agent_name,
+SELECT agent.number AS agent_number, MIN(agent.name) AS agent_name,
     'Outbound' AS type, campaign.queue AS queue, COUNT(*) AS num_answered,
     SUM(calls.duration) AS sum_duration, AVG(calls.duration) AS avg_duration,
     MAX(calls.duration) AS max_duration

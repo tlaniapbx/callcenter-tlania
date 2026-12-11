@@ -2483,7 +2483,7 @@ function agentConsole_consultarTiempoBreakAgentes($datetimeStart = NULL, $dateti
            "WHERE break.tipo = 'B' " .
            "AND audit.datetime_init <= :end2 " .
            "AND (audit.datetime_end IS NULL OR audit.datetime_end >= :start2) " .
-           "GROUP BY agent.id " .
+           "GROUP BY agent.id, agent.type, agent.number " .
            "HAVING sec_breaks > 0";
     $stmt = $pDB->prepare($sql);
     $stmt->execute(array(
@@ -2543,7 +2543,7 @@ function agentConsole_consultarTiempoHoldAgentes($datetimeStart = NULL, $datetim
            "WHERE break.tipo = 'H' " .
            "AND audit.datetime_init <= :end2 " .
            "AND (audit.datetime_end IS NULL OR audit.datetime_end >= :start2) " .
-           "GROUP BY agent.id " .
+           "GROUP BY agent.id, agent.type, agent.number " .
            "HAVING sec_holds > 0";
     $stmt = $pDB->prepare($sql);
     $stmt->execute(array(
@@ -2595,7 +2595,7 @@ function agentConsole_consultarTiempoLoginAgentes($datetimeStart = NULL, $dateti
            "WHERE audit.id_break IS NULL " .
            "AND audit.datetime_init <= :end2 " .
            "AND (audit.datetime_end IS NULL OR audit.datetime_end >= :start2) " .
-           "GROUP BY agent.id " .
+           "GROUP BY agent.id, agent.type, agent.number " .
            "HAVING logintime > 0";
     $stmt = $pDB->prepare($sql);
     $stmt->execute(array(

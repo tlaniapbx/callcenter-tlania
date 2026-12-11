@@ -70,7 +70,7 @@ class paloSantoReportsBreak
                                 ON (agent.id = audit.id_agent AND break.id = audit.id_break 
                                     AND audit.datetime_init >= ? AND audit.datetime_init <= ?)
                             WHERE agent.estatus = "A"
-                            GROUP BY agent.id, audit.id_break
+                            GROUP BY agent.id, audit.id_break, agent.number, agent.name, break.name
                             LEER_SUMARIO_BREAK;
         
         $recordset = $this->_DB->fetchTable($sPeticionSQL, TRUE, array($fecha_init.' 00:00:00', $fecha_end.' 23:59:59'));
