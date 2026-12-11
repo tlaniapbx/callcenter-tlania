@@ -35,6 +35,15 @@
  * must log the agent off (QueueRemove / Hangup through a recording AMI stub);
  * any other status must not.
  *
+ * For the agent and queue member events (AgentLogin, AgentLogoff,
+ * AgentCalled, AgentConnect, AgentComplete, AgentDump, QueueMemberStatus,
+ * QueueMemberPause, QueueMemberAdded, QueueMemberRemoved), every capture is
+ * also dispatched through the real AMIClientConn handler table (filled from
+ * the registration code as written, so the name case is proven) and replayed
+ * through the real handler with DEBUG on and a logged-in agent 9901; any
+ * $params key the handler reads that Asterisk 24 does not send is an
+ * "Undefined array key" failure. See check_agent_queue_replay().
+ *
  * Exit code: 0 when every check passes, 1 otherwise. One PASS/FAIL line is
  * printed per audited event type. Any PHP notice, warning or deprecation is
  * turned into a failure.
@@ -177,20 +186,29 @@ function parse_fixture_file($path)
     return $packets;
 }
 
-/* Event name (lowercase) -> handler method, read from the registration code
- * of AMIEventProcess (the foreach list of msg_<Event> handlers plus the
- * explicit add_event_handler() aliases such as DialBegin -> msg_Dial). */
+/* Registration code of AMIEventProcess (the foreach list of msg_<Event>
+ * handlers plus the explicit add_event_handler() aliases such as DialBegin
+ * -> msg_Dial), as a list of array(event name as written, handler method),
+ * in registration order. */
+function registration_list($source)
+{
+    $list = array();
+    $regs = NULL;
+    if (preg_match('/foreach\s*\(\s*array\(\s*(\'Newchannel\'.*?)\)\s*as\s*\$k\s*\)\s*\$astman->add_event_handler/s', $source, $regs)) {
+        $names = preg_replace('#/\*.*?\*/#s', '', $regs[1]);
+        preg_match_all("/'(\w+)'/", $names, $m);
+        foreach ($m[1] as $ev) $list[] = array($ev, 'msg_'.$ev);
+    }
+    preg_match_all('/add_event_handler\(\s*\'(\w+)\'\s*,\s*array\(\s*\$this\s*,\s*["\'](msg_\w+)["\']\s*\)\s*\)/', $source, $m, PREG_SET_ORDER);
+    foreach ($m as $r) $list[] = array($r[1], $r[2]);
+    return $list;
+}
+
+/* Event name (lowercase) -> handler method. */
 function registered_handlers($source)
 {
     $map = array();
-    $regs = NULL;
-    if (preg_match('/foreach\s*\(\s*array\(\s*(\'Newchannel\'.*?)\)\s*as\s*\$k\s*\)\s*\$astman->add_event_handler/s', $source, $regs)) {
-        $list = preg_replace('#/\*.*?\*/#s', '', $regs[1]);
-        preg_match_all("/'(\w+)'/", $list, $names);
-        foreach ($names[1] as $ev) $map[strtolower($ev)] = 'msg_'.$ev;
-    }
-    preg_match_all('/add_event_handler\(\s*\'(\w+)\'\s*,\s*array\(\s*\$this\s*,\s*["\'](msg_\w+)["\']\s*\)\s*\)/', $source, $m, PREG_SET_ORDER);
-    foreach ($m as $r) $map[strtolower($r[1])] = $r[2];
+    foreach (registration_list($source) as $r) $map[strtolower($r[0])] = $r[1];
     return $map;
 }
 
@@ -295,6 +313,12 @@ class FixtureTestAMI
     // async<Action>($callback, $callbackParams, ...actionArgs)
     function __call($method, $args) { $this->calls[] = array($method, array_slice($args, 2)); }
 }
+/* Pipe to the other dialer processes: records msg_<Process>_<message> calls */
+class FixtureTestTuberia
+{
+    public $calls = array();
+    function __call($method, $args) { $this->calls[] = $method; }
+}
 
 function check_pjsip_peerstatus($repoRoot, $events)
 {
@@ -385,6 +409,207 @@ function check_pjsip_peerstatus($repoRoot, $events)
     }
 }
 check_pjsip_peerstatus($repoRoot, $events);
+
+/* Agent (app_agent_pool) and queue member events: every Asterisk 24 capture
+ * is (a) dispatched through the real AMIClientConn handler table, filled from
+ * the AMIEventProcess registration code exactly as written (the table and the
+ * dispatcher both lowercase the name, so 'Agentlogin' receives 'AgentLogin'),
+ * and (b) replayed through the real AMIEventProcess handler, with DEBUG on,
+ * a QueueShadow that knows the queue and member, and a static agent 9901 in
+ * the state the event expects. A $params key the handler reads that the
+ * packet lacks raises "Undefined array key", which fails the test; the
+ * observable effect of each event (session state, shadow member fields) is
+ * checked too, and a QueueShadow "not found" warning is a failure.
+ *
+ * The capture context is cc-ami-capture, not agents (the installer's
+ * [agents] context is not generated on Tlania yet, see the fixture README),
+ * so Local/<n>@cc-ami-capture member values are rewritten to the dialer's
+ * Local/<n>@agents (AsteriskCompat::getAgentQueueInterface()) before the
+ * replay. Only values change; the keys are the captured ones. */
+function check_agent_queue_replay($repoRoot, $events, $source)
+{
+    $dir = $repoRoot.'/setup/dialer_process/dialer/';
+    foreach (array('MultiplexConn', 'AMIClientConn', 'QueueShadow', 'AsteriskCompat') as $c)
+        require_once $dir.$c.'.class.php';
+    if (!defined('AST_DEVICE_NOTINQUEUE')) require_once $dir.'Predictor.class.php';
+
+    // (a) the real dispatcher, with recording callbacks
+    $rc = new ReflectionClass('AMIClientConn');
+    $conn = $rc->newInstanceWithoutConstructor();
+    $dispatched = array();
+    $asWritten = array();
+    foreach (registration_list($source) as $reg) {
+        $h = $reg[1];
+        $asWritten[$h] = $reg[0];
+        $conn->add_event_handler($reg[0], function ($e, $p) use (&$dispatched, $h) {
+            $dispatched[] = $h;
+        });
+    }
+    $processEvent = $rc->getMethod('process_event');
+
+    $q = function ($shadow) {
+        $r = new ReflectionProperty('QueueShadow', '_queues');
+        return $r->getValue($shadow);
+    };
+    $toDialer = function ($v) {
+        return preg_replace('#^Local/(\d+)@cc-ami-capture$#', 'Local/$1@agents', $v);
+    };
+    $paused = function ($v) { return ($v != 0); };
+
+    /* event => array(handler, agent state before the event, member seeded in
+     * the shadow before the event, check(packet, shadow queues, agent,
+     * tuberia calls, is agent 9901) returning a list of errors) */
+    $replay = array(
+        'AgentLogin' => array('msg_Agentlogin', 'logging', TRUE,
+            function ($p, $qs, $a, $calls, $mine) {
+                $e = array();
+                if ($a->estado_consola !== 'logged-in') $e[] = 'agent not logged in: '.$a->estado_consola;
+                if ($a->login_channel !== $p['Channel']) $e[] = 'login channel '.var_export($a->login_channel, TRUE).' is not Channel '.$p['Channel'];
+                if (!in_array('msg_SQLWorkerProcess_AgentLogin', $calls)) $e[] = 'no AgentLogin sent to SQLWorkerProcess';
+                return $e;
+            }),
+        'AgentLogoff' => array('msg_Agentlogoff', 'logged-in', TRUE,
+            function ($p, $qs, $a, $calls, $mine) {
+                $e = array();
+                if ($a->estado_consola !== 'logged-out') $e[] = 'agent not logged out: '.$a->estado_consola;
+                if (!in_array('msg_SQLWorkerProcess_AgentLogoff', $calls)) $e[] = 'no AgentLogoff sent to SQLWorkerProcess';
+                return $e;
+            }),
+        'AgentCalled' => array('msg_AgentCalled', 'logged-in', TRUE,
+            function ($p, $qs, $a, $calls, $mine) {
+                return $qs[$p['Queue']]['eventwhencalled'] ? array() : array('eventwhencalled not set');
+            }),
+        'AgentConnect' => array('msg_AgentConnect', 'logged-in', TRUE,
+            function ($p, $qs, $a, $calls, $mine) use ($toDialer) {
+                $m = $qs[$p['Queue']]['members'][$toDialer($p['Interface'])];
+                return ($m['LinkStart'] === $p['local_timestamp_received']) ? array() : array('member LinkStart not set');
+            }),
+        'AgentComplete' => array('msg_AgentComplete', 'logged-in', TRUE,
+            function ($p, $qs, $a, $calls, $mine) use ($toDialer) {
+                $m = $qs[$p['Queue']]['members'][$toDialer($p['Interface'])];
+                return is_null($m['LinkStart']) ? array() : array('member LinkStart not cleared');
+            }),
+        'AgentDump' => array('msg_AgentDump', 'logged-in', TRUE,
+            function ($p, $qs, $a, $calls, $mine) {
+                return $qs[$p['Queue']]['eventwhencalled'] ? array() : array('eventwhencalled not set');
+            }),
+        'QueueMemberStatus' => array('msg_QueueMemberStatus', 'logged-in', TRUE,
+            function ($p, $qs, $a, $calls, $mine) use ($toDialer, $paused) {
+                $e = array();
+                $m = $qs[$p['Queue']]['members'][$toDialer($p['Interface'])];
+                if ($m['Status'] !== $p['Status']) $e[] = 'member Status not updated';
+                if ($m['Paused'] !== $paused($p['Paused'])) $e[] = 'member Paused not updated';
+                if (!$qs[$p['Queue']]['eventmemberstatus']) $e[] = 'eventmemberstatus not set';
+                if ($mine && $a->estadoEnCola($p['Queue']) != $p['Status']) $e[] = 'agent queue status not updated';
+                return $e;
+            }),
+        'QueueMemberPause' => array('msg_QueueMemberPaused', 'logged-in', TRUE,
+            function ($p, $qs, $a, $calls, $mine) use ($toDialer, $paused) {
+                $m = $qs[$p['Queue']]['members'][$toDialer($p['Interface'])];
+                return ($m['Paused'] === $paused($p['Paused'])) ? array() : array('member Paused not updated');
+            }),
+        'QueueMemberAdded' => array('msg_QueueMemberAdded', 'logged-in', FALSE,
+            function ($p, $qs, $a, $calls, $mine) use ($toDialer, $paused) {
+                $e = array();
+                $i = $toDialer($p['Interface']);
+                if (!isset($qs[$p['Queue']]['members'][$i])) return array("member $i not added");
+                $m = $qs[$p['Queue']]['members'][$i];
+                if ($m['Status'] !== $p['Status'] || $m['Paused'] !== $paused($p['Paused'])) $e[] = 'member Status/Paused not stored';
+                if ($mine && $a->estadoEnCola($p['Queue']) != $p['Status']) $e[] = 'agent queue status not updated';
+                return $e;
+            }),
+        'QueueMemberRemoved' => array('msg_QueueMemberRemoved', 'logged-in', TRUE,
+            function ($p, $qs, $a, $calls, $mine) use ($toDialer) {
+                $e = array();
+                if (isset($qs[$p['Queue']]['members'][$toDialer($p['Interface'])])) $e[] = 'member not removed';
+                if ($mine && $a->estadoEnCola($p['Queue']) != AST_DEVICE_NOTINQUEUE) $e[] = 'agent still in queue';
+                return $e;
+            }),
+    );
+
+    foreach ($replay as $evName => $spec) {
+        list($handler, $agentState, $seedMember, $check) = $spec;
+        $errors = array();
+        $all = isset($events[strtolower($evName)]) ? $events[strtolower($evName)] : array();
+        if (count($all) == 0) $errors[] = 'no fixture capture';
+        $nMine = 0;
+        foreach ($all as $c) {
+            list($file, $line, $packet) = $c;
+            $where = "$file:$line";
+            $packet['local_timestamp_received'] = microtime(TRUE);
+
+            $dispatched = array();
+            $processEvent->invoke($conn, $packet);
+            if ($dispatched !== array($handler))
+                $errors[] = "Event: {$packet['Event']} dispatched to ".json_encode($dispatched)." in $where";
+
+            foreach (array('Interface', 'Location', 'Member') as $k)
+                if (isset($packet[$k])) $packet[$k] = $toDialer($packet[$k]);
+            $sMember = isset($packet['Interface']) ? $packet['Interface'] : NULL;
+            $mine = ($sMember === 'Local/9901@agents' || (isset($packet['Agent']) && $packet['Agent'] === '9901'));
+            if ($mine) $nMine++;
+            $sQueue = isset($packet['Queue']) ? $packet['Queue'] : 'default';
+
+            $log = new FixtureTestLog();
+            $ami = new FixtureTestAMI();
+            $tuberia = new FixtureTestTuberia();
+            $lista = new ListaAgentes($tuberia, $log);
+            $a = $lista->nuevoAgente(1, '9901', 'Fixture', TRUE, 'Agent');
+            $a->iniciarLoginAgente('PJSIP/fixture');
+            $a->respuestaLoginAgente('Success', '1796984650.1', 'Local/agent@agents-00000001;2');
+            if ($agentState == 'logged-in') $a->completarLoginAgente($ami);
+            if ($seedMember) $a->asignarEstadoEnColas(array($sQueue => AST_DEVICE_NOT_INUSE));
+            $tuberia->calls = array();
+
+            $shadow = new QueueShadow($log);
+            $members = array();
+            if ($seedMember && !is_null($sMember)) {
+                $members[$sMember] = array(
+                    'removed'   => FALSE,
+                    'Status'    => '0',
+                    'Paused'    => isset($packet['Paused']) ? !$paused($packet['Paused']) : FALSE,
+                    'LinkStart' => 1.0,
+                );
+            }
+            (new ReflectionProperty('QueueShadow', '_queues'))->setValue($shadow, array($sQueue => array(
+                'removed' => FALSE, 'members' => $members, 'callers' => 0,
+                'eventmemberstatus' => FALSE, 'eventwhencalled' => FALSE)));
+
+            $r = new ReflectionClass('AMIEventProcess');
+            $proc = $r->newInstanceWithoutConstructor();
+            foreach (array('DEBUG' => TRUE, '_log' => $log, '_ami' => $ami, '_tuberia' => $tuberia,
+                '_listaAgentes' => $lista, '_queueshadow' => $shadow,
+                '_compat' => new AsteriskCompat(array(24, 0, 0))) as $k => $v)
+                $r->getProperty($k)->setValue($proc, $v);
+
+            $nFailures = $GLOBALS['failures'];
+            $proc->$handler(strtolower($packet['Event']), $packet, 'fixture', 5038);
+            if ($GLOBALS['failures'] != $nFailures) {
+                // The PHP error itself is already printed and counted
+                $errors[] = "PHP error replaying $where";
+                $GLOBALS['failures'] = $nFailures;
+            }
+            foreach ($log->lines as $s) {
+                if (strpos($s, 'no se encuentra') !== FALSE)
+                    $errors[] = "$where: ".substr($s, 0, strpos($s, ' | EN: '));
+            }
+            foreach ($check($packet, $q($shadow), $a, $tuberia->calls, $mine) as $e)
+                $errors[] = "$where: $e";
+        }
+
+        $label = "$evName replay: dispatched to $handler (registered as '".
+            (isset($asWritten[$handler]) ? $asWritten[$handler] : '?')."'), ".count($all).
+            " captures ($nMine of agent 9901) replayed with DEBUG on";
+        if (count($errors) == 0) {
+            echo "PASS $label\n";
+        } else {
+            echo "FAIL $label\n";
+            foreach (array_slice(array_values(array_unique($errors)), 0, 5) as $e) echo "  $e\n";
+            $GLOBALS['failures']++;
+        }
+    }
+}
+check_agent_queue_replay($repoRoot, $events, $source);
 
 foreach ($notCaptured as $evName => $why) {
     $n = isset($events[strtolower($evName)]) ? count($events[strtolower($evName)]) : 0;
