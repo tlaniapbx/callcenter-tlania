@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Tlania Call Center installer (Debian 13 / Tlania PBX).
 #
-# Port of build/5.0/install-issabel-callcenter.sh for Tlania: no dnf/rpm/Rocky
-# logic. It installs dependencies, the call_center database and its callcenter
+# Port of build/5.0/install-issabel-callcenter.sh for Tlania: apt and dpkg only,
+# no Rocky package logic. It installs dependencies, the call_center database and its callcenter
 # user, the dialer under /opt/tlania/dialer, the ECCP TLS certificate, the
 # tlania-dialer systemd unit, the web modules under /var/www/html/modules,
 # the Call Center menu and the Apache snippet that serves the agent console
@@ -10,8 +10,15 @@
 # the web module log directory /var/log/callcenter-module and the logrotate
 # rules for the dialer and web module logs.
 #
-# Run with --help for usage. Safe to run again: an existing database, database
-# user, password and certificate are kept.
+# Run with --help for usage. Running it again on an installed system is the
+# update path: it installs the new code and restarts the dialer, and keeps the
+# database, the database user and its password, the certificate, the menu
+# entries and the Asterisk configuration blocks (no duplicates).
+#
+# The asterisk user's login shell is not changed. The Issabel installer set it
+# to /bin/bash because its init script started the dialer through
+# 'su asterisk'. Here systemd starts the dialer with User=asterisk and
+# runuser is only used with an explicit command, so no login shell is needed.
 set -euo pipefail
 
 PROG="$(basename "$0")"
@@ -49,7 +56,7 @@ DB_NAME=call_center
 DB_USER=callcenter
 SUPPORTED_ASTERISK_MAJORS="22 24"
 PHP_BIN=/usr/bin/php8.4
-APT_DEPS="php8.4-mysql php8.4-mbstring php8.4-xml openssl"
+APT_DEPS="php8.4-cli php8.4-mysql php8.4-mbstring php8.4-xml openssl"
 
 LOCAL_INSTALL=false
 DRY_RUN=false
@@ -69,8 +76,26 @@ Options:
                 services or log file).
   -h, --help    Show this help and exit.
 
-Requires root, Debian, Asterisk (majors: ${SUPPORTED_ASTERISK_MAJORS}) and php8.4-cli. Missing
-packages among: ${APT_DEPS} are installed with apt-get.
+Requires root, Debian, Asterisk (majors: ${SUPPORTED_ASTERISK_MAJORS}), MariaDB and the Tlania
+framework. Missing packages among: ${APT_DEPS}
+are installed with apt-get (--dry-run prints the apt-get line instead).
+
+Update: run the same command again from the new checkout. A second run is an
+update and is safe to repeat:
+  - the database, its data and schema, the ${DB_USER}@localhost user and the
+    password in ${DB_CONF} are kept (no credential reset);
+  - the dialer files, dialerd.conf, the systemd unit, the helper, the web
+    modules and the staged menu files are replaced with the new release;
+  - the menu entries are updated in place, and the Asterisk include line,
+    dialplan contexts and callcenter_hold parking lot are rewritten as one
+    block each: no duplicate rows, include lines or parking entries;
+  - the ECCP certificate, the Apache snippet and the logrotate rules are
+    kept when unchanged;
+  - ${UNIT_NAME} is restarted, so it runs the new code.
+
+The asterisk user's login shell is not changed: systemd starts the dialer
+with User=asterisk, so no login shell is needed (the Issabel installer set
+it to /bin/bash for its 'su asterisk' init script).
 
 What it installs (dialer path):
   - database ${DB_NAME} (schema from setup/call_center.sql, loaded only into
@@ -263,11 +288,6 @@ case " $SUPPORTED_ASTERISK_MAJORS " in
     *) die "Asterisk $AST_VERSION is not supported (supported majors: ${SUPPORTED_ASTERISK_MAJORS}); nothing was changed" ;;
 esac
 
-# PHP CLI
-pkg_installed php8.4-cli || die "php8.4-cli is not installed"
-[ -x "$PHP_BIN" ] || die "$PHP_BIN not found"
-info "PHP: $("$PHP_BIN" -r 'echo PHP_VERSION;')"
-
 # MariaDB client and server
 command -v mariadb >/dev/null 2>&1 || die "mariadb client not found"
 systemctl is-active --quiet mariadb.service || die "mariadb.service is not active"
@@ -312,11 +332,29 @@ if [ -n "$MISSING_DEPS" ]; then
     else
         info "Installing missing packages:$MISSING_DEPS"
         export DEBIAN_FRONTEND=noninteractive
+        # A stale package index makes apt-get fail to fetch: refresh it once.
         # shellcheck disable=SC2086
-        apt-get install -y --no-install-recommends $MISSING_DEPS
+        if ! apt-get install -y --no-install-recommends $MISSING_DEPS; then
+            info "apt-get install failed: running apt-get update and retrying"
+            apt-get update
+            # shellcheck disable=SC2086
+            apt-get install -y --no-install-recommends $MISSING_DEPS
+        fi
+        for p in $MISSING_DEPS; do
+            pkg_installed "$p" || die "package $p is still not installed after apt-get"
+        done
     fi
 else
     info "Dependencies already installed: $APT_DEPS"
+fi
+
+# PHP CLI (php8.4-cli runs the dialer and setup/installer.php)
+if [ -x "$PHP_BIN" ]; then
+    info "PHP: $("$PHP_BIN" -r 'echo PHP_VERSION;')"
+elif [ "$DRY_RUN" = true ]; then
+    info "$PHP_BIN not found yet: php8.4-cli would be installed first"
+else
+    die "$PHP_BIN not found"
 fi
 
 # ---------------------------------------------------------------------------
