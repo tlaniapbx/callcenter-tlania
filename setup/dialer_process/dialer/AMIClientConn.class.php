@@ -988,7 +988,13 @@ class AMIClientConn extends MultiplexConn
             return FALSE;
         }
 
-        return (bool)strstr($r["data"], "removed");
+        /* Asterisk 24 answers a missing key with "Database entry could not
+         * be removed.", which also contains "removed": match the success
+         * text "Database entry removed." instead.
+         * Asterisk 24 responde a una clave inexistente con "Database entry
+         * could not be removed.", que también contiene "removed": se busca
+         * el texto de éxito "Database entry removed." en su lugar. */
+        return (bool)strstr($r["data"], "entry removed");
     }
 }
 ?>
