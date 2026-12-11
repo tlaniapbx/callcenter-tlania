@@ -435,7 +435,7 @@ function consultarTiempoBreakAgentes($datetimeStart = NULL, $datetimeEnd = NULL)
 
     try {
         $pDB = new PDO(
-            'mysql:host='.callcenter_db_login()[0].';dbname=call_center;charset=utf8',
+            'mysql:host='.callcenter_db_login()[0].';dbname=call_center;charset=utf8mb4',
             callcenter_db_login()[1], callcenter_db_login()[2]
         );
         $pDB->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -499,7 +499,7 @@ function consultarTiempoHoldAgentes($datetimeStart = NULL, $datetimeEnd = NULL)
 
     try {
         $pDB = new PDO(
-            'mysql:host='.callcenter_db_login()[0].';dbname=call_center;charset=utf8',
+            'mysql:host='.callcenter_db_login()[0].';dbname=call_center;charset=utf8mb4',
             callcenter_db_login()[1], callcenter_db_login()[2]
         );
         $pDB->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -556,7 +556,7 @@ function consultarTiempoLoginAgentes($datetimeStart = NULL, $datetimeEnd = NULL)
 
     try {
         $pDB = new PDO(
-            'mysql:host='.callcenter_db_login()[0].';dbname=call_center;charset=utf8',
+            'mysql:host='.callcenter_db_login()[0].';dbname=call_center;charset=utf8mb4',
             callcenter_db_login()[1], callcenter_db_login()[2]
         );
         $pDB->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -612,7 +612,7 @@ function consultarLlamadasAgentes($datetimeStart = NULL, $datetimeEnd = NULL)
 
     try {
         $pDB = new PDO(
-            'mysql:host='.callcenter_db_login()[0].';dbname=call_center;charset=utf8',
+            'mysql:host='.callcenter_db_login()[0].';dbname=call_center;charset=utf8mb4',
             callcenter_db_login()[1], callcenter_db_login()[2]
         );
         $pDB->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);

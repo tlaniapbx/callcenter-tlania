@@ -2455,7 +2455,7 @@ function agentConsole_consultarTiempoBreakAgentes($datetimeStart = NULL, $dateti
 
     try {
         $pDB = new PDO(
-            'mysql:host='.callcenter_db_login()[0].';dbname=call_center;charset=utf8',
+            'mysql:host='.callcenter_db_login()[0].';dbname=call_center;charset=utf8mb4',
             callcenter_db_login()[1], callcenter_db_login()[2]
         );
         $pDB->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -2514,7 +2514,7 @@ function agentConsole_consultarTiempoHoldAgentes($datetimeStart = NULL, $datetim
 
     try {
         $pDB = new PDO(
-            'mysql:host='.callcenter_db_login()[0].';dbname=call_center;charset=utf8',
+            'mysql:host='.callcenter_db_login()[0].';dbname=call_center;charset=utf8mb4',
             callcenter_db_login()[1], callcenter_db_login()[2]
         );
         $pDB->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -2568,7 +2568,7 @@ function agentConsole_consultarTiempoLoginAgentes($datetimeStart = NULL, $dateti
 
     try {
         $pDB = new PDO(
-            'mysql:host='.callcenter_db_login()[0].';dbname=call_center;charset=utf8',
+            'mysql:host='.callcenter_db_login()[0].';dbname=call_center;charset=utf8mb4',
             callcenter_db_login()[1], callcenter_db_login()[2]
         );
         $pDB->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
