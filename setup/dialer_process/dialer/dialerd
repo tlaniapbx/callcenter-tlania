@@ -25,8 +25,8 @@
 declare(ticks=8);
 ini_set('memory_limit', -1);        // Permitir al programa usar toda la memoria que necesite
                                     // Allow program to use all needed memory
-ini_set('display_errors', 0);       // Impedir que los errores de STDERR se copien en STDOUT
-                                    // Prevent STDERR errors from being copied to STDOUT
+ini_set('display_errors', 'stderr'); // Mostrar errores en STDERR (journal con systemd), nunca en STDOUT
+                                     // Display errors on STDERR (journal under systemd), never on STDOUT
 ini_set('error_reporting', E_ALL);  // Mostrar advertencias además de errores
                                     // Show warnings in addition to errors
 
@@ -203,6 +203,8 @@ BANNEREND;
 
         $oMainLog->prefijo("ProcessMonitor");
         $oMainLog->output("PID = ".posix_getpid().", monitor started normally");
+        $oMainLog->output('PHP '.PHP_VERSION.', error_reporting = '.error_reporting().
+            (error_reporting() === E_ALL ? ' (E_ALL)' : '').', display_errors = '.ini_get('display_errors'));
 
         // Instalar manejadores de señal para demonio (SIGTERM, SIGQUIT, SIGINT, SIGHUP)
         // Install signal handlers for daemon (SIGTERM, SIGQUIT, SIGINT, SIGHUP)
@@ -532,6 +534,9 @@ function daemonErrorHandler($errno, $errmsg, $filename, $linenum, $vars = NULL)
 //        E_RECOVERABLE_ERROR  => 'Catchable Fatal Error'
 //                              'Catchable Fatal Error'
         );
+    // Respetar el operador @: en PHP 8 deja error_reporting() sin este nivel
+    // EN: Honour the @ operator: in PHP 8 it leaves this level out of error_reporting()
+    if (!(error_reporting() & $errno)) return TRUE;
     if (!is_null($goAppLog)) {
         $sTipo = isset($errortype[$errno]) ? $errortype[$errno] : "Error #$errno";
         $goAppLog->output("$sTipo: $filename line $linenum - $errmsg");
