@@ -70,13 +70,62 @@ if (!function_exists('getParameter')) {
 }
 
 /**
+ * EN: Read one key from a "key = value" configuration file under /etc.
+ * Returns NULL (without Notice/Warning) when the file is missing or
+ * unreadable, or when the key is absent.
+ *
+ * @param   string  $sArchivo   File name relative to /etc (e.g. 'tlania.conf')
+ * @param   string  $sClave     Key to read
+ * @param   string  $ruta_base  Base path for library inclusion
+ *
+ * @return  mixed   NULL if not available, or the value as a string
+ */
+if (!function_exists('callcenter_leer_clave_config')) {
+function callcenter_leer_clave_config($sArchivo, $sClave, $ruta_base='')
+{
+    if (!is_readable("/etc/$sArchivo")) return NULL;
+    require_once $ruta_base.'libs/paloSantoConfig.class.php';
+    $pConfig = new paloConfig("/etc", $sArchivo, "=", "[[:space:]]*=[[:space:]]*");
+    $listaParam = $pConfig->leer_configuracion(FALSE);
+    if (!is_array($listaParam) || !isset($listaParam[$sClave]['valor']))
+        return NULL;
+    return $listaParam[$sClave]['valor'];
+}
+}
+
+/**
+ * EN: Read the FreePBX database parameters (AMPDBENGINE, AMPDBUSER,
+ * AMPDBPASS, AMPDBHOST). Tries /etc/tlania.conf first, then
+ * /etc/amportal.conf. The first file that holds all four keys wins.
+ *
+ * @return  mixed   NULL if no file holds all keys, or an associative array
+ */
+if (!function_exists('callcenter_leer_parametros_ampdb')) {
+function callcenter_leer_parametros_ampdb($ruta_base='')
+{
+    $listaClaves = array('AMPDBENGINE', 'AMPDBUSER', 'AMPDBPASS', 'AMPDBHOST');
+    foreach (array('tlania.conf', 'amportal.conf') as $sArchivo) {
+        $param = array();
+        foreach ($listaClaves as $sClave) {
+            $sValor = callcenter_leer_clave_config($sArchivo, $sClave, $ruta_base);
+            if (is_null($sValor)) { $param = NULL; break; }
+            $param[$sClave] = $sValor;
+        }
+        if (!is_null($param)) return $param;
+    }
+    return NULL;
+}
+}
+
+/**
  * Función para obtener la clave MySQL de usuarios bien conocidos de Elastix.
  * Los usuarios conocidos hasta ahora son 'root' (sacada de /etc/issabel.conf)
  * y 'asteriskuser' (sacada de /etc/amportal.conf)
  *
  * EN: Function to obtain the MySQL password of well-known Elastix users.
- * The known users so far are 'root' (taken from /etc/issabel.conf)
- * and 'asteriskuser' (taken from /etc/amportal.conf)
+ * The known users so far are 'root' (taken from /etc/tlania.conf or
+ * /etc/issabel.conf) and 'asteriskuser' (taken from /etc/tlania.conf or
+ * /etc/amportal.conf)
  *
  * @param   string  $sNombreUsuario     Nombre de usuario para interrogar
  *                                      EN: Username to query
@@ -89,27 +138,51 @@ if (!function_exists('getParameter')) {
 if (!function_exists('obtenerClaveConocidaMySQL')) {
 function obtenerClaveConocidaMySQL($sNombreUsuario, $ruta_base='')
 {
-    require_once $ruta_base.'libs/paloSantoConfig.class.php';
     switch ($sNombreUsuario) {
     case 'root':
         // EN: Tlania keeps mysqlrootpwd in /etc/tlania.conf, Issabel in
         // /etc/issabel.conf. No hardcoded fallback password.
         foreach (array('tlania.conf', 'issabel.conf') as $sArchivo) {
-            if (!is_readable("/etc/$sArchivo")) continue;
-            $pConfig = new paloConfig("/etc", $sArchivo, "=", "[[:space:]]*=[[:space:]]*");
-            $listaParam = $pConfig->leer_configuracion(FALSE);
-            if (isset($listaParam['mysqlrootpwd']))
-                return $listaParam['mysqlrootpwd']['valor'];
+            $sClave = callcenter_leer_clave_config($sArchivo, 'mysqlrootpwd', $ruta_base);
+            if (!is_null($sClave)) return $sClave;
         }
         break;
     case 'asteriskuser':
-        $pConfig = new paloConfig("/etc", "amportal.conf", "=", "[[:space:]]*=[[:space:]]*");
-        $listaParam = $pConfig->leer_configuracion(FALSE);
-        if (isset($listaParam['AMPDBPASS']))
-            return $listaParam['AMPDBPASS']['valor'];
+        // EN: /etc/tlania.conf first, then /etc/amportal.conf.
+        foreach (array('tlania.conf', 'amportal.conf') as $sArchivo) {
+            $sClave = callcenter_leer_clave_config($sArchivo, 'AMPDBPASS', $ruta_base);
+            if (!is_null($sClave)) return $sClave;
+        }
         break;
     }
     return NULL;
+}
+}
+
+/**
+ * EN: Fallback for the framework function that returns the AMI password of
+ * the 'admin' user. The Tlania framework (libs/misc.lib.php) defines its own
+ * version, which wins when loaded first. Lookup order: amiadminpwd in
+ * /etc/tlania.conf, AMPMGRPASS in /etc/amportal.conf, amiadminpwd in
+ * /etc/issabel.conf. No hardcoded fallback password.
+ *
+ * @param   string  $ruta_base          Base path for library inclusion
+ *
+ * @return  string  AMI admin password in plaintext, or '' if not found
+ */
+if (!function_exists('obtenerClaveAMIAdmin')) {
+function obtenerClaveAMIAdmin($ruta_base='')
+{
+    $listaFuentes = array(
+        array('tlania.conf',   'amiadminpwd'),
+        array('amportal.conf', 'AMPMGRPASS'),
+        array('issabel.conf',  'amiadminpwd'),
+    );
+    foreach ($listaFuentes as $tupla) {
+        $sClave = callcenter_leer_clave_config($tupla[0], $tupla[1], $ruta_base);
+        if (!is_null($sClave) && $sClave !== '') return $sClave;
+    }
+    return '';
 }
 }
 
@@ -120,7 +193,7 @@ function obtenerClaveConocidaMySQL($sNombreUsuario, $ruta_base='')
  *
  * EN: Function to build a DSN to connect to various databases frequently used
  * in Issabel. For each recognized database, the password is searched in
- * /etc/issabel.conf or /etc/amportal.conf as appropriate.
+ * /etc/tlania.conf, /etc/issabel.conf or /etc/amportal.conf as appropriate.
  *
  * @param   string  $sNombreUsuario     Nombre de usuario para interrogar
  *                                      EN: Username to query
@@ -130,24 +203,25 @@ function obtenerClaveConocidaMySQL($sNombreUsuario, $ruta_base='')
  *                                      EN: Base path for library inclusion
  *
  * @return  mixed   NULL si no se reconoce usuario, o el DNS con clave resuelta
- *                  EN: NULL if user is not recognized, or the DSN with resolved password
+ *                  EN: NULL if user is not recognized or its credentials are
+ *                  not available, or the DSN with resolved password
  */
 if (!function_exists('generarDSNSistema')) {
 function generarDSNSistema($sNombreUsuario, $sNombreDB, $ruta_base='')
 {
-    require_once $ruta_base.'libs/paloSantoConfig.class.php';
     switch ($sNombreUsuario) {
     case 'root':
         $sClave = obtenerClaveConocidaMySQL($sNombreUsuario, $ruta_base);
         if (is_null($sClave)) return NULL;
-        return 'mysql://root:'.$sClave.'@localhost/'.$sNombreDB;
+        // EN: paloDB::parseDSN() applies rawurldecode to user and password
+        return 'mysql://root:'.rawurlencode($sClave).'@localhost/'.$sNombreDB;
     case 'asteriskuser':
-        $pConfig = new paloConfig("/etc", "amportal.conf", "=", "[[:space:]]*=[[:space:]]*");
-        $listaParam = $pConfig->leer_configuracion(FALSE);
-        return $listaParam['AMPDBENGINE']['valor']."://".
-               $listaParam['AMPDBUSER']['valor']. ":".
-               $listaParam['AMPDBPASS']['valor']. "@".
-               $listaParam['AMPDBHOST']['valor']. "/".$sNombreDB;
+        $param = callcenter_leer_parametros_ampdb($ruta_base);
+        if (is_null($param)) return NULL;
+        return $param['AMPDBENGINE']."://".
+               rawurlencode($param['AMPDBUSER']). ":".
+               rawurlencode($param['AMPDBPASS']). "@".
+               $param['AMPDBHOST']. "/".$sNombreDB;
     }
     return NULL;
 }
