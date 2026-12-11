@@ -30,7 +30,7 @@ require_once 'Agente.class.php';
 
 class QueueShadow
 {
-    var $DEBUG = FALSE;
+    public $DEBUG = FALSE;
     private $_log;
 
     private $_queues = array();

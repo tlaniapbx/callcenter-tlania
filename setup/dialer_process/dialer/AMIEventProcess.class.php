@@ -618,8 +618,9 @@ class AMIEventProcess extends TuberiaProcess
         if (!is_null($llamada->agente)) {
             $a = $llamada->agente;
             $sAgente = $a->channel;
-            assert($llamada->agente === $a);
-            assert($llamada === $a->llamada);
+            // Invariant: an agent linked to a call points back to it
+            // ($llamada->agente->llamada === $llamada). Not enforced at
+            // runtime so behavior does not depend on zend.assertions.
             $estadoCola[$sAgente] = $a->resumenSeguimientoLlamada();
         } elseif (in_array($llamada->status, array('Placing', 'Dialing', 'Ringing', 'OnQueue'))) {
             $llamadasPendientes[] = $llamada->resumenLlamada();

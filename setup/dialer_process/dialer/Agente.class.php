@@ -149,7 +149,7 @@ class Agente
      * value in each queue. */
     private $_colas_dinamicas = array();
 
-    var $llamada_agendada = NULL;
+    public $llamada_agendada = NULL;
 
     // Timestamp de inicio de login, debe setearse a NULL al entrar a estado logged-in
     // Login start timestamp, must be set to NULL when entering logged-in state

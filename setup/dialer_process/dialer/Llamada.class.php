@@ -35,11 +35,11 @@ class Llamada
 
     // Agente que está atendiendo la llamada, o NULL para llamada sin atender
     // Agent that is attending the call, or NULL for unattended call
-    var $agente = NULL;
+    public $agente = NULL;
 
     // Campaña a la que pertenece la llamada, o NULL para llamada entrante sin campaña
     // Campaign to which the call belongs, or NULL for incoming call without campaign
-    var $campania = NULL;
+    public $campania = NULL;
 
 
     // Propiedades específicas de la llamada
@@ -140,15 +140,15 @@ class Llamada
      * Local/XXXX@agents-nnnn;N which is the real channel for AMI commands. */
     private $_actualAgentChannel = NULL;
 
-    var $phone;     // Número marcado para llamada saliente o Caller-ID para llamada entrante
+    public $phone;     // Número marcado para llamada saliente o Caller-ID para llamada entrante
                     // Number dialed for outgoing call or Caller-ID for incoming call
     private $_id_current_call;   // ID del registro correspondiente en current_call[_entry]
                                 // ID of the corresponding record in current_call[_entry]
     private $_waiting_id_current_call = FALSE;  // Se pone a VERDADERO cuando se espera el id_current_call
                                                 // Set to TRUE when waiting for id_current_call
-    var $request_hold = FALSE;  // Se asigna a VERDADERO al invocar requerimiento hold, y se verifica en Unlink
-    var $atxfer_hold = FALSE;   // TRUE when hold is initiated during atxfer state - Bridge() will retrieve, not AgentRequest
-    var $transfer_pending = FALSE;  // TRUE when a blind transfer is in progress - prevents msg_Hangup from fully finalizing
+    public $request_hold = FALSE;  // Se asigna a VERDADERO al invocar requerimiento hold, y se verifica en Unlink
+    public $atxfer_hold = FALSE;   // TRUE when hold is initiated during atxfer state - Bridge() will retrieve, not AgentRequest
+    public $transfer_pending = FALSE;  // TRUE when a blind transfer is in progress - prevents msg_Hangup from fully finalizing
                                 // Set to TRUE when invoking hold request, and verified in Unlink
     private $_park_exten = NULL;// Extensión de lote de parqueo de llamada enviada a hold
                                 // Extension of parking lot for call sent to hold
@@ -159,25 +159,25 @@ class Llamada
                                                     // Start of Originate in CampaignProcess
     private $_timestamp_originateend = NULL;     // Recepción de OriginateResponse
                                                     // Reception of OriginateResponse
-    var $timestamp_enterqueue = NULL;       // Recepción de Join
+    public $timestamp_enterqueue = NULL;       // Recepción de Join
                                             // Reception of Join
-    var $timestamp_link = NULL;             // Recepción de primer Link
+    public $timestamp_link = NULL;             // Recepción de primer Link
                                             // Reception of first Link
-    var $timestamp_hangup = NULL;           // Recepción de Hangup
+    public $timestamp_hangup = NULL;           // Recepción de Hangup
                                             // Reception of Hangup
 
     // Lista de canales auxiliares asociados a la llamada.
     // List of auxiliary channels associated with the call.
-    var $AuxChannels = array();
+    public $AuxChannels = array();
 
     // ID de la cola de campaña entrante. Sólo para llamadas entrantes
     // ID of the incoming campaign queue. Only for incoming calls
-    var $id_queue_call_entry = NULL;
+    public $id_queue_call_entry = NULL;
 
     private $_queuenumber = NULL;
 
     // Referencia al agente agendado
-    var $agente_agendado = NULL;
+    public $agente_agendado = NULL;
 
     // Actualizaciones pendientes en la base de datos por faltar id_llamada
     private $_actualizacionesPendientes = array();

@@ -33,28 +33,28 @@ class Campania
     private $_log;
     private $_tuberia;
 
-    var $id;                // ID en base de datos de la campaña
+    public $id;                // ID en base de datos de la campaña
                             // Campaign ID in database
-    var $name;              // Nombre de la campaña
+    public $name;              // Nombre de la campaña
                             // Campaign name
-    var $queue;             // Número de la cola que recibe las llamadas
+    public $queue;             // Número de la cola que recibe las llamadas
                             // Number of the queue that receives calls
-    var $datetime_init;     // Fecha yyyy-mm-dd del inicio de vigencia de campaña
+    public $datetime_init;     // Fecha yyyy-mm-dd del inicio de vigencia de campaña
                             // Date yyyy-mm-dd of campaign validity start
-    var $datetime_end;      // Fecha yyyy-mm-dd del final de vigencia de campaña
+    public $datetime_end;      // Fecha yyyy-mm-dd del final de vigencia de campaña
                             // Date yyyy-mm-dd of campaign validity end
-    var $daytime_init;      // Hora hh:mm:ss del inicio del horario de la campaña
+    public $daytime_init;      // Hora hh:mm:ss del inicio del horario de la campaña
                             // Time hh:mm:ss of the campaign schedule start
-    var $daytime_end;       // Hora hh:mm:ss del final del horario de la campaña
+    public $daytime_end;       // Hora hh:mm:ss del final del horario de la campaña
                             // Time hh:mm:ss of the campaign schedule end
-    var $tipo_campania;     // Tipo de campaña 'outgoing' o 'incoming'
+    public $tipo_campania;     // Tipo de campaña 'outgoing' o 'incoming'
                             // Campaign type 'outgoing' or 'incoming'
 
     // Variables sólo para campañas salientes
     // Variables only for outgoing campaigns
-    var $trunk;             // Troncal a usar para la campaña, o NULL para plan marcado
+    public $trunk;             // Troncal a usar para la campaña, o NULL para plan marcado
                             // Trunk to use for campaign, or NULL for dialing plan
-    var $context;           // Contexto para marcado de la campaña
+    public $context;           // Contexto para marcado de la campaña
                             // Context for campaign dialing
     private $_num_completadas;   // Número de llamadas completadas
                                     // Number of completed calls
@@ -71,7 +71,7 @@ class Campania
 
     // Variables sólo para campañas entrantes
     // Variables only for incoming campaigns
-    var $id_queue_call_entry;   // ID de la cola registrada como entrante
+    public $id_queue_call_entry;   // ID de la cola registrada como entrante
                                 // ID of the queue registered as incoming
 
     function __construct($tuberia, $log)

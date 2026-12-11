@@ -45,7 +45,7 @@ class Predictor
                                             // Information of examined queues
     private $_tmp_actionid = NULL;
     private $_enum_complete = TRUE;
-    var $timestamp_examen = 0;
+    public $timestamp_examen = 0;
 
     function __construct($astman, $oLogger)
     {
