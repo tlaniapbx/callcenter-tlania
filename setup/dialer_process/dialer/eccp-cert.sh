@@ -21,8 +21,9 @@
 #   eccp-cert.sh remove              # delete cert+key
 #
 # Environment:
-#   ECCP_CERT_MODE=generate|generate-san|copy
-#     generate      (default) dedicated self-signed ECDSA P-256, no SAN.
+#   ECCP_CERT_MODE=generate|generate-san|copy|reuse-tlania
+#     generate      (default on Issabel) dedicated self-signed ECDSA P-256, no
+#                   SAN.
 #                   Reachable by any name or IP; pin the fingerprint for MITM
 #                   protection.
 #     generate-san  same, but with SANs for localhost, this host's names and
@@ -33,31 +34,71 @@
 #                   client do standard CA + hostname verification. Note the
 #                   fingerprint changes on every renewal, so pinned clients must
 #                   be updated - see `renew`.
-#   ECCP_SRC_CERT / ECCP_SRC_KEY     source paths for copy/renew (default: the
-#                                    Issabel/Apache certificate below)
+#     reuse-tlania  (default on Tlania) reuse the Tlania web certificate: the
+#                   SSLCertificateFile/SSLCertificateKeyFile of the Apache site
+#                   tlania-ssl.conf, else /etc/ssl/tlania/tlania.{crt,key}.
+#                   Used only when both are readable, parse, the certificate
+#                   has not expired and the key matches the certificate
+#                   (same public key); otherwise it falls back to
+#                   generate-san without failing.
+#   ECCP_SRC_CERT / ECCP_SRC_KEY     source paths for copy/reuse-tlania/renew
+#                                    (default: the Tlania web certificate on
+#                                    Tlania, else the Issabel/Apache
+#                                    certificate below)
 #   ECCP_CERT_DIR                    certificate directory (default:
 #                                    /etc/tlania/dialer on Tlania, detected by
 #                                    /etc/tlania.conf, else /etc/issabel/dialer)
 #   ECCP_DIALER_UNIT                 systemd unit restarted by `renew`
 #                                    (default: tlania-dialer on Tlania, else
 #                                    issabeldialer)
+#
+# The dialer loads the certificate and the key from two files (dialerd.conf
+# [eccp] tls_cert / tls_key): eccp.pem and eccp.key in the certificate
+# directory. On Issabel both are owned by asterisk (0444 / 0400). On Tlania
+# both are root:asterisk 0640 in a root:asterisk 0750 directory, so the key is
+# never world-readable and the dialer (asterisk) can only read it.
+
+# Apache site of the Tlania web interface and its stock certificate paths.
+TLANIA_SSL_SITE="/etc/apache2/sites-enabled/tlania-ssl.conf"
+TLANIA_WEB_CERT="/etc/ssl/tlania/tlania.crt"
+TLANIA_WEB_KEY="/etc/ssl/tlania/tlania.key"
+
+# Print the value of an Apache directive (first uncommented occurrence).
+apache_directive() {
+    [ -r "$2" ] || return 0
+    awk -v d="$1" 'tolower($1) == tolower(d) { gsub(/"/, "", $2); print $2; exit }' "$2"
+}
 
 if [ -f /etc/tlania.conf ]; then
+    IS_TLANIA=true
     DEFAULT_CERT_DIR="/etc/tlania/dialer"
     DEFAULT_DIALER_UNIT="tlania-dialer"
+    DEFAULT_CERT_MODE="reuse-tlania"
+    DEFAULT_SRC_CERT="$(apache_directive SSLCertificateFile "$TLANIA_SSL_SITE")"
+    DEFAULT_SRC_KEY="$(apache_directive SSLCertificateKeyFile "$TLANIA_SSL_SITE")"
+    if [ -z "$DEFAULT_SRC_CERT" ] || [ -z "$DEFAULT_SRC_KEY" ]; then
+        DEFAULT_SRC_CERT="$TLANIA_WEB_CERT"
+        DEFAULT_SRC_KEY="$TLANIA_WEB_KEY"
+    fi
+    CERT_SUBJ="/C=--/O=Tlania/OU=CallCenter/CN=tlania-eccp"
 else
+    IS_TLANIA=false
     DEFAULT_CERT_DIR="/etc/issabel/dialer"
     DEFAULT_DIALER_UNIT="issabeldialer"
+    DEFAULT_CERT_MODE="generate"
+    DEFAULT_SRC_CERT="/etc/pki/tls/certs/localhost.crt"
+    DEFAULT_SRC_KEY="/etc/pki/tls/private/localhost.key"
+    CERT_SUBJ="/C=--/O=Issabel/OU=CallCenter/CN=issabel-eccp"
 fi
 CERT_DIR="${ECCP_CERT_DIR:-$DEFAULT_CERT_DIR}"
 DIALER_UNIT="${ECCP_DIALER_UNIT:-$DEFAULT_DIALER_UNIT}"
 CERT_FILE="$CERT_DIR/eccp.pem"
 KEY_FILE="$CERT_DIR/eccp.key"
 
-SRC_CERT="${ECCP_SRC_CERT:-/etc/pki/tls/certs/localhost.crt}"
-SRC_KEY="${ECCP_SRC_KEY:-/etc/pki/tls/private/localhost.key}"
+SRC_CERT="${ECCP_SRC_CERT:-$DEFAULT_SRC_CERT}"
+SRC_KEY="${ECCP_SRC_KEY:-$DEFAULT_SRC_KEY}"
 
-CERT_MODE="${ECCP_CERT_MODE:-generate}"
+CERT_MODE="${ECCP_CERT_MODE:-$DEFAULT_CERT_MODE}"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -99,9 +140,48 @@ generate_selfsigned() {
     [ "$CERT_MODE" = "generate-san" ] && sanopt="-addext subjectAltName=$(build_san)"
     openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 \
         -sha256 -nodes -days 3650 \
-        -subj "/C=--/O=Issabel/OU=CallCenter/CN=issabel-eccp" \
+        -subj "$CERT_SUBJ" \
         $sanopt \
         -keyout "$KEY_FILE" -out "$CERT_FILE" >/dev/null 2>&1
+}
+
+# True when the source certificate and key are readable, parse, the
+# certificate has not expired and the key belongs to it (same public key).
+# Only hashes of public keys are compared; nothing from the key is printed. An
+# encrypted key fails here instead of prompting for a passphrase.
+source_pair_usable() {
+    [ -r "$SRC_CERT" ] && [ -r "$SRC_KEY" ] || return 1
+    command -v openssl >/dev/null 2>&1 || return 1
+    openssl x509 -in "$SRC_CERT" -noout -checkend 0 >/dev/null 2>&1 || return 1
+    local certpub keypub
+    certpub=$(openssl x509 -in "$SRC_CERT" -noout -pubkey 2>/dev/null | sha256sum | cut -d' ' -f1)
+    keypub=$(openssl pkey -in "$SRC_KEY" -passin pass: -pubout 2>/dev/null | sha256sum | cut -d' ' -f1)
+    # sha256 of empty input: one of the commands produced nothing.
+    [ "$certpub" != "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" ] || return 1
+    [ "$certpub" = "$keypub" ]
+}
+
+# Copy the source certificate and key. The key is created 0600 (umask), so it
+# is never readable by others before set_permissions runs.
+copy_source_pair() {
+    rm -f "$KEY_FILE.tmp"
+    ( umask 077 && /bin/cp -f "$SRC_KEY" "$KEY_FILE.tmp" ) || return 1
+    /bin/cp -f "$SRC_CERT" "$CERT_FILE" || { rm -f "$KEY_FILE.tmp"; return 1; }
+    /bin/mv -f "$KEY_FILE.tmp" "$KEY_FILE"
+}
+
+# Ownership and modes the dialer (asterisk) needs, see the header.
+set_permissions() {
+    if [ "$IS_TLANIA" = true ]; then
+        chown root:asterisk "$CERT_DIR" "$CERT_FILE" "$KEY_FILE" || return 1
+        chmod 0750 "$CERT_DIR"
+        chmod 0640 "$CERT_FILE" "$KEY_FILE"
+    else
+        chown asterisk:asterisk "$CERT_DIR" "$CERT_FILE" "$KEY_FILE" || return 1
+        chmod 0750 "$CERT_DIR"
+        chmod 0444 "$CERT_FILE"
+        chmod 0400 "$KEY_FILE"
+    fi
 }
 
 do_install() {
@@ -116,13 +196,25 @@ do_install() {
     mkdir -p "$CERT_DIR" || return 1
 
     local mode="$CERT_MODE"
+    if [ "$mode" = "reuse-tlania" ]; then
+        if source_pair_usable; then
+            mode="copy"
+        else
+            echo -e "${YELLOW}Tlania web certificate $SRC_CERT / $SRC_KEY missing, unreadable, expired or not matching - generating a dedicated one with SANs instead${NC}"
+            CERT_MODE="generate-san"
+            mode="generate"
+        fi
+    fi
     if [ "$mode" = "generate-san" ]; then mode="generate"; fi
     if [ "$mode" = "copy" ] && { [ ! -r "$SRC_CERT" ] || [ ! -r "$SRC_KEY" ]; }; then
         echo -e "${YELLOW}Issabel certificate not found at $SRC_CERT - generating a dedicated one instead${NC}"
         mode="generate"
     fi
 
-    if [ "$mode" = "copy" ]; then
+    if [ "$mode" = "copy" ] && [ "$CERT_MODE" = "reuse-tlania" ]; then
+        copy_source_pair || return 1
+        echo "Reused the Tlania web certificate $SRC_CERT for ECCP use"
+    elif [ "$mode" = "copy" ]; then
         /bin/cp -f "$SRC_CERT" "$CERT_FILE" || return 1
         /bin/cp -f "$SRC_KEY"  "$KEY_FILE"  || return 1
         echo "Copied Issabel certificate for ECCP use"
@@ -139,10 +231,7 @@ do_install() {
         fi
     fi
 
-    chown asterisk:asterisk "$CERT_DIR" "$CERT_FILE" "$KEY_FILE" || return 1
-    chmod 0750 "$CERT_DIR"
-    chmod 0444 "$CERT_FILE"
-    chmod 0400 "$KEY_FILE"
+    set_permissions || return 1
 
     # The dialer runs as asterisk - prove it can actually read the key, since a
     # TLS-only listener that cannot load its key refuses to start.
@@ -181,8 +270,7 @@ do_renew() {
     mkdir -p "$CERT_DIR" || return 1
     /bin/cp -f "$SRC_CERT" "$CERT_FILE" || return 1
     /bin/cp -f "$SRC_KEY"  "$KEY_FILE"  || return 1
-    chown asterisk:asterisk "$CERT_DIR" "$CERT_FILE" "$KEY_FILE" || return 1
-    chmod 0750 "$CERT_DIR"; chmod 0444 "$CERT_FILE"; chmod 0400 "$KEY_FILE"
+    set_permissions || return 1
 
     if ! su -s /bin/bash asterisk -c "test -r '$KEY_FILE'" 2>/dev/null; then
         echo -e "${RED}Error: $KEY_FILE is not readable by the asterisk user${NC}"

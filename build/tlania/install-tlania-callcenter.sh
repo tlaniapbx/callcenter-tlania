@@ -78,7 +78,13 @@ What it installs (dialer path):
     stored in ${DB_CONF} (root:asterisk 0640);
   - the dialer in ${DIALER_DIR} (asterisk:asterisk) with a generated
     dialerd.conf (database and AMI credentials, ECCP certificate paths);
-  - a self-signed ECCP TLS certificate ${ECCP_CERT} if none exists;
+  - the ECCP TLS certificate ${ECCP_CERT} and key ${ECCP_KEY}
+    (root:asterisk 0640) if none exist: eccp-cert.sh mode reuse-tlania
+    copies the Tlania web certificate (SSLCertificateFile/KeyFile of the
+    Apache site tlania-ssl.conf, else /etc/ssl/tlania/tlania.{crt,key})
+    when it is readable, not expired and matches its key, else generates
+    a self-signed ECDSA certificate with SANs for localhost and this
+    host's names and IPs. An existing certificate is kept;
   - Asterisk app_agent_pool loaded: the 'noload => app_agent_pool.so' line
     of /etc/asterisk/modules.conf commented out (backup next to it as
     modules.conf.callcenter-bak.<timestamp>), 'load => app_agent_pool.so'
@@ -437,14 +443,15 @@ fi
 if [ -f "$ECCP_CERT" ] && [ -f "$ECCP_KEY" ]; then
     info "ECCP certificate $ECCP_CERT exists: kept"
 elif [ "$DRY_RUN" = true ]; then
-    plan "generate a self-signed ECCP certificate with SAN in $ECCP_CERT"
+    plan "reuse the Tlania web certificate (else a self-signed one with SAN) as $ECCP_CERT"
 else
-    info "Generating the ECCP TLS certificate"
-    ECCP_CERT_DIR="$CONF_DIR" ECCP_CERT_MODE=generate-san bash "$DIALER_DIR/eccp-cert.sh" install \
+    info "Installing the ECCP TLS certificate"
+    ECCP_CERT_DIR="$CONF_DIR" ECCP_CERT_MODE=reuse-tlania bash "$DIALER_DIR/eccp-cert.sh" install \
         || die "could not install the ECCP TLS certificate"
 fi
 if [ "$DRY_RUN" != true ]; then
-    # eccp-cert.sh hands the directory to asterisk; it also holds db.conf.
+    # The directory also holds db.conf; keep it root:asterisk (older
+    # eccp-cert.sh versions handed it to asterisk).
     chown root:asterisk "$CONF_DIR"
     chmod 0750 "$CONF_DIR"
     runuser -u asterisk -- test -r "$ECCP_KEY" || die "$ECCP_KEY is not readable by asterisk"
