@@ -174,7 +174,7 @@ class PaloSantoBreaks
         if ($sNombre == '') {
             $this->errMsg = _tr("Name Break can't be empty");
         } else {
-            $recordset =& $this->_DB->fetchTable(
+            $recordset = $this->_DB->fetchTable(
                 'SELECT * FROM break WHERE name = ?', FALSE, 
                 array($sNombre));
             if (is_array($recordset) && count($recordset) > 0) 

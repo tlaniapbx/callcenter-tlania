@@ -61,8 +61,8 @@ function _moduleContent(&$smarty,$module_name)
     $fContenido = $oForm->fetchForm("$local_templates_dir/form.tpl", _tr('Load File') ,$_POST);
 
     if (isset($_POST['cargar_datos'])) {
-        $infoArchivo = $_FILES['fileCRM'];
-        if ($infoArchivo['error'] != 0) {
+        $infoArchivo = isset($_FILES['fileCRM']) ? $_FILES['fileCRM'] : NULL;
+        if (!is_array($infoArchivo) || $infoArchivo['error'] != 0) {
             $smarty->assign("mb_title", _tr('Error'));
             $smarty->assign("mb_message", _tr('Error while loading file'));
         } else {

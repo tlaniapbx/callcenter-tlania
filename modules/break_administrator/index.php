@@ -110,8 +110,8 @@ function listBreaks(&$smarty, $module_name, &$pDB, $local_templates_dir)
     } elseif (isset($_POST['deactivate']) && isset($_POST['id_break'])) {
         $r = $oBreaks->activateBreak($_POST['id_break'], 'I');
         if (!$r) {
-            $respuesta->addAssign("mb_title","innerHTML",_tr("Desactivate Error")); 
-            $respuesta->addAssign("mb_message","innerHTML",_tr("Error when desactivating the Break")); 
+            $smarty->assign("mb_title",_tr("Desactivate Error"));
+            $smarty->assign("mb_message",_tr("Error when desactivating the Break"));
         }
     }
 
@@ -146,7 +146,7 @@ function listBreaks(&$smarty, $module_name, &$pDB, $local_templates_dir)
         return array(
             "<input class=\"input\" type=\"radio\" name=\"id_break\" value=\"{$break['id']}\"/>",
             htmlentities($break['name'], ENT_COMPAT, "UTF-8"),
-            htmlentities($break['description'], ENT_COMPAT, "UTF-8").'&nbsp;',
+            htmlentities((string)$break['description'], ENT_COMPAT, "UTF-8").'&nbsp;',
             ($break['status'] == 'A') ? _tr('Active') : _tr('Inactive'),
             ($break['status'] == 'A')
                 ? "<a href=\"?menu={$param['module_name']}&amp;action=edit&amp;id_break={$break['id']}\">["._tr('Edit Break').']</a>'

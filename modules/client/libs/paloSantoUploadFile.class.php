@@ -125,9 +125,9 @@ class paloSantoUploadFile
     		$iNumLinea = 0;
     		$listaNumeros = array();
     		$clavesColumnas = array();
-    		while ($tupla = fgetcsv($hArchivo, 2048,",")) {
+    		while ($tupla = fgetcsv($hArchivo, 2048, ",", '"', "\\")) {
     			$iNumLinea++;
-    			foreach ($tupla as $k => $v) $tupla[$k] = mb_convert_encoding($tupla[$k], "UTF-8", $sEncoding);
+    			foreach ($tupla as $k => $v) $tupla[$k] = mb_convert_encoding((string)$tupla[$k], "UTF-8", $sEncoding);
                 $tupla[0] = trim($tupla[0]);
     			if (count($tupla) == 1 && trim($tupla[0]) == '') {
     				// Línea vacía
@@ -258,7 +258,7 @@ class paloSantoUploadFile
                     elseif ($atributo['CLAVE'] == 3)
                         $sApellido = $atributo['VALOR'];
                     else {
-                        $this->errMsg = _tr('Line').' '.$tuplaNumero['POSICION'].' - '._tr('Unsupported attribute').': '.$sAtributo['CLAVE'];
+                        $this->errMsg = _tr('Line').' '.$tuplaNumero['POSICION'].' - '._tr('Unsupported attribute').': '.$atributo['CLAVE'];
                         $bValido = FALSE;
                         break;
                     }
@@ -266,7 +266,7 @@ class paloSantoUploadFile
 
     	        // Validar que la CÉDULA sea una cadena numérica
     	        // EN: Validate that CÉDULA is a numeric string
-    	        if (!preg_match('/^\d+$/', $sCedula)) {
+    	        if (!preg_match('/^\d+$/', (string)$sCedula)) {
     	            $this->errMsg = _tr('Line').' '.$tuplaNumero['POSICION'].' - '._tr('Invalid Cedula/RUC').': '.$sCedula;
     	            $bValido = FALSE;
                     break;

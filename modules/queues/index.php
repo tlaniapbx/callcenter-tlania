@@ -307,7 +307,7 @@ function getParameter($parameter)
 function adaptar_formato_rte($strText)
 {
     //returns safe code for preloading in the RTE
-    $tmpString = $strText;
+    $tmpString = (string)$strText;
     
     //convert all types of single quotes
     $tmpString = str_replace(chr(145), chr(39), $tmpString);
