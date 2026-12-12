@@ -182,6 +182,11 @@ $cp24c->primeTrunkCache('SIP/cached_ep', array('PREFIX' => '8', 'CID' => '1234')
 check('Ast24 cached SIP/cached_ep -> PJSIP/8$OUTNUM$@cached_ep + CID',
     array('TRUNK' => 'PJSIP/8$OUTNUM$@cached_ep', 'CID' => '1234'),
     $cp24c->buildTemplate('SIP/cached_ep'));
+$cp24c->buildTemplate('SIP/cached_ep');
+$remapLogs = array_filter($cp24c->testLog->lines, function ($l) {
+    return strpos($l, 'mapped to PJSIP on Asterisk 21+') !== FALSE;
+});
+check('Ast24 SIP->PJSIP remap INFO logged once per trunk', 1, count($remapLogs));
 
 echo ($GLOBALS['failures'] == 0 ? 'PASS' : 'FAIL').' total failures: '.$GLOBALS['failures']."\n";
 exit($GLOBALS['failures'] == 0 ? 0 : 1);

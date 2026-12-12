@@ -68,6 +68,7 @@ class CampaignProcess extends TuberiaProcess
      * outgoing campaign dialing from the FreePBX database.
      */
     private $_plantillasMarcado;
+    private $_loggedSipTrunkRemap = array();
 
     // Estimación de la versión de Asterisk que se usa
     // Estimate of the Asterisk version being used
@@ -1976,7 +1977,10 @@ PETICION_LLAMADAS_AGENTE;
                  * trunk is also mapped to PJSIP/<user>@<endpoint>. */
                 list($sTecnologia, $sEndpoint) = explode('/', $sTrunk, 2);
                 if (strpos($sTrunk, 'SIP/') === 0) {
-                    $this->_log->output("INFO: trunk '$sTrunk' mapeado a PJSIP en Asterisk 21+ (sin chan_sip). | EN: trunk '$sTrunk' mapped to PJSIP on Asterisk 21+ (no chan_sip).");
+                    if (empty($this->_loggedSipTrunkRemap[$sTrunk])) {
+                        $this->_log->output("INFO: trunk '$sTrunk' mapeado a PJSIP en Asterisk 21+ (sin chan_sip). | EN: trunk '$sTrunk' mapped to PJSIP on Asterisk 21+ (no chan_sip).");
+                        $this->_loggedSipTrunkRemap[$sTrunk] = TRUE;
+                    }
                     $sTecnologia = 'PJSIP';
                 }
 
