@@ -1958,24 +1958,27 @@ PETICION_LLAMADAS_AGENTE;
             if (is_null($infoTrunk)) return NULL;
 
             $sPrefijo = isset($infoTrunk['PREFIX']) ? $infoTrunk['PREFIX'] : '';
-            if (stripos($sTrunk, 'PJSIP/') === 0) {
+            $bSinChanSip = (!is_null($this->_compat) && !$this->_compat->hasChanSip());
+            if (stripos($sTrunk, 'PJSIP/') === 0 || (strpos($sTrunk, 'SIP/') === 0 && $bSinChanSip)) {
                 /* chan_pjsip no acepta la forma TECH/troncal/numero de chan_sip.
                  * Su sintaxis es PJSIP/<usuario>@<endpoint>, y es exactamente lo
                  * que hace issabelPBX en macro-dialout-trunk: arma primero
                  * DIALSTR=<trunk>/<OUTNUM> y luego, si empieza por PJSIP, lo
                  * reescribe con Set(DIALSTR=PJSIP/${OUTNUM}@${PJ}).
-                 * Con la forma de chan_sip el Originate falla de inmediato con
-                 * Response=Failure, Reason=0 y Uniqueid=<unknown>, porque
-                 * Asterisk rechaza la cadena de canal antes de crear el canal. */
+                 * En Asterisk 21+ (sin chan_sip, decision D5), una troncal SIP/
+                 * heredada se mapea tambien a PJSIP/<usuario>@<endpoint>. */
                 /* chan_pjsip does not accept chan_sip's TECH/trunk/number form.
                  * Its syntax is PJSIP/<user>@<endpoint>, which is exactly what
                  * issabelPBX does in macro-dialout-trunk: it first builds
                  * DIALSTR=<trunk>/<OUTNUM> and then, if it starts with PJSIP,
                  * rewrites it with Set(DIALSTR=PJSIP/${OUTNUM}@${PJ}).
-                 * With the chan_sip form the Originate fails immediately with
-                 * Response=Failure, Reason=0 and Uniqueid=<unknown>, because
-                 * Asterisk rejects the channel string before creating a channel. */
+                 * On Asterisk 21+ (no chan_sip, decision D5), a legacy SIP/
+                 * trunk is also mapped to PJSIP/<user>@<endpoint>. */
                 list($sTecnologia, $sEndpoint) = explode('/', $sTrunk, 2);
+                if (strpos($sTrunk, 'SIP/') === 0) {
+                    $this->_log->output("INFO: trunk '$sTrunk' mapeado a PJSIP en Asterisk 21+ (sin chan_sip). | EN: trunk '$sTrunk' mapped to PJSIP on Asterisk 21+ (no chan_sip).");
+                    $sTecnologia = 'PJSIP';
+                }
 
                 // PJSIP/<PREFIX>$OUTNUM$@ENDPOINT
                 $sPlantilla = $sTecnologia.'/'.$sPrefijo.'$OUTNUM$@'.$sEndpoint;
@@ -2049,17 +2052,30 @@ PETICION_LLAMADAS_AGENTE;
 
                 // Formas posibles de localizar la información deseada de troncales
                 // Possible ways to locate the desired trunk information
-                $listaIntentos = array(
-                    array(
-                        'tech'      => strtolower($camposTrunk[0]),
-                        'channelid' => $camposTrunk[1]
-                    ),
-                );
-                if ($listaIntentos[0]['tech'] == 'dahdi') {
-                    $listaIntentos[] = array(
-                        'tech'      => 'zap',
-                        'channelid' => $camposTrunk[1]
+                $sTechLower = strtolower($camposTrunk[0]);
+                $bSinChanSip = (!is_null($this->_compat) && !$this->_compat->hasChanSip());
+                if ($sTechLower == 'sip' && $bSinChanSip) {
+                    // En Asterisk 21+ (sin chan_sip), preferir fila migrada tech='pjsip'
+                    // y respaldar con fila legada tech='sip' si aun existe.
+                    // On Asterisk 21+ (no chan_sip), prefer migrated tech='pjsip'
+                    // row and fall back to legacy tech='sip' if still present.
+                    $listaIntentos = array(
+                        array('tech' => 'pjsip', 'channelid' => $camposTrunk[1]),
+                        array('tech' => 'sip',   'channelid' => $camposTrunk[1]),
                     );
+                } else {
+                    $listaIntentos = array(
+                        array(
+                            'tech'      => $sTechLower,
+                            'channelid' => $camposTrunk[1]
+                        ),
+                    );
+                    if ($sTechLower == 'dahdi') {
+                        $listaIntentos[] = array(
+                            'tech'      => 'zap',
+                            'channelid' => $camposTrunk[1]
+                        );
+                    }
                 }
                 $sPeticionSQL =
                     'SELECT outcid AS CID, dialoutprefix AS PREFIX '.
@@ -2079,6 +2095,22 @@ PETICION_LLAMADAS_AGENTE;
                         );
                         break;
                     }
+                }
+                if (is_null($infoTrunk) && $sTechLower == 'dahdi') {
+                    /* Un canal o grupo DAHDI (DAHDI/3, DAHDI/g0) es una cadena
+                     * de marcado directa aunque no exista una troncal con ese
+                     * channelid en asterisk.trunks: se marca sin prefijo ni
+                     * Caller ID de troncal, en lugar de rechazar la campaña.
+                     * A DAHDI channel or group (DAHDI/3, DAHDI/g0) is a direct
+                     * dial string even when asterisk.trunks has no trunk with
+                     * that channelid: dial it without trunk prefix or Caller ID
+                     * instead of rejecting the campaign. */
+                    $this->_log->output("INFO: trunk '$sTrunk' no está en asterisk.trunks, se marca directo sin prefijo. | EN: trunk '$sTrunk' is not in asterisk.trunks, dialing it directly without prefix.");
+                    $infoTrunk = array();
+                    $this->_plantillasMarcado[$sTrunk] = array(
+                        'TIMESTAMP'     =>  time(),
+                        'PROPIEDADES'   =>  $infoTrunk,
+                    );
                 }
             } else {
                 /* Buscar cuál de las opciones describe el trunk indicado. En FreePBX,
@@ -2161,7 +2193,7 @@ PETICION_LLAMADAS_AGENTE;
 
     // TODO: encontrar manera elegante de tener una sola definición
     // TODO: find an elegant way to have a single definition
-    private function _abrirConexionFreePBX()
+    protected function _abrirConexionFreePBX()
     {
         // Credenciales FreePBX leídas por el lector compartido (Tlania e Issabel).
         // FreePBX credentials read through the shared reader (Tlania and Issabel).

@@ -406,43 +406,77 @@ class Agentes
 
     /**
       Retorna un array de extensiones de la PBX no utilizadas como callback extensions.
-    */    
-    public function getUnusedExtensions()
+    */
+    public function getUnusedExtensions($dbFreepbx = NULL)
     {
-        // Consultar todas las extensiones disponibles
-        $sPwdFreepbx = obtenerClaveConocidaMySQL('asteriskuser');
-        if (is_null($sPwdFreepbx)) {
-        	$this->errMsg = 'No se puede leer clave DB para FreePBX';
+        $bOwnedConn = FALSE;
+        if (is_null($dbFreepbx)) {
+            // Consultar todas las extensiones disponibles
+            $sPwdFreepbx = obtenerClaveConocidaMySQL('asteriskuser');
+            if (is_null($sPwdFreepbx)) {
+                $this->errMsg = 'No se puede leer clave DB para FreePBX';
+                return NULL;
+            }
+
+            // BUG del framework: para asteriskuser se devuelve un array
+            if (is_array($sPwdFreepbx)) $sPwdFreepbx = $sPwdFreepbx['valor'];
+
+            $dsn = "mysql://asteriskuser:{$sPwdFreepbx}@localhost/asterisk";
+            $dbFreepbx = new paloDB($dsn);
+            if ($dbFreepbx->connStatus) {
+                $this->errMsg = 'No se puede conectar a DB para FreePBX';
+                return NULL;
+            }
+            $bOwnedConn = TRUE;
+        }
+
+        $extensiones = array();
+        $bAnyQueryOk = FALSE;
+        $sLastErr = '';
+
+        // FreePBX/TlaniaPBX stores PJSIP, SIP, and IAX2 devices in `devices`.
+        // Also merge legacy `sip` and `iax` tables when present so Issabel 5
+        // and custom configurations continue to work.
+        $queries = array(
+            "SELECT dial AS data FROM devices WHERE LOWER(tech) IN ('pjsip', 'sip', 'iax', 'iax2') AND dial IS NOT NULL AND dial <> ''",
+            'SELECT data FROM sip WHERE keyword = "Dial"',
+            'SELECT data FROM iax WHERE keyword = "Dial"',
+        );
+        foreach ($queries as $sql) {
+            $recordset = $dbFreepbx->fetchTable($sql, TRUE);
+            if (is_array($recordset)) {
+                $bAnyQueryOk = TRUE;
+                foreach ($recordset as $tupla) {
+                    if (isset($tupla['data']) && $tupla['data'] !== '') {
+                        $extensiones[$tupla['data']] = $tupla['data'];
+                    }
+                }
+            } else {
+                $sLastErr = $dbFreepbx->errMsg;
+            }
+        }
+        if ($bOwnedConn) $dbFreepbx = NULL;
+
+        if (!$bAnyQueryOk) {
+            $this->errMsg = 'No se pueden consultar extensiones en FreePBX - '.$sLastErr;
             return NULL;
         }
-        
-        // BUG del framework: para asteriskuser se devuelve un array
-        if (is_array($sPwdFreepbx)) $sPwdFreepbx = $sPwdFreepbx['valor'];
-        
-        $dsn = "mysql://asteriskuser:{$sPwdFreepbx}@localhost/asterisk";
-        $dbFreepbx = new paloDB($dsn);
-        if ($dbFreepbx->connStatus) {
-            $this->errMsg = 'No se puede conectar a DB para FreePBX';
-        	return NULL;
-        }
-        $extensiones = array();
-        $recordset = $dbFreepbx->fetchTable(
-            'SELECT data FROM sip WHERE keyword = "Dial" UNION '.
-            'SELECT data FROM iax WHERE keyword = "Dial"',
-            TRUE);
-        if (!is_array($recordset)) {
-            $this->errMsg = 'No se pueden consultar extensiones en FreePBX - '.$dbFreepbx->errMsg;
-        	return NULL;
-        }
-        foreach ($recordset as $tupla) $extensiones[$tupla['data']] = $tupla['data'];
-        $dbFreepbx = NULL;
-        
+
         // Quitar de la lista las extensiones ya registradas
         $listaAgentes = $this->getAgents();
         if (!is_array($listaAgentes)) return NULL;
+        $numerosUsados = array();
         foreach ($listaAgentes as $agente) {
-        	$k = $agente['type'].'/'.$agente['number'];
+            $k = $agente['type'].'/'.$agente['number'];
             if (isset($extensiones[$k])) unset($extensiones[$k]);
+            $numerosUsados[(string)$agente['number']] = TRUE;
+        }
+        // addAgent() enforces unique active numbers regardless of SIP vs PJSIP
+        foreach (array_keys($extensiones) as $k) {
+            $partes = explode('/', $k, 2);
+            if (count($partes) === 2 && isset($numerosUsados[$partes[1]])) {
+                unset($extensiones[$k]);
+            }
         }
         return $extensiones;
     }

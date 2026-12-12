@@ -231,7 +231,7 @@ $(document).ready(function() {
     				Ember.Object.create({
     					callid: 875,
     					numero: '11111',
-    					troncal: 'SIP/gato',
+    					troncal: 'PJSIP/gato',
     					estado: 'Dialing',
     					desde: '00:01:02',
     					rtime: new Date(),
@@ -244,7 +244,7 @@ $(document).ready(function() {
     					canal: 'Agent/9000',
     					estado: 'No logon',
     					numero: '???',
-    					troncal: 'SIP/gato',
+    					troncal: 'PJSIP/gato',
     					desde: '00:01:02',
     					rtime: new Date(),
     					reciente: true})
