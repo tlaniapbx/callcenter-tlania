@@ -128,5 +128,11 @@ $arrLangModule=array(
 'Today' => 'Hoy',
 'Yesterday' => 'Ayer',
 'Tomorrow' => 'Mañana',
+'View log' => 'Ver registro',
+'Active calls' => 'Llamadas activas',
+'Shift From' => 'Desde',
+'Shift To' => 'Hasta',
+'Apply' => 'Aplicar',
+'dialing' => 'Marcando',
 );
 ?>

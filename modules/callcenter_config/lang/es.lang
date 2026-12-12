@@ -50,6 +50,7 @@ $arrLangModule = array(
     "Agent inactivity timeout" => "Tiempo máximo de inactividad del agente",
     "Asterisk Connection" => "Conexión de Asterisk",
     "Dialer Parameters" => "Parámetros del marcador",
-    'Force more calls per agent' => 'Forzar más llamadas por agente'
+    'Force more calls per agent' => 'Forzar más llamadas por agente',
+    "Dump related Asterisk events" => "Registrar los eventos de Asterisk relacionados",
 )
 ?>

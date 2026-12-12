@@ -44,5 +44,7 @@ $arrLangModule = array(
     "No"                             => "No",
     "ACTIVE"                         => "ACTIVO",
     "CORRUPTED"                      => "CORRUPTO",
+    "Query Error"                    => "Error en la consulta",
+    "Agent Break Details"            => "Detalle de pausas de agente",
 );
 ?>

@@ -67,5 +67,12 @@ $arrLangModule = array(
     'Not Transferred' => 'No transferida',
     'Inbound' => 'Entrante',
     'Outbound' => 'Saliente',
+    'Click to expand or collapse' => 'Haga clic para expandir o contraer',
+    'Other' => 'Otros',
+    'Call Type' => 'Tipo de llamada',
+    'All Incoming Campaigns' => 'Todas las campañas entrantes',
+    'All Outgoing Campaigns' => 'Todas las campañas salientes',
+    'Incoming Campaign' => 'Campaña entrante',
+    'Outgoing Campaign' => 'Campaña saliente',
 );
 ?>

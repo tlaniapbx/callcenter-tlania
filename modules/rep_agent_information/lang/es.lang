@@ -63,5 +63,6 @@ $arrLangModule = array(
     "There aren't records to show" => "No hay registros para mostrar",
     "Agent name" => "Nombre del agente",
     "Agent Information" => "Información del agente",
+    "Database Error" => "Error de base de datos",
 );
 ?>

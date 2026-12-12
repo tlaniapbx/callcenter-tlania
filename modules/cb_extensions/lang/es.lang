@@ -63,5 +63,7 @@ $arrLangModule = array(
     "Callback Extensions" => "Extensiones de callback",
     "Status" => "Estado",
     "Callback extension" => "Extensión de callback",
+    "Agent already exists" => "El agente ya existe",
+    "Agent not found" => "Agente no encontrado",
 );
 ?>

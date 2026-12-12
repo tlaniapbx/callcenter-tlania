@@ -43,5 +43,7 @@ $arrLangModule = array(
     "Activate" => "Activar",
     "Status" => "Estado",
     "Apply Changes" => "Aplicar cambios",
+    "Invalid status" => "Estado no válido",
+    "Failed to fetch breaks" => "No se pudieron obtener las pausas",
 );
 ?>

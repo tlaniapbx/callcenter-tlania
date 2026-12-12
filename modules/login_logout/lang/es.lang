@@ -32,5 +32,16 @@ $arrLangModule = array(
     "Find" => "Consultar",
     "Incoming Queue" => "Cola entrante",
     "All" => "Todas",
+    "Tipo" => "Tipo",
+    "Detallado" => "Detallado",
+    "General" => "General",
+    "Query Error" => "Error en la consulta",
+    "Total" => "Total",
+    "Agente" => "Agente",
+    "Nombre" => "Nombre",
+    "Llamadas entrantes" => "Llamadas entrantes",
+    "Llamadas salientes" => "Llamadas salientes",
+    "Tiempo en Llamadas" => "Tiempo en llamadas",
+    "Estado" => "Estado",
 );
 ?>

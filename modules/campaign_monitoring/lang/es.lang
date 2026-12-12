@@ -127,5 +127,8 @@ $arrLangModule=array(
 'Invalid request' => 'Solicitud inválida',
 'Session expired' => 'Sesión expirada',
 'Unable to read campaign information' => 'No se puede leer la información de la campaña',
+'Invalid campaign type' => 'Tipo de campaña no válido',
+'Invalid campaign ID' => 'ID de campaña no válido',
+'dialing' => 'Marcando',
 );
 ?>

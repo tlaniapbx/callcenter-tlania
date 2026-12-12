@@ -40,5 +40,10 @@ $arrLangModule = array(
     "Error when connecting to database" => "Error al conectar a la base de datos",
     "Error when creating object paloSantoReportsBreak" => "Error al crear el objeto paloSantoReportsBreak",
     "Debe ingresar una fecha valida" => "Debe ingresar una fecha válida",
+    "All" => "Todas",
+    "Ingoing" => "Entrante",
+    "Outgoing" => "Saliente",
+    "Total" => "Total",
+    "Tipo" => "Tipo",
 );
 ?>

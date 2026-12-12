@@ -87,5 +87,8 @@ $arrLangModule = array(
     "No Data Found" => "No se encontraron datos",
     "Drag and drop to reorder fields" => "Arrastre y suelte para reordenar los campos",
     "new field" => "campo nuevo",
+    "Invalid field type" => "Tipo de campo no válido",
+    "Invalid field ID" => "ID de campo no válido",
+    "Delete Error" => "Error al eliminar",
 );
 ?>

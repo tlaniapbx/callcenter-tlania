@@ -41,5 +41,6 @@ $arrLangModule = array(
     "Updated records" => "Registros actualizados",
     "Detected charset" => "Codificación detectada",
     "\"Phone\",\"Identification Card\",\"Name\",\"Last Name\"" => "\"Teléfono\",\"Cédula/RFC\",\"Nombre\",\"Apellido\"",
+    "Number list must be an array" => "La lista de números debe ser un arreglo",
 );
 ?>

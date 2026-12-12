@@ -34,5 +34,17 @@ $arrLangModule = array(
     "Ingoing" => "Entrante",
     "Outgoing" => "Saliente",
     "Total Calls" => "Total de llamadas",
+    "Invalid start or end date" => "Fecha de inicio o fin no válida",
+    "Invalid call type" => "Tipo de llamada no válido",
+    "Invalid call state" => "Estado de llamada no válido",
+    "Todas" => "Todas",
+    "Exitosas" => "Exitosas",
+    "No Realizadas" => "No realizadas",
+    "Abandonadas" => "Abandonadas",
+    "Tipo" => "Tipo",
+    "Cola" => "Cola",
+    "Tiempo Promedio Espera(Seg)" => "Tiempo promedio de espera (seg)",
+    "Espera Mayor(seg)" => "Espera mayor (seg)",
+    "Total" => "Total",
 );
 ?>

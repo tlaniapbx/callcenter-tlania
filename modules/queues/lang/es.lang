@@ -59,5 +59,12 @@ $arrLangModule = array(
     "inactive" => "Inactivas",
     "Deactivate" => "Desactivar",
     "Change Status" => "Cambiar estado",
+    "Selected queue already in use by outgoing campaign" => "La cola seleccionada ya está en uso por una campaña saliente",
+    "Unable to change activation" => "No se puede cambiar el estado de activación",
+    "Unable to read queues" => "No se pueden leer las colas",
+    "Cannot read queues" => "No se pudieron leer las colas",
+    "Unable to read incoming queue" => "No se puede leer la cola entrante",
+    "Cannot read incoming queue" => "No se pudo leer la cola entrante",
+    "Unable to save incoming queue" => "No se puede guardar la cola entrante",
 );
 ?>

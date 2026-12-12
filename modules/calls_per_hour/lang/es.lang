@@ -46,5 +46,7 @@ $arrLangModule = array(
     "Calls" => "Llamadas",
     "Total Calls" => "Total de llamadas",
     "Hour" => "Hora",
+    "Tipo" => "Tipo",
+    "Cola" => "Cola",
 );
 ?>

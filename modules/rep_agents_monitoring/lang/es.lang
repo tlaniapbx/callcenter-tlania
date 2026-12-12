@@ -43,5 +43,10 @@ $arrLangModule = array(
     "Today" => "Hoy",
     "Yesterday" => "Ayer",
     "Tomorrow" => "Mañana",
+    "Agent Monitoring" => "Monitoreo de agentes",
+    "TOTAL" => "TOTAL",
+    "Shift From" => "Desde",
+    "Shift To" => "Hasta",
+    "Apply" => "Aplicar",
 );
 ?>

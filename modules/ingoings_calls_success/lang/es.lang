@@ -34,5 +34,7 @@ $arrLangModule = array(
     "Error when creating object paloSantoReportsCalls" => "Error al crear el objeto paloSantoReportsCalls",
     "Ingoing Calls Success" => "Éxito de llamadas entrantes",
     "Total Calls" => "Total de llamadas",
+    "Invalid start or end date" => "Fecha de inicio o fin no válida",
+    "Total" => "Total",
 );
 ?>

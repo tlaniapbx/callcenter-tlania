@@ -43,5 +43,6 @@ $arrLangModule=array(
 "Hold Included"                     => "Incluir espera",
 "Yes"                               => "Sí",
 "No"                                => "No",
+"Query Error"                       => "Error en la consulta",
 );
 ?>

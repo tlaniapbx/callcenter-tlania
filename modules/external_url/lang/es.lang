@@ -37,5 +37,13 @@ $arrLangModule = array(
     "Edit URL" => "Editar URL",
     "Apply Changes" => "Aplicar cambios",
     "TEMPLATE_DESC" => "La plantilla de URL puede contener identificadores con nombre entre llaves, por ejemplo {HomeAddress}, que se reemplazarán por los valores reales escapados de cada llamada conectada. Los identificadores disponibles son los nombres de los atributos de la llamada (distinguen mayúsculas de minúsculas), además de los siguientes atributos predeterminados de la llamada:\n\n{__AGENT_NUMBER__} Identificador del canal del agente, por ejemplo Agent/9000\n{__CALL_TYPE__} uno de los valores 'incoming' u 'outgoing'\n{__CAMPAIGN_ID__} ID interno de la campaña en curso\n{__CALL_ID__} ID interno de la llamada conectada actualmente\n{__PHONE__} Número marcado o Caller-ID de la llamada conectada\n{__REMOTE_CHANNEL__} Identificador del canal de la llamada conectada\n",
+    "Auto popup" => "Ventana emergente automática",
+    "JSONP" => "JSONP",
+    "New window (on hangup)" => "Ventana nueva (al colgar)",
+    "Auto popup (on hangup)" => "Ventana emergente automática (al colgar)",
+    "Embedded frame (on hangup)" => "Marco incrustado (al colgar)",
+    "JSONP (on hangup)" => "JSONP (al colgar)",
+    "Unable to read URL" => "No se puede leer la URL",
+    "Cannot read URL" => "No se pudo leer la URL",
 );
 ?>

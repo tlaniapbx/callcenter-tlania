@@ -42,5 +42,7 @@ $arrLangModule = array(
     "Validation Error" => "Error de validación",
     "The following fields contain errors" => "Los siguientes campos contienen errores",
     "No register break in database" => "No hay pausas registradas en la base de datos",
+    "Break Counts" => "Cantidad de pausas",
+    "Total" => "Total",
 );
 ?>

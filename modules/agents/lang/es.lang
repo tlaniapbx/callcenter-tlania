@@ -60,5 +60,7 @@ $arrLangModule = array(
     "Retype ECCP password" => "Repita la contraseña ECCP",
     "ECCP passwords don't match" => "Las contraseñas ECCP no coinciden",
     "Status" => "Estado",
+    "Agent already exists" => "El agente ya existe",
+    "Agent not found" => "Agente no encontrado",
 );
 ?>
