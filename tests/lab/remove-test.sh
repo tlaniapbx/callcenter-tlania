@@ -4,9 +4,11 @@
 #
 # Steps, in order (start from a clean rollback):
 #   snapshot  before the install: copy the Asterisk files the module edits
+#             and record the menu row count
 #   dryrun    after the install: --dry-run exits 0 and changes nothing
 #   remove    a real remove exits 0 and leaves no Call Center artifact; the
-#             Asterisk files equal the snapshot; database and user are kept
+#             Asterisk files and the menu row count equal the snapshot;
+#             database and user are kept
 #   again     a second remove exits 0 and reports nothing to do
 #   purge     remove --purge drops the database and user, deletes the dialer
 #             configuration and the log directory; no root password leaks
@@ -78,6 +80,8 @@ absent_checks() {
     check "menu call_center gone" bash -c '[ "$(sqlite3 -readonly /var/www/db/menu.db "SELECT COUNT(*) FROM menu WHERE id=\"call_center\"")" = 0 ]'
 }
 
+menu_rows() { sqlite3 -readonly /var/www/db/menu.db 'SELECT COUNT(*) FROM menu'; }
+
 db_count() { mariadb -uroot -N -B -e "$1"; }
 
 case "${1:-}" in
@@ -85,6 +89,7 @@ case "${1:-}" in
         rm -rf "$SNAP"; mkdir -p "$SNAP"
         for f in "${FILES[@]}"; do [ -f "$f" ] && cp -a "$f" "$SNAP/"; done
         [ -f /etc/asterisk/agents.conf ] && cp -a /etc/asterisk/agents.conf "$SNAP/"
+        menu_rows > "$SNAP/menu_rows"
         ok "snapshot of ${#FILES[@]} Asterisk files in $SNAP"
         ;;
     dryrun)
@@ -110,6 +115,9 @@ case "${1:-}" in
         for f in "${FILES[@]}"; do
             check "$(basename "$f") equals the pre-install copy" cmp -s "$f" "$SNAP/$(basename "$f")"
         done
+        if [ -f "$SNAP/menu_rows" ]; then
+            check "menu row count back to pre-install ($(cat "$SNAP/menu_rows"))" test "$(menu_rows)" = "$(cat "$SNAP/menu_rows")"
+        fi
         check "agents.conf back to pre-install state" bash -c 'if [ -f "$1/agents.conf" ]; then cmp -s /etc/asterisk/agents.conf "$1/agents.conf"; else [ ! -e /etc/asterisk/agents.conf ]; fi' _ "$SNAP"
         check "database call_center kept" test "$(db_count "SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name='call_center'")" = 1
         check "user callcenter kept" test "$(db_count "SELECT COUNT(*) FROM mysql.user WHERE user='callcenter' AND host='localhost'")" = 1

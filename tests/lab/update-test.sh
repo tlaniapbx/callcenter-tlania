@@ -5,10 +5,13 @@
 # Steps:
 #   notinstalled  on a clean rollback: the update exits non-zero with a
 #                 'not installed' message and creates nothing
-#   prepare       after an install: change a valor_config value, record the
-#                 agent/campaign row counts, the db.conf and ECCP certificate
-#                 hashes and the menu row count, and put a marker comment in
-#                 the synced dialerd
+#   prepare       after an install: seed an agent, an inactive campaign with
+#                 one calls row, an inactive incoming queue with one
+#                 call_entry row (all named zz_upd_*), change a valor_config
+#                 value, record the agent/campaign/calls/call_entry row
+#                 counts, a fingerprint of the seeded rows, the db.conf and
+#                 ECCP certificate hashes and the menu row count, and put a
+#                 marker comment in the synced dialerd
 #   dryrun        --dry-run prints a plan and leaves the dialer PID,
 #                 /opt/tlania/dialer (dialerd.log aside) and the database untouched
 #   update        a real update exits 0, the dialer is active, the recorded
@@ -18,6 +21,11 @@
 #                 idempotent: the menu row count is unchanged)
 #   cycle         remove, then install -l again: both exit 0 and the dialer
 #                 ends active
+#   kept          the database part of what prepare recorded is unchanged
+#                 (row counts, seeded rows, valor_config); for use after a
+#                 remove without --purge
+#   verify        everything prepare recorded is unchanged, the marker is
+#                 deployed and the dialer is active (e.g. after a reinstall)
 set -euo pipefail
 
 SRC=/usr/src/callcenter-tlania
@@ -40,11 +48,51 @@ check() { local what="$1"; shift; if "$@"; then ok "$what"; else bad "$what"; fi
 
 db() { mariadb -uroot -N -B -e "$1" call_center; }
 
-# Everything the update must keep, one line per item.
-record() {
+# Seed rows the update must keep (idempotent; inactive and finished, so the
+# dialer leaves them alone: at startup it closes Success calls that have no
+# end_time). The numbers are placeholders, not real phone numbers.
+seed() {
+    db "INSERT INTO agent (type, number, name, password, estatus)
+            SELECT 'Agent', '9161', 'zz_upd_agent', 'x', 'A' FROM DUAL
+            WHERE NOT EXISTS (SELECT 1 FROM agent WHERE name = 'zz_upd_agent');
+        INSERT INTO queue_call_entry (queue, estatus, script)
+            SELECT '9160', 'I', 'zz_upd_seed' FROM DUAL
+            WHERE NOT EXISTS (SELECT 1 FROM queue_call_entry WHERE script = 'zz_upd_seed');
+        INSERT INTO campaign (name, datetime_init, datetime_end, daytime_init, daytime_end, retries, trunk, context, queue, max_canales, script, estatus)
+            SELECT 'zz_upd_campaign', CURDATE(), CURDATE() + INTERVAL 30 DAY, '00:00:00', '23:59:00', 1, NULL, 'from-internal', '9160', 1, '', 'I' FROM DUAL
+            WHERE NOT EXISTS (SELECT 1 FROM campaign WHERE name = 'zz_upd_campaign');
+        INSERT INTO calls (id_campaign, phone, status, retries, start_time, end_time, duration)
+            SELECT c.id, '000916001', 'Success', 1, NOW() - INTERVAL 20 MINUTE, NOW() - INTERVAL 19 MINUTE, 60 FROM campaign c
+            WHERE c.name = 'zz_upd_campaign' AND NOT EXISTS (SELECT 1 FROM calls k WHERE k.id_campaign = c.id);
+        INSERT INTO call_entry (id_agent, id_queue_call_entry, callerid, datetime_init, datetime_end, duration, status, datetime_entry_queue, duration_wait, id_campaign, trunk)
+            SELECT a.id, q.id, '000916002', NOW() - INTERVAL 10 MINUTE, NOW() - INTERVAL 8 MINUTE, 120, 'terminada', NOW() - INTERVAL 11 MINUTE, 30, NULL, ''
+            FROM agent a, queue_call_entry q
+            WHERE a.name = 'zz_upd_agent' AND q.script = 'zz_upd_seed'
+              AND NOT EXISTS (SELECT 1 FROM call_entry e WHERE e.id_queue_call_entry = q.id)"
+}
+
+# The seeded rows, one line each (empty when they are missing).
+seeded_rows() {
+    db "SELECT 'agent', id, type, number, name, estatus FROM agent WHERE name = 'zz_upd_agent';
+        SELECT 'campaign', c.id, c.name, c.queue, c.estatus, k.id, k.phone, k.status, k.retries, k.end_time
+            FROM campaign c JOIN calls k ON k.id_campaign = c.id WHERE c.name = 'zz_upd_campaign';
+        SELECT 'call_entry', q.id, q.queue, e.id, e.id_agent, e.callerid, e.status, e.duration, e.datetime_init
+            FROM queue_call_entry q JOIN call_entry e ON e.id_queue_call_entry = q.id WHERE q.script = 'zz_upd_seed'"
+}
+
+# The database part of what the update must keep, one line per item.
+record_db() {
     echo "agents=$(db 'SELECT COUNT(*) FROM agent')"
     echo "campaigns=$(db 'SELECT COUNT(*) FROM campaign')"
+    echo "calls=$(db 'SELECT COUNT(*) FROM calls')"
+    echo "call_entry=$(db 'SELECT COUNT(*) FROM call_entry')"
+    echo "seeded=$(seeded_rows | grep -c .) rows, sha256 $(seeded_rows | sha256sum | cut -d' ' -f1)"
     echo "valor=$(db "SELECT config_value FROM valor_config WHERE config_key='$CONFIG_KEY'")"
+}
+
+# Everything the update must keep, one line per item.
+record() {
+    record_db
     echo "dbconf=$(sha256sum /etc/tlania/dialer/db.conf | cut -d' ' -f1)"
     echo "eccp_cert=$(sha256sum /etc/tlania/dialer/eccp.pem | cut -d' ' -f1)"
     echo "eccp_key=$(sha256sum /etc/tlania/dialer/eccp.key | cut -d' ' -f1)"
@@ -90,12 +138,14 @@ case "${1:-}" in
         rm -f "$out"
         ;;
     prepare)
+        seed
         db "INSERT INTO valor_config (config_key, config_value) VALUES ('$CONFIG_KEY', '$CONFIG_VALUE') ON DUPLICATE KEY UPDATE config_value='$CONFIG_VALUE'"
         marker="// update-test marker $(date '+%s')"
         # After the '<?php' line, so the comment is PHP and prints nothing.
         sed -i "2a $marker" "$DIALERD_SRC"
         { record; echo "marker=$marker"; } > "$STATE"
         sed 's/^/  /' "$STATE"
+        check "seeded agent, campaign + calls row, queue + call_entry row present" grep -q '^seeded=3 rows' "$STATE"
         check "valor_config $CONFIG_KEY set" test "$(db "SELECT config_value FROM valor_config WHERE config_key='$CONFIG_KEY'")" = "$CONFIG_VALUE"
         check "marker not yet deployed" bash -c '! grep -Fq -- "$1" "$2"' _ "$marker" "$DIALER_DIR/dialerd"
         ;;
@@ -127,8 +177,17 @@ case "${1:-}" in
         check "install -l exits 0" test "$rc" = 0
         check "tlania-dialer active after reinstall" systemctl is-active --quiet tlania-dialer.service
         ;;
+    kept)
+        sed 's/^/  /' < <(record_db)
+        check "seeded rows, row counts and valor_config unchanged" bash -c 'diff <(grep -E "^(agents|campaigns|calls|call_entry|seeded|valor)=" "$1") <(cat)' _ "$STATE" < <(record_db)
+        ;;
+    verify)
+        check "recorded data unchanged (rows, valor_config, db.conf, ECCP certificate, menu rows)" bash -c 'diff <(grep -v "^marker=" "$1") <(cat)' _ "$STATE" < <(record)
+        check "marker deployed to $DIALER_DIR/dialerd" grep -Fqx -- "$(sed -n 's/^marker=//p' "$STATE")" "$DIALER_DIR/dialerd"
+        check "tlania-dialer active (systemctl is-active)" systemctl is-active --quiet tlania-dialer.service
+        ;;
     *)
-        echo "usage: $0 notinstalled|prepare|dryrun|update|again|cycle" >&2
+        echo "usage: $0 notinstalled|prepare|dryrun|update|again|cycle|kept|verify" >&2
         exit 2
         ;;
 esac
