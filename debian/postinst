@@ -1,23 +1,44 @@
 #!/bin/sh
 # postinst of tlania-callcenter.
 #
-# configure runs the installer shipped in the package,
-# build/tlania/install-tlania-callcenter.sh -l, from the module tree under
-# /usr/share/tlania/module_installer/tlania-callcenter. It is idempotent: a
-# first configure creates the call_center database and its callcenter user,
-# deploys the dialer and the web modules, merges the menu, writes, enables and
-# starts the tlania-dialer unit; a later configure (upgrade or reinstall) is the
-# installer update path and keeps the database, its data, the user and its
-# password. Credentials are read by the installer at run time from
-# /etc/tlania.conf; none are stored in the package. tlania-module-sync
+# configure verifies that required platform services (mariadb.service and
+# asterisk.service) are active when systemd is running, then runs the installer
+# shipped in the package, build/tlania/install-tlania-callcenter.sh -l, from
+# the module tree under /usr/share/tlania/module_installer/tlania-callcenter.
+# It is idempotent: a first configure creates the call_center database and its
+# callcenter user, deploys the dialer and the web modules, merges the menu,
+# writes, enables and starts the tlania-dialer unit; a later configure (upgrade
+# or reinstall) is the installer update path and keeps the database, its data,
+# the user and its password. Credentials are read by the installer at run time
+# from /etc/tlania.conf; none are stored in the package. tlania-module-sync
 # (tlania-framework file trigger) records the module from module.conf.
 set -e
 
 PKGDIR=/usr/share/tlania/module_installer/tlania-callcenter
 UNIT=tlania-dialer.service
 
+check_required_services() {
+    [ -d /run/systemd/system ] || return 0
+    command -v systemctl >/dev/null 2>&1 || return 0
+
+    inactive=""
+    for svc in mariadb.service asterisk.service; do
+        if ! systemctl is-active --quiet "$svc"; then
+            inactive="${inactive:+$inactive }$svc"
+        fi
+    done
+
+    if [ -n "$inactive" ]; then
+        echo "tlania-callcenter: ERROR: required service(s) not active: $inactive" >&2
+        echo "tlania-callcenter: start the inactive service(s) (e.g. 'systemctl start $inactive') and re-run 'dpkg --configure -a'" >&2
+        return 1
+    fi
+    return 0
+}
+
 case "$1" in
     configure)
+        check_required_services || exit 1
         bash "$PKGDIR/build/tlania/install-tlania-callcenter.sh" -l
         ;;
     abort-upgrade|abort-remove|abort-deconfigure)

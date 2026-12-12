@@ -33,11 +33,15 @@ check-version:
 clean:
 	rm -rf $(DEST) debian/tmp debian/files debian/*.substvars
 
-build build-arch build-indep: check-version
+build: build-arch build-indep
+
+build-arch:
+
+build-indep: check-version
 
 binary-arch:
 
-binary binary-indep: build
+binary-indep: build-indep
 	rm -rf $(DEST)
 	install -d $(DEST)/DEBIAN $(DEST)/$(MODDIR) $(DEST)/$(DOCDIR)
 	set -e; for p in $(SHIP); do \
@@ -54,3 +58,5 @@ binary binary-indep: build
 	cd $(DEST) && find usr -type f -print0 | LC_ALL=C sort -z | xargs -0 md5sum > DEBIAN/md5sums
 	chmod 0644 $(DEST)/DEBIAN/md5sums
 	dpkg-deb --root-owner-group --build $(DEST) ..
+
+binary: binary-arch binary-indep

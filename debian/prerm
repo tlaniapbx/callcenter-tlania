@@ -7,9 +7,12 @@
 # /opt/tlania/dialer, the web modules, the menu, the Apache SSE snippet, the
 # logrotate rules and the Asterisk dialplan, parking and app_agent_pool
 # changes. It runs here, not in the postrm, because the script is part of the
-# package files dpkg deletes before the postrm runs. The database, its user,
-# /etc/tlania/dialer and /var/log/callcenter-module are kept until purge.
-# On upgrade the dialer is only stopped: the new postinst restarts it.
+# package files dpkg deletes before the postrm runs. If the remove script is
+# missing or exits non-zero (e.g., partial install or stopped Asterisk), a
+# warning is logged to stderr and dpkg removal is allowed to proceed so the
+# package cannot get stuck in a half-installed/unremovable state. The database,
+# its user, /etc/tlania/dialer and /var/log/callcenter-module are kept until
+# purge. On upgrade the dialer is only stopped: the new postinst restarts it.
 set -e
 
 PKGDIR=/usr/share/tlania/module_installer/tlania-callcenter
@@ -17,9 +20,10 @@ UNIT=tlania-dialer.service
 
 stop_dialer() {
     [ -d /run/systemd/system ] || return 0
+    command -v systemctl >/dev/null 2>&1 || return 0
     if systemctl cat "$UNIT" >/dev/null 2>&1; then
         systemctl stop "$UNIT" || true
-        if [ "$1" = disable ]; then
+        if [ "${1:-}" = disable ]; then
             systemctl disable "$UNIT" || true
         fi
     fi
@@ -28,7 +32,16 @@ stop_dialer() {
 case "$1" in
     remove)
         stop_dialer disable
-        bash "$PKGDIR/build/tlania/remove-tlania-callcenter.sh"
+        REMOVE_SCRIPT="$PKGDIR/build/tlania/remove-tlania-callcenter.sh"
+        if [ -f "$REMOVE_SCRIPT" ] && [ -r "$REMOVE_SCRIPT" ]; then
+            rc=0
+            bash "$REMOVE_SCRIPT" || rc=$?
+            if [ "$rc" -ne 0 ]; then
+                echo "tlania-callcenter: WARNING: $REMOVE_SCRIPT exited with status $rc; continuing package removal (some deployed files or Asterisk/Apache configuration may need manual cleanup)" >&2
+            fi
+        else
+            echo "tlania-callcenter: WARNING: $REMOVE_SCRIPT not found; continuing package removal (some deployed files or Asterisk/Apache configuration may need manual cleanup)" >&2
+        fi
         ;;
     upgrade|deconfigure|failed-upgrade)
         stop_dialer
