@@ -90,6 +90,18 @@ class AMIEventProcess extends TuberiaProcess
     private $_tmp_actionid_agents = NULL;
     private $_tmp_estadoLoginAgente = NULL;
 
+    /* EN: Takeover after a dialer restart. A dialer stop leaves the dynamic
+     * (SIP/PJSIP/IAX2) agents in their queues and their calls up in Asterisk
+     * (see msg_finalizando). The first queue enumeration after start-up
+     * takes those agents over as logged in (_adoptarAgenteEnColas), then a
+     * CoreShowChannels enumeration finds the call each one is bridged to and
+     * SQLWorkerProcess gives back its open call_entry row, so the call is
+     * tracked again until its Hangup. */
+    private $_adopcionInicial = TRUE;       // until the first QueueStatusComplete
+    private $_agentesAdoptados = array();   // agent channels taken over
+    private $_tmp_actionid_canales = NULL;
+    private $_tmp_canales = NULL;
+
     // Lista de alarmas
     // List of alarms
     private $_nalarma = 0;
@@ -122,7 +134,7 @@ class AMIEventProcess extends TuberiaProcess
         // Registro de manejadores de eventos desde SQLWorkerProcess
         // Register event handlers from SQLWorkerProcess
         foreach (array('actualizarConfig', 'nuevaListaAgentes', 'idnewcall',
-            'idcurrentcall', 'idNuevaSesionAgente', ) as $k)
+            'idcurrentcall', 'idNuevaSesionAgente', 'llamadaEntranteRecuperada', ) as $k)
             $this->_tuberia->registrarManejador('SQLWorkerProcess', $k, array($this, "msg_$k"));
         foreach (array('informarCredencialesAsterisk', ) as $k)
             $this->_tuberia->registrarManejador('SQLWorkerProcess', $k, array($this, "rpc_$k"));
@@ -277,6 +289,8 @@ class AMIEventProcess extends TuberiaProcess
             $this->_tmp_actionid_agents = NULL;
             $this->_tmp_estadoLoginAgente = NULL;
         }
+        $this->_tmp_actionid_canales = NULL;
+        $this->_tmp_canales = NULL;
         $astman = new AMIClientConn($this->_multiplex, $this->_log);
         //$this->_momentoUltimaConnAsterisk = time();
 
@@ -361,7 +375,7 @@ class AMIEventProcess extends TuberiaProcess
                 'AgentCalled', 'AgentDump', 'AgentConnect', 'AgentComplete',
                 'QueueMemberPaused', 'ParkedCall', /*'ParkedCallTimeOut',*/
                 'ParkedCallGiveUp', 'QueueCallerAbandon', 'BridgeEnter',
-                'UserEvent'
+                'UserEvent', 'CoreShowChannel', 'CoreShowChannelsComplete'
             ) as $k)
                 $astman->add_event_handler($k, array($this, "msg_$k"));
 
@@ -2382,6 +2396,19 @@ class AMIEventProcess extends TuberiaProcess
                                 $this->_ami->Hangup($a->login_channel);
                             }
                         }
+                	} elseif ($a->estado_consola == 'logged-in') {
+                	    /* EN: A dynamic agent stays in its queues and its call
+                	     * stays up in Asterisk: the dialer process is going
+                	     * away, not the agent. Only the dialer-side session
+                	     * ends (the call is no longer tracked here and the
+                	     * login audit row is closed); the next dialer start
+                	     * takes the agent and the call over again
+                	     * (_adoptarAgenteEnColas). Removing the agent from its
+                	     * queues logged it out and its logoff hung up the live
+                	     * call on "systemctl restart tlania-dialer"
+                	     * (functional test T14). */
+                	    if (!is_null($a->llamada)) $this->_soltarLlamadaAgente($a);
+                	    $a->terminarLoginAgente($this->_ami, microtime(TRUE));
                 	} else {
                 	    foreach ($a->colas_actuales as $q) $this->_ami->QueueRemove($q, $a->channel);
                     }
@@ -4287,7 +4314,187 @@ Uniqueid: 1429642067.241008
         if ($this->DEBUG) $this->_log->output("DEBUG: fin de verificación de pertenencia a colas con QueueStatus. | EN: end of queue membership verification with QueueStatus.");
         $this->_tmp_estadoAgenteCola = NULL;
 
+        // EN: only the first enumeration after start-up takes agents over
+        $this->_adopcionInicial = FALSE;
+        if (count($this->_agentesAdoptados) > 0) $this->_iniciarRecuperacionLlamadas();
+
         $this->_iniciarAgents();
+    }
+
+    /* EN: Takes over, on the first queue enumeration after start-up, a
+     * dynamic agent that is still a member of its dynamic queues: a dialer
+     * stop or restart leaves logged-in dynamic agents in their queues (see
+     * msg_finalizando). The agent is logged in again through the ordinary
+     * path (new login audit row, AgentLogin event), and its call, if any,
+     * is looked for afterwards (_iniciarRecuperacionLlamadas). Later
+     * enumerations keep removing a logged-out agent from its queues. */
+    private function _adoptarAgenteEnColas($a, $colas)
+    {
+        if (!$this->_adopcionInicial || $this->_finalizandoPrograma) return FALSE;
+        if (!$a->estatus || $a->estado_consola != 'logged-out' || !is_null($a->extension))
+            return FALSE;
+
+        $this->_log->output('INFO: agente '.$a->channel.' sigue en las colas ['.
+            implode(' ', $colas).'] al iniciar el dialer, se retoma su sesión'.
+            ' | EN: agent '.$a->channel.' is still in queues ['.implode(' ', $colas).
+            '] at dialer start-up, taking its session over');
+        /* EN: A dynamic agent logs in on its own phone, so its login
+         * extension is its Asterisk interface (PJSIP/9950), the same value
+         * ECCP loginagent stores (devices.dial): getagentstatus keeps
+         * reporting channel/extension and PeerStatus events still match. */
+        $a->iniciarLoginAgente($a->getQueueInterface());
+        $a->completarLoginAgente($this->_ami);
+        $this->_agentesAdoptados[] = $a->channel;
+        return TRUE;
+    }
+
+    /* EN: Lists the channels (CoreShowChannels) to find the call each agent
+     * taken over at start-up is bridged to. */
+    private function _iniciarRecuperacionLlamadas()
+    {
+        $this->_tmp_actionid_canales = 'CoreShowChannels-'.posix_getpid().'-'.time();
+        $this->_tmp_canales = array();
+        $r = $this->_ami->CoreShowChannels($this->_tmp_actionid_canales);
+        if (!is_array($r) || !isset($r['Response']) || $r['Response'] != 'Success') {
+            $this->_log->output('ERR: '.__METHOD__.' no se pudo listar canales para recuperar llamadas'.
+                ' | EN: could not list channels to recover calls: '.
+                (is_array($r) && isset($r['Message']) ? $r['Message'] : '(no response)'));
+            $this->_tmp_actionid_canales = NULL;
+            $this->_tmp_canales = NULL;
+            $this->_agentesAdoptados = array();
+        }
+    }
+
+    public function msg_CoreShowChannel($sEvent, $params, $sServer, $iPort)
+    {
+        if (is_null($this->_tmp_actionid_canales)) return FALSE;
+        if (!isset($params['ActionID']) || $params['ActionID'] != $this->_tmp_actionid_canales) return FALSE;
+
+        $this->_tmp_canales[] = array(
+            'Channel'   =>  isset($params['Channel']) ? $params['Channel'] : '',
+            'Uniqueid'  =>  isset($params['Uniqueid']) ? $params['Uniqueid'] : '',
+            'Linkedid'  =>  isset($params['Linkedid']) ? $params['Linkedid'] : '',
+            'BridgeId'  =>  isset($params['BridgeId']) ? $params['BridgeId'] : '',
+        );
+        return FALSE;
+    }
+
+    public function msg_CoreShowChannelsComplete($sEvent, $params, $sServer, $iPort)
+    {
+        if (is_null($this->_tmp_actionid_canales)) return FALSE;
+        if (!isset($params['ActionID']) || $params['ActionID'] != $this->_tmp_actionid_canales) return FALSE;
+
+        $canales = $this->_tmp_canales;
+        $this->_tmp_actionid_canales = NULL;
+        $this->_tmp_canales = NULL;
+        $adoptados = $this->_agentesAdoptados;
+        $this->_agentesAdoptados = array();
+
+        foreach ($adoptados as $sAgente) {
+            $a = $this->_listaAgentes->buscar('agentchannel', $sAgente);
+            if (is_null($a) || $a->estado_consola != 'logged-in' || !is_null($a->llamada)) continue;
+
+            // The agent's own channel (PJSIP/9950-00000001) in a bridge
+            $sPrefijo = $a->getQueueInterface().'-';
+            $canalAgente = NULL;
+            foreach ($canales as $c) {
+                if (strpos($c['Channel'], $sPrefijo) === 0 && $c['BridgeId'] !== '') {
+                    $canalAgente = $c;
+                    break;
+                }
+            }
+            if (is_null($canalAgente)) continue;
+
+            $remotos = array();
+            foreach ($canales as $c) {
+                if ($c['BridgeId'] === $canalAgente['BridgeId'] && $c['Channel'] !== $canalAgente['Channel'])
+                    $remotos[] = $c;
+            }
+            if (count($remotos) <= 0) continue;
+
+            $this->_log->output('INFO: agente '.$sAgente.' retomado está en llamada ('.
+                $canalAgente['Channel'].'), se busca su registro de llamada entrante'.
+                ' | EN: taken-over agent '.$sAgente.' is on a call ('.$canalAgente['Channel'].
+                '), looking up its incoming call row');
+            $this->_tuberia->msg_SQLWorkerProcess_recuperarLlamadaEntrante(
+                $sAgente, $a->id_agent, $canalAgente['Channel'],
+                $canalAgente['Uniqueid'], $remotos);
+        }
+        return FALSE;
+    }
+
+    public function msg_llamadaEntranteRecuperada($sFuente, $sDestino,
+        $sNombreMensaje, $iTimestamp, $datos)
+    {
+        if ($this->DEBUG) {
+            $this->_log->output('DEBUG: '.__METHOD__.' recibido/received: '.print_r($datos, 1));
+        }
+        call_user_func_array(array($this, '_llamadaEntranteRecuperada'), $datos);
+    }
+
+    /* EN: Tracks again an incoming call answered before a dialer restart.
+     * $tupla is its open call_entry row (SQLWorkerProcess::
+     * _recuperarLlamadaEntrante); the link is replayed with the original
+     * answer time, so call_entry goes back to 'activa', current_call_entry
+     * gets its row and the Hangup finalizes the call the ordinary way. */
+    private function _llamadaEntranteRecuperada($sAgente, $sAgentChannel,
+        $sUniqueidAgente, $sRemChannel, $tupla)
+    {
+        $a = $this->_listaAgentes->buscar('agentchannel', $sAgente);
+        if (is_null($a) || $a->estado_consola != 'logged-in' || !is_null($a->llamada)) {
+            $this->_log->output('WARN: '.__METHOD__.' agente '.$sAgente.' ya no está libre y logoneado,'.
+                ' no se recupera llamada id='.$tupla['id'].
+                ' | EN: agent '.$sAgente.' is no longer logged in and free, call id='.
+                $tupla['id'].' not recovered');
+            return;
+        }
+        if (!is_null($this->_listaLlamadas->buscar('uniqueid', $tupla['uniqueid']))) return;
+
+        $llamada = $this->_listaLlamadas->nuevaLlamada('incoming');
+        $llamada->uniqueid = $tupla['uniqueid'];
+        $llamada->id_queue_call_entry = $tupla['id_queue_call_entry'];
+        $llamada->phone = $tupla['callerid'];
+        if (!is_null($tupla['id_campaign']) && isset($this->_colasEntrantes[$tupla['queue']])) {
+            $c = $this->_colasEntrantes[$tupla['queue']]['campania'];
+            if (!is_null($c) && $c->id == $tupla['id_campaign']) $llamada->campania = $c;
+        }
+        $llamada->llamadaRecuperadaEnCola($tupla['timestamp_entry_queue'], $sRemChannel, $tupla['queue']);
+        $llamada->id_llamada = $tupla['id'];
+        $llamada->llamadaEnlazadaAgente($tupla['timestamp_init'], $a, $sRemChannel,
+            $sUniqueidAgente, $a->channel, $sAgentChannel);
+        $this->_log->output('INFO: llamada entrante id='.$tupla['id'].' (cliente '.$sRemChannel.
+            ') recuperada para agente '.$sAgente.' | EN: incoming call id='.$tupla['id'].
+            ' (client '.$sRemChannel.') recovered for agent '.$sAgente);
+
+        // The call may have ended between the channel listing and now.
+        $this->_ami->asyncGetVar(
+            array($this, '_cb_GetVar_llamadaRecuperada'),
+            array($llamada, $sRemChannel),
+            $sRemChannel, 'UNIQUEID');
+    }
+
+    public function _cb_GetVar_llamadaRecuperada($r, $llamada, $sRemChannel)
+    {
+        if ($r['Response'] == 'Success') return;
+        if (!is_null($llamada->timestamp_hangup) || is_null($llamada->agente)) return;
+        $this->_log->output('INFO: '.__METHOD__.' el canal '.$sRemChannel.' de la llamada recuperada'.
+            ' ya no existe, se finaliza | EN: channel '.$sRemChannel.' of the recovered call'.
+            ' is gone, finalizing it');
+        $llamada->llamadaFinalizaSeguimiento(microtime(TRUE),
+            $this->_config['dialer']['llamada_corta']);
+    }
+
+    /* EN: Stops tracking the call of an agent (dialer shutdown): the call
+     * is left up in Asterisk. */
+    private function _soltarLlamadaAgente($a)
+    {
+        $llamada = $a->llamada;
+        $this->_log->output('INFO: agente '.$a->channel.' tiene una llamada '.
+            'activa al finalizar el dialer, se deja en Asterisk sin seguimiento | EN: agent '.
+            $a->channel.' has a live call at dialer shutdown, leaving it up in Asterisk untracked (channel '.
+            $llamada->actualchannel.')');
+        $a->quitarLlamadaAtendida();
+        $this->_listaLlamadas->remover($llamada);
     }
 
     private function _evaluarPertenenciaColas($a, $estadoCola)
@@ -4375,7 +4582,9 @@ Uniqueid: 1429642067.241008
             // The dynamic agent should not be in any of the queues
             if ($a->type != 'Agent') {
                 $diffcolas = array_intersect($a->colas_actuales, $a->colas_dinamicas);
-                if (count($diffcolas) > 0) {
+                if (count($diffcolas) > 0 && $this->_adoptarAgenteEnColas($a, $diffcolas)) {
+                    // EN: taken over after a dialer restart, it stays in its queues
+                } elseif (count($diffcolas) > 0) {
                     $this->_log->output('INFO: agente DESLOGONEADO '.$sAgente.' debe ser '.
                         'quitado de las colas ['.implode(' ', $diffcolas).'] | EN: LOGGED-OUT agent '.$sAgente.' must be removed from queues ['.implode(' ', $diffcolas).']');
                     foreach ($diffcolas as $q) {
@@ -4904,7 +5113,13 @@ Uniqueid: 1429642067.241008
         unset($this->_ultimaConsultaFallida[$sAgente]);
         unset($this->_consultaTerminadaEn[$sAgente]);
 
-        if (!is_null($a->llamada)) {
+        if (!is_null($a->llamada) && $this->_finalizandoPrograma) {
+            /* EN: The dialer is shutting down: the call itself belongs to
+             * Asterisk and must survive a dialer stop or restart (functional
+             * test T14). Hanging up the client here killed every live call
+             * of an agent logged off by the shutdown. */
+            $this->_soltarLlamadaAgente($a);
+        } elseif (!is_null($a->llamada)) {
             $this->_log->output('WARN: agente '.$a->channel.' todavía tiene una '.
                 'llamada al procesar '.$evtname.', se cierra... | EN: agent '.$a->channel.' still has a call when processing '.$evtname.', closing...');
             $llamada = $a->llamada;

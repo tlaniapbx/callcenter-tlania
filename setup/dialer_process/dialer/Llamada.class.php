@@ -944,6 +944,18 @@ class Llamada
 
     }
 
+    /* EN: Restores the queue state of an incoming call that a previous
+     * dialer instance already inserted in call_entry (takeover after a
+     * dialer restart, AMIEventProcess::_llamadaEntranteRecuperada). Unlike
+     * llamadaEntraEnCola, nothing is written to the database. */
+    public function llamadaRecuperadaEnCola($timestamp, $channel, $sQueueNumber)
+    {
+        $this->timestamp_enterqueue = $timestamp;
+        $this->_queuenumber = $sQueueNumber;
+        $this->channel = $channel;
+        $this->status = 'OnQueue';
+    }
+
     public function llamadaEnlazadaAgente($timestamp, $agent, $sRemChannel,
         $uniqueid_agente, $sAgentChannel, $sActualAgentChannel = NULL)
     {

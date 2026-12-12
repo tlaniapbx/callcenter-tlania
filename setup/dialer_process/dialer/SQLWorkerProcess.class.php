@@ -128,7 +128,8 @@ class SQLWorkerProcess extends TuberiaProcess
             'verificarFinLlamadasAgendables', 'agregarArchivoGrabacion',
             'AgentLogin', 'AgentLogoff', 'AgentLinked', 'AgentUnlinked',
             'marcarFinalHold', 'nuevaMembresiaCola', 'notificarProgresoLlamada',
-            'requerir_credencialesAsterisk', 'AgentStateChange',) as $k)
+            'requerir_credencialesAsterisk', 'AgentStateChange',
+            'recuperarLlamadaEntrante',) as $k)
             $this->_tuberia->registrarManejador('AMIEventProcess', $k, array($this, "msg_$k"));
 
         // Registro de manejadores de eventos desde ECCPWorkerProcess
@@ -731,6 +732,14 @@ class SQLWorkerProcess extends TuberiaProcess
         $this->_encolarAccionPendiente('_AgentUnlinked', $datos);
     }
 
+    public function msg_recuperarLlamadaEntrante($sFuente, $sDestino, $sNombreMensaje, $iTimestamp, $datos)
+    {
+        if ($this->DEBUG) {
+            $this->_log->output('DEBUG: '.__METHOD__.' - datos/data: '.print_r($datos, 1));
+        }
+        $this->_encolarAccionPendiente('_recuperarLlamadaEntrante', $datos);
+    }
+
     public function msg_marcarFinalHold($sFuente, $sDestino, $sNombreMensaje, $iTimestamp, $datos)
     {
         if ($this->DEBUG) {
@@ -1169,6 +1178,48 @@ class SQLWorkerProcess extends TuberiaProcess
 
         $eventos[] = array('ECCPProcess', 'emitirEventos', array($eventos_forward));
         return $eventos;
+    }
+
+    /* EN: Looks up the open call_entry row of a call answered before a
+     * dialer restart (takeover, AMIEventProcess::
+     * msg_CoreShowChannelsComplete). $remotos are the channels bridged with
+     * the agent channel; the row is the newest answered and unfinished one
+     * of this agent whose uniqueid is the Uniqueid (or else the Linkedid) of
+     * one of them. Its timestamps are converted here with the same PHP
+     * timezone that wrote them. */
+    private function _recuperarLlamadaEntrante($sAgente, $id_agent,
+        $sAgentChannel, $sUniqueidAgente, $remotos)
+    {
+        $sth = $this->_db->prepare(
+            'SELECT call_entry.id, call_entry.id_queue_call_entry, '.
+                'call_entry.id_campaign, call_entry.callerid, call_entry.uniqueid, '.
+                'call_entry.datetime_entry_queue, call_entry.datetime_init, '.
+                'queue_call_entry.queue '.
+            'FROM call_entry, queue_call_entry '.
+            'WHERE queue_call_entry.id = call_entry.id_queue_call_entry '.
+                'AND call_entry.uniqueid = ? AND call_entry.id_agent = ? '.
+                'AND call_entry.datetime_end IS NULL '.
+                'AND call_entry.datetime_init IS NOT NULL '.
+            'ORDER BY call_entry.id DESC LIMIT 1');
+        foreach (array('Uniqueid', 'Linkedid') as $k) {
+            foreach ($remotos as $c) {
+                if (!isset($c[$k]) || $c[$k] === '') continue;
+                $sth->execute(array($c[$k], $id_agent));
+                $tupla = $sth->fetch(PDO::FETCH_ASSOC);
+                $sth->closeCursor();
+                if (!$tupla) continue;
+
+                $tupla['timestamp_init'] = strtotime($tupla['datetime_init']);
+                $tupla['timestamp_entry_queue'] = is_null($tupla['datetime_entry_queue'])
+                    ? $tupla['timestamp_init'] : strtotime($tupla['datetime_entry_queue']);
+                return array(array('AMIEventProcess', 'llamadaEntranteRecuperada',
+                    array($sAgente, $sAgentChannel, $sUniqueidAgente, $c['Channel'], $tupla)));
+            }
+        }
+        $this->_log->output('INFO: '.__METHOD__.' no hay registro abierto de llamada entrante'.
+            ' para '.$sAgente.' | EN: no open incoming call row for '.$sAgente.
+            ' (agent channel '.$sAgentChannel.')');
+        return array();
     }
 
     private function _AgentLogoff($sAgente, $iTimestampLogout, $id_agent, $id_sesion, $pausas)
