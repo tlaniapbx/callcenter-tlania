@@ -55,6 +55,7 @@ class paloSantoDontCall
     function listarDontCall($limit = NULL, $offset = 0)
     {
         $sql = 'SELECT id, caller_id, date_income, status FROM dont_call ORDER BY caller_id';
+        $param = NULL;
         if (!is_null($limit)) {
             $sql .= ' LIMIT ? OFFSET ?';
             $param[] = $limit;
@@ -66,6 +67,22 @@ class paloSantoDontCall
             return NULL;
         }
         return $recordset;
+    }
+
+    /**
+     * Entry of one number: array(id, caller_id, date_income, status), NULL
+     * when the number is not on the list, FALSE on a database error.
+     */
+    function buscarDontCall($caller_id)
+    {
+        $tupla = $this->_db->getFirstRowQuery(
+            'SELECT id, caller_id, date_income, status FROM dont_call WHERE caller_id = ?',
+            TRUE, array($caller_id));
+        if (!is_array($tupla)) {
+            $this->errMsg = $this->_db->errMsg;
+            return FALSE;
+        }
+        return (count($tupla) > 0) ? $tupla : NULL;
     }
 
     function borrarDontCall($arrData)

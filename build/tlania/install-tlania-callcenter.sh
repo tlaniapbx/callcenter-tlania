@@ -41,6 +41,9 @@ UNIT_FILE="/etc/systemd/system/$UNIT_NAME.service"
 # start/stop the dialer (tlania-service only handles platform services).
 DIALER_HELPER_NAME=callcenter_dialer
 DIALER_HELPER="/usr/share/tlania/privileged/$DIALER_HELPER_NAME"
+# Do Not Call list command line tool (bulk upload, add, remove, check, list).
+DNC_CLI_NAME=issabel-callcenter-local-dnc
+DNC_CLI="/usr/bin/$DNC_CLI_NAME"
 WEB_MODULES_DIR=/var/www/html/modules
 # Module files for the menu. Not under /usr/share/tlania/module_installer:
 # tlania-module-sync handles every directory there and fails (also with
@@ -136,6 +139,8 @@ What it installs (dialer path):
   - the systemd unit ${UNIT_NAME}.service, enabled and (re)started, and
     the tlania-helper program ${DIALER_HELPER} (root:root 0755) the
     callcenter_config page uses to start and stop it;
+  - the Do Not Call list tool ${DNC_CLI} (root:root 0755: bulk
+    upload, --add, --remove, --check, --list);
   - the web modules in ${WEB_MODULES_DIR}/<module> (asterisk:asterisk);
     other files there are left untouched;
   - menu.xml, module.conf and VERSION in ${MODULE_STAGE_DIR}, and the
@@ -258,6 +263,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 SRC_DIALER="$REPO_ROOT/setup/dialer_process/dialer"
 SRC_UNIT="$REPO_ROOT/setup/dialer_process/$UNIT_NAME.service"
 SRC_HELPER="$REPO_ROOT/setup/dialer_process/$DIALER_HELPER_NAME"
+SRC_DNC_CLI="$REPO_ROOT/setup/usr/bin/$DNC_CLI_NAME"
 SRC_SQL="$REPO_ROOT/setup/call_center.sql"
 SRC_MODULES="$REPO_ROOT/modules"
 SRC_MENU="$REPO_ROOT/menu.xml"
@@ -265,7 +271,7 @@ SRC_VERSION="$REPO_ROOT/VERSION"
 SRC_SSE="$REPO_ROOT/setup/tlania-sse.conf"
 SRC_LOGROTATE_DIALER="$REPO_ROOT/setup/tlania-dialer.logrotate"
 SRC_LOGROTATE_MODULES="$REPO_ROOT/setup/callcenter-modules.logrotate"
-for f in "$SRC_DIALER/dialerd" "$SRC_DIALER/eccp-cert.sh" "$SRC_DIALER/PBXConfig.class.php" "$SRC_UNIT" "$SRC_HELPER" "$SRC_SQL" \
+for f in "$SRC_DIALER/dialerd" "$SRC_DIALER/eccp-cert.sh" "$SRC_DIALER/PBXConfig.class.php" "$SRC_UNIT" "$SRC_HELPER" "$SRC_DNC_CLI" "$SRC_SQL" \
          "$SRC_MODULES/agent_console/index.php" "$SRC_MENU" "$SRC_VERSION" "$SRC_SSE" \
          "$SRC_LOGROTATE_DIALER" "$SRC_LOGROTATE_MODULES"; do
     [ -e "$f" ] || die "cannot find $f - is $REPO_ROOT a callcenter-tlania checkout?"
@@ -756,9 +762,12 @@ fi
 if [ "$DRY_RUN" = true ]; then
     plan "install $UNIT_FILE, daemon-reload, enable and (re)start $UNIT_NAME"
     plan "install $DIALER_HELPER (root:root 0755)"
+    plan "install $DNC_CLI (root:root 0755)"
 else
     info "Installing $DIALER_HELPER"
     install -o root -g root -m 0755 "$SRC_HELPER" "$DIALER_HELPER"
+    info "Installing $DNC_CLI"
+    install -o root -g root -m 0755 "$SRC_DNC_CLI" "$DNC_CLI"
     info "Installing $UNIT_FILE"
     install -m 0644 "$SRC_UNIT" "$UNIT_FILE"
     systemctl daemon-reload

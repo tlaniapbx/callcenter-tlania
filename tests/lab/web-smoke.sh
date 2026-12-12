@@ -11,6 +11,9 @@
 # stores (paloACL::sessionToken(), computed on the VM as asterisk) and is
 # written into the php-fpm session file of a fresh session. The token is
 # never printed.
+#
+# WEB_SMOKE_OUT=<dir>: also copy each fetched page there as <module>.html
+# (used by functional tests that check the page content).
 set -euo pipefail
 
 MODULES=("$@")
@@ -67,6 +70,7 @@ for m in "${MODULES[@]}"; do
     else
         echo "OK   $m: HTTP $code, $size bytes"
     fi
+    if [ -n "${WEB_SMOKE_OUT:-}" ]; then cp "$WORK/$m.html" "$WEB_SMOKE_OUT/$m.html"; fi
 done
 sleep 1
 

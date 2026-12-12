@@ -60,7 +60,7 @@ absent_checks() {
     check "SSE conf absent (a2query)" bash -c '! a2query -c tlania-callcenter-sse >/dev/null 2>&1'
     for p in /etc/systemd/system/tlania-dialer.service /etc/apache2/conf-available/tlania-callcenter-sse.conf \
              /etc/logrotate.d/tlania-dialer /etc/logrotate.d/tlania-callcenter-modules /opt/tlania/dialer \
-             /usr/share/tlania/privileged/callcenter_dialer /usr/share/tlania/callcenter /etc/asterisk/modules_callcenter.conf; do
+             /usr/share/tlania/privileged/callcenter_dialer /usr/bin/issabel-callcenter-local-dnc /usr/share/tlania/callcenter /etc/asterisk/modules_callcenter.conf; do
         check "$p removed" test ! -e "$p"
     done
     local d

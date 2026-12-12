@@ -24,6 +24,7 @@ CONF_DIR=/etc/tlania/dialer
 UNIT_NAME=tlania-dialer
 UNIT_FILE="/etc/systemd/system/$UNIT_NAME.service"
 DIALER_HELPER="/usr/share/tlania/privileged/callcenter_dialer"
+DNC_CLI=/usr/bin/issabel-callcenter-local-dnc
 WEB_MODULES_DIR=/var/www/html/modules
 MODULE_STAGE_DIR=/usr/share/tlania/callcenter
 MENU_REMOVE=/usr/bin/tlania-menuremove
@@ -78,7 +79,8 @@ Options:
 
 Requires root. It removes only what ${INSTALLER_NAME} installs:
   - the ${UNIT_NAME} service (stopped, disabled, ${UNIT_FILE} deleted,
-    systemd reloaded) and the tlania-helper program ${DIALER_HELPER};
+    systemd reloaded), the tlania-helper program ${DIALER_HELPER}
+    and the Do Not Call list tool ${DNC_CLI};
   - the Call Center marker-delimited blocks in ${AST_EXT_CUSTOM}
     and ${AST_PARK_CUSTOM} (other content is kept; a changed
     file is backed up as <file>.callcenter-bak.<timestamp>), then
@@ -285,7 +287,7 @@ if [ "$PURGE" = true ]; then
 fi
 
 # ---------------------------------------------------------------------------
-# 1. systemd unit and tlania-helper program
+# 1. systemd unit, tlania-helper program and Do Not Call list tool
 # ---------------------------------------------------------------------------
 UNIT_KNOWN=false
 if [ -f "$UNIT_FILE" ] || systemctl cat "$UNIT_NAME.service" >/dev/null 2>&1; then
@@ -305,6 +307,7 @@ else
     info "Removed $UNIT_FILE"
 fi
 remove_path "$DIALER_HELPER"
+remove_path "$DNC_CLI"
 
 # ---------------------------------------------------------------------------
 # 2. Dialplan contexts and the callcenter_hold parking lot
