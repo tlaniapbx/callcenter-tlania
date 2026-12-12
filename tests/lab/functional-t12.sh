@@ -411,7 +411,7 @@ end_module
 M=graphic_calls
 begin_module $M
 req page "plain page" "" "menu=$M"
-req page "filter POST incoming" "$QIN|action=graph_histogram" "menu=$M" "${FECHAS[@]}" -d tipo=E -d estado=T -d queue=
+req page "filter POST incoming" "$QIN|chart-container" "menu=$M" "${FECHAS[@]}" -d tipo=E -d estado=T -d queue=
 req page "filter POST outgoing" "$QOUT" "menu=$M" "${FECHAS[@]}" -d tipo=S -d estado=T
 req page "filter POST incoming abandoned, queue $QIN" "$QIN" "menu=$M" "${FECHAS[@]}" -d tipo=E -d estado=A -d "queue=$QIN"
 exports $M "$QIN" "" "${FECHAS[@]}" -d tipo=E -d estado=T

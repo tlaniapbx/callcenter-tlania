@@ -82,7 +82,7 @@ function _moduleContent(&$smarty, $module_name)
     // EN: Show corresponding screen
     $contenidoModulo = '';
     $sAction = 'list_campaign';
-    if (isset($_GET['action'])) $sAction = $_GET['action'];
+    if (isset($_GET['action']) && is_string($_GET['action'])) $sAction = $_GET['action'];
     switch ($sAction) {
     case 'graph_histogram':
         $contenidoModulo = graphHistogram($pDB, $smarty, $module_name, $local_templates_dir);
@@ -108,8 +108,8 @@ function listHistogram($pDB, $smarty, $module_name, $local_templates_dir)
         "S" => _tr("Outgoing")
     );
     $sTipoLlamada = 'E';
-    if (isset($_GET['tipo'])) $sTipoLlamada = $_GET['tipo'];
-    if (isset($_POST['tipo'])) $sTipoLlamada = $_POST['tipo'];
+    if (isset($_GET['tipo']) && is_string($_GET['tipo'])) $sTipoLlamada = $_GET['tipo'];
+    if (isset($_POST['tipo']) && is_string($_POST['tipo'])) $sTipoLlamada = $_POST['tipo'];
     if (!in_array($sTipoLlamada, array_keys($comboTipos))) $sTipoLlamada = 'E';
     $_POST['tipo'] = $sTipoLlamada; // Para llenar el formulario
     $smarty->assign('TIPO', $_POST['tipo']);
@@ -122,18 +122,23 @@ function listHistogram($pDB, $smarty, $module_name, $local_templates_dir)
     );
     if ($sTipoLlamada == 'S') $comboEstados['N'] = _tr('No answer/Short call');
     $sEstadoLlamada = 'T';
-    if (isset($_GET['estado'])) $sEstadoLlamada = $_GET['estado'];
-    if (isset($_POST['estado'])) $sEstadoLlamada = $_POST['estado'];
+    if (isset($_GET['estado']) && is_string($_GET['estado'])) $sEstadoLlamada = $_GET['estado'];
+    if (isset($_POST['estado']) && is_string($_POST['estado'])) $sEstadoLlamada = $_POST['estado'];
     if (!in_array($sEstadoLlamada, array_keys($comboEstados))) $sEstadoLlamada = 'E';
     $_POST['estado'] = $sEstadoLlamada; // Para llenar el formulario
     $smarty->assign('ESTADO', $_POST['estado']);
 
     // Rango de fechas
     $sFechaInicial = $sFechaFinal = date('Y-m-d');
-    if (isset($_GET['fecha_ini'])) $sFechaInicial = date('Y-m-d', strtotime($_GET['fecha_ini']));
-    if (isset($_POST['fecha_ini'])) $sFechaInicial = date('Y-m-d', strtotime($_POST['fecha_ini']));
-    if (isset($_GET['fecha_fin'])) $sFechaFinal = date('Y-m-d', strtotime($_GET['fecha_fin']));
-    if (isset($_POST['fecha_fin'])) $sFechaFinal = date('Y-m-d', strtotime($_POST['fecha_fin']));
+    foreach (array('fecha_ini' => &$sFechaInicial, 'fecha_fin' => &$sFechaFinal) as $k => &$sTarget) {
+        foreach (array($_GET, $_POST) as $src) {
+            if (isset($src[$k]) && is_string($src[$k])) {
+                $ts = strtotime($src[$k]);
+                if ($ts !== FALSE) $sTarget = date('Y-m-d', $ts);
+            }
+        }
+    }
+    unset($sTarget);
     $_POST['fecha_ini'] = date('d M Y', strtotime($sFechaInicial));
     $_POST['fecha_fin'] = date('d M Y', strtotime($sFechaFinal));
     $smarty->assign('FECHA_INI', $sFechaInicial);
@@ -158,8 +163,8 @@ function listHistogram($pDB, $smarty, $module_name, $local_templates_dir)
     if (count($listaColas) > 0)
         $comboColas += array_combine($listaColas, $listaColas);
     $sColaElegida = NULL;
-    if (isset($_GET['queue'])) $sColaElegida = $_GET['queue'];
-    if (isset($_POST['queue'])) $sColaElegida = $_POST['queue'];
+    if (isset($_GET['queue']) && is_string($_GET['queue'])) $sColaElegida = $_GET['queue'];
+    if (isset($_POST['queue']) && is_string($_POST['queue'])) $sColaElegida = $_POST['queue'];
     if (!in_array($sColaElegida, $listaColas)) $sColaElegida = '';
     $_POST['queue'] = $sColaElegida; // Para llenar el formulario
     $smarty->assign('QUEUE', $_POST['queue']);
@@ -189,7 +194,8 @@ function listHistogram($pDB, $smarty, $module_name, $local_templates_dir)
         $arrCols[] = array('name' => $sQueue);
         $iTotalCola = 0;
         foreach ($hist as $i => $iNumCalls) {
-        	$arrData[$i][] = $iNumCalls;
+            $iNumCalls = (int)$iNumCalls;
+            $arrData[$i][] = $iNumCalls;
             $arrTodos[$i] += $iNumCalls;
             $iTotalCola += $iNumCalls;
         }
@@ -227,25 +233,254 @@ function listHistogram($pDB, $smarty, $module_name, $local_templates_dir)
     $oGrid->enableExport();
     if (isset($_GET['exportcsv']) && $_GET['exportcsv'] == 'yes') {
         $fechaActual = date("Y-m-d");
-        header("Cache-Control: private");
-        header("Pragma: cache");
-        header('Content-Type: text/csv; charset=UTF-8; header=present');
-        $title = "\"calls-per-hour-".$fechaActual.".csv\"";
-        header("Content-disposition: attachment; filename={$title}");
+        if (!headers_sent()) {
+            header("Cache-Control: private");
+            header("Pragma: cache");
+            header('Content-Type: text/csv; charset=UTF-8; header=present');
+            $title = "\"calls-per-hour-".$fechaActual.".csv\"";
+            header("Content-disposition: attachment; filename={$title}");
+        }
         return $oGrid->fetchGridCSV($arrGrid, $arrData);
     } else {
-        $bExportando =
-              ( (isset( $_GET['exportcsv'] ) && $_GET['exportcsv'] == 'yes') ||
-                (isset( $_GET['exportspreadsheet'] ) && $_GET['exportspreadsheet'] == 'yes') ||
-                (isset( $_GET['exportpdf'] ) && $_GET['exportpdf'] == 'yes')
-              ) ;
+        $bExportando = (
+            (isset($_GET['exportcsv']) && $_GET['exportcsv'] == 'yes') ||
+            (isset($_GET['exportspreadsheet']) && $_GET['exportspreadsheet'] == 'yes') ||
+            (isset($_GET['exportpdf']) && $_GET['exportpdf'] == 'yes') ||
+            (method_exists($oGrid, 'isExportAction') && $oGrid->isExportAction())
+        );
         $sContenido = $oGrid->fetchGrid($arrGrid, $arrData, $arrLang);
-        if (!$bExportando) {
-            if (strpos($sContenido, '<form') === FALSE)
-                $sContenido = "<form  method=\"POST\" style=\"margin-bottom:0;\" action=\"$url\">$sContenido</form>";
+        if ($bExportando) {
+            return is_null($sContenido) ? '' : $sContenido;
         }
+        $sContenido = (string)$sContenido;
+        if (strpos($sContenido, '<form') === FALSE)
+            $sContenido = "<form  method=\"POST\" style=\"margin-bottom:0;\" action=\"$url\">$sContenido</form>";
+        $arrDatasets = buildGraphicCallsDatasets(
+            $oCalls,
+            $sTipoLlamada,
+            $sEstadoLlamada,
+            $sFechaInicial,
+            $sFechaFinal,
+            $sColaElegida,
+            $arrTodos,
+            $comboEstados
+        );
+        $sContenido .= buildGraphicCallsChartHtml($arrDatasets, array(
+            'title'       => _tr('Graphic Calls per hour'),
+            'queue'       => $sColaElegida,
+            'queue_label' => _tr('Cola'),
+            'x_label'     => _tr('Hour'),
+            'y_label'     => _tr('Calls'),
+        ));
         return $sContenido;
     }
+}
+
+/**
+ * Sum a queue-keyed 24-hour histogram returned by paloSantoCallsHour::getCalls()
+ * into a flat 24-element integer array (0..23), optionally restricted to one queue.
+ */
+function aggregateHourlySeries($arrCallsByQueue, $sSelectedQueue = '')
+{
+    $totals = array_fill(0, 24, 0);
+    if (!is_array($arrCallsByQueue)) {
+        return $totals;
+    }
+    $sSelectedQueue = (string)$sSelectedQueue;
+    foreach ($arrCallsByQueue as $sQueue => $hist) {
+        if ($sSelectedQueue !== '' && (string)$sQueue !== $sSelectedQueue) {
+            continue;
+        }
+        if (!is_array($hist)) {
+            continue;
+        }
+        for ($i = 0; $i < 24; $i++) {
+            $totals[$i] += isset($hist[$i]) ? (int)$hist[$i] : 0;
+        }
+    }
+    return $totals;
+}
+
+/**
+ * Assemble the Chart.js dataset list for the current histogram filter state.
+ * When viewing All statuses ('T'), also includes Completed/Abandoned (and
+ * No answer/Short call for outgoing) series if cleanly available.
+ */
+function buildGraphicCallsDatasets(
+    $oCalls,
+    $sTipoLlamada,
+    $sEstadoLlamada,
+    $sFechaInicial,
+    $sFechaFinal,
+    $sColaElegida,
+    $arrTodos,
+    $comboEstados
+) {
+    $roleMap = array(
+        'T' => 'all',
+        'E' => 'completed',
+        'A' => 'abandoned',
+        'N' => 'no_answer',
+    );
+    $statusLabel = isset($comboEstados[$sEstadoLlamada])
+        ? (string)$comboEstados[$sEstadoLlamada]
+        : _tr('All');
+    $primaryRole = isset($roleMap[$sEstadoLlamada]) ? $roleMap[$sEstadoLlamada] : 'all';
+
+    $datasets = array(
+        array(
+            'label' => $statusLabel,
+            'role'  => $primaryRole,
+            'data'  => array_map('intval', array_values($arrTodos)),
+        ),
+    );
+
+    if ($sEstadoLlamada === 'T' && is_object($oCalls) && method_exists($oCalls, 'getCalls')) {
+        $breakdownStates = array(
+            'E' => array('label' => _tr('Completed'), 'role' => 'completed'),
+            'A' => array('label' => _tr('Abandoned'), 'role' => 'abandoned'),
+        );
+        if ($sTipoLlamada === 'S') {
+            $breakdownStates['N'] = array(
+                'label' => _tr('No answer/Short call'),
+                'role'  => 'no_answer',
+            );
+        }
+        foreach ($breakdownStates as $code => $meta) {
+            $arrSub = $oCalls->getCalls($sTipoLlamada, $code, $sFechaInicial, $sFechaFinal);
+            if (is_array($arrSub)) {
+                $datasets[] = array(
+                    'label' => $meta['label'],
+                    'role'  => $meta['role'],
+                    'data'  => aggregateHourlySeries($arrSub, $sColaElegida),
+                );
+            }
+        }
+    }
+
+    return $datasets;
+}
+
+/**
+ * Render an interactive Chart.js 24-hour bar chart inside Tlania's
+ * `.chart-container` wrapper using `--tl-*` CSS custom properties with safe
+ * light/dark fallbacks. Must only be appended in normal HTML view (never on
+ * CSV, spreadsheet, or PDF exports).
+ */
+function buildGraphicCallsChartHtml($datasets, $options = array())
+{
+    $labels = array();
+    for ($h = 0; $h < 24; $h++) {
+        $labels[] = sprintf('%02d:00', $h);
+    }
+
+    $normalizedDatasets = array();
+    if (is_array($datasets)) {
+        foreach ($datasets as $ds) {
+            if (!is_array($ds)) {
+                continue;
+            }
+            $label = isset($ds['label']) ? (string)$ds['label'] : '';
+            $role = isset($ds['role']) ? (string)$ds['role'] : 'all';
+            $raw = (isset($ds['data']) && is_array($ds['data'])) ? $ds['data'] : array();
+            $series = array();
+            for ($h = 0; $h < 24; $h++) {
+                $series[] = isset($raw[$h]) ? (int)$raw[$h] : 0;
+            }
+            $normalizedDatasets[] = array(
+                'label' => $label,
+                'role'  => $role,
+                'data'  => $series,
+            );
+        }
+    }
+
+    $sTitle = (isset($options['title']) && is_scalar($options['title'])) ? (string)$options['title'] : _tr('Graphic Calls per hour');
+    $sQueue = (isset($options['queue']) && is_scalar($options['queue'])) ? (string)$options['queue'] : '';
+    $sQueueLabel = (isset($options['queue_label']) && is_scalar($options['queue_label'])) ? (string)$options['queue_label'] : _tr('Cola');
+    $sXLabel = (isset($options['x_label']) && is_scalar($options['x_label'])) ? (string)$options['x_label'] : _tr('Hour');
+    $sYLabel = (isset($options['y_label']) && is_scalar($options['y_label'])) ? (string)$options['y_label'] : _tr('Calls');
+    $sCanvasId = (isset($options['canvas_id']) && is_string($options['canvas_id']))
+        ? preg_replace('/[^A-Za-z0-9_-]/', '', $options['canvas_id'])
+        : 'graphic-calls-chart';
+    if ($sCanvasId === '' || $sCanvasId === NULL) $sCanvasId = 'graphic-calls-chart';
+    $bIncludeCdn = !isset($options['include_cdn']) || (bool)$options['include_cdn'];
+
+    $sHeading = ($sQueue !== '') ? ($sTitle.' — '.$sQueueLabel.': '.$sQueue) : $sTitle;
+    $sHeadingEsc = htmlspecialchars($sHeading, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
+    $payload = array(
+        'canvasId' => $sCanvasId,
+        'title'    => $sHeading,
+        'xLabel'   => $sXLabel,
+        'yLabel'   => $sYLabel,
+        'labels'   => $labels,
+        'datasets' => $normalizedDatasets,
+    );
+    $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+        | (defined('JSON_INVALID_UTF8_SUBSTITUTE') ? JSON_INVALID_UTF8_SUBSTITUTE : 0);
+    $sPayloadJson = json_encode($payload, $jsonFlags);
+    if ($sPayloadJson === FALSE) $sPayloadJson = '{}';
+
+    $sCdnTag = $bIncludeCdn
+        ? "<script src=\"https://cdn.jsdelivr.net/npm/chart.js\"></script>\n"
+        : '';
+
+    return "\n"
+        ."<style>:where(.chart-container){margin-top:16px;padding:16px;background:var(--tl-surface,#ffffff);border:1px solid var(--tl-outline,#d0d7de);border-radius:var(--tl-radius-lg,8px);color:var(--tl-text,#1f2328);}</style>\n"
+        ."<div class=\"chart-container\">\n"
+        ."  <div class=\"graphic-calls-chart-title\" style=\"margin:0 0 12px 0;font-size:1rem;font-weight:600;color:var(--tl-text,var(--tl-on-surface,#1f2328));\">{$sHeadingEsc}</div>\n"
+        ."  <div style=\"position:relative;height:340px;width:100%;\">\n"
+        ."    <canvas id=\"{$sCanvasId}\" role=\"img\" aria-label=\"{$sHeadingEsc}\"></canvas>\n"
+        ."  </div>\n"
+        ."</div>\n"
+        .$sCdnTag
+        ."<script>\n"
+        ."(function () {\n"
+        ."    var cfg = {$sPayloadJson};\n"
+        ."    var canvas = document.getElementById(cfg.canvasId);\n"
+        ."    if (typeof Chart !== 'undefined' && canvas && canvas.getContext) {\n"
+        ."        var rs = window.getComputedStyle ? window.getComputedStyle(document.documentElement) : null;\n"
+        ."        var tok = function (names, fb) {\n"
+        ."            if (!rs) return fb;\n"
+        ."            for (var i = 0; i < names.length; i++) {\n"
+        ."                var v = rs.getPropertyValue(names[i]);\n"
+        ."                if (v && v.trim() !== '') return v.trim();\n"
+        ."            }\n"
+        ."            return fb;\n"
+        ."        };\n"
+        ."        var textCol = tok(['--tl-text', '--tl-on-surface', '--tl-text-primary'], '#1f2328');\n"
+        ."        var mutedCol = tok(['--tl-text-muted', '--tl-on-surface-variant', '--tl-muted'], '#57606a');\n"
+        ."        var gridCol = tok(['--tl-outline', '--tl-border', '--tl-divider'], 'rgba(128, 128, 128, 0.25)');\n"
+        ."        var palette = {\n"
+        ."            all: tok(['--tl-primary', '--tl-accent'], '#2563eb'),\n"
+        ."            completed: tok(['--tl-success', '--tl-positive'], '#16a34a'),\n"
+        ."            abandoned: tok(['--tl-warning', '--tl-danger'], '#ea580c'),\n"
+        ."            no_answer: tok(['--tl-info', '--tl-secondary'], '#7c3aed')\n"
+        ."        };\n"
+        ."        var datasets = [];\n"
+        ."        for (var j = 0; j < cfg.datasets.length; j++) {\n"
+        ."            var ds = cfg.datasets[j], col = palette[ds.role] || palette.all;\n"
+        ."            datasets.push({ label: ds.label, data: ds.data, backgroundColor: col, borderColor: col, borderWidth: 1, borderRadius: 3, maxBarThickness: 28 });\n"
+        ."        }\n"
+        ."        new Chart(canvas.getContext('2d'), {\n"
+        ."            type: 'bar',\n"
+        ."            data: { labels: cfg.labels, datasets: datasets },\n"
+        ."            options: {\n"
+        ."                responsive: true, maintainAspectRatio: false,\n"
+        ."                interaction: { mode: 'index', intersect: false },\n"
+        ."                plugins: { legend: { display: datasets.length > 0, labels: { color: textCol } }, tooltip: { enabled: true } },\n"
+        ."                scales: {\n"
+        ."                    x: { title: { display: !!cfg.xLabel, text: cfg.xLabel, color: mutedCol }, ticks: { color: mutedCol }, grid: { color: gridCol } },\n"
+        ."                    y: { beginAtZero: true, title: { display: !!cfg.yLabel, text: cfg.yLabel, color: mutedCol }, ticks: { color: mutedCol, precision: 0 }, grid: { color: gridCol } }\n"
+        ."                }\n"
+        ."            }\n"
+        ."        });\n"
+        ."    } else if (canvas && canvas.parentNode && canvas.parentNode.parentNode) {\n"
+        ."        canvas.parentNode.parentNode.style.display = 'none';\n"
+        ."    }\n"
+        ."})();\n"
+        ."</script>\n";
 }
 
 function getFormFilter($arrDataTipo, $arrDataEstado, $arrDataQueues)
@@ -308,13 +543,13 @@ function graphHistogram($pDB, $smarty, $module_name, $local_templates_dir)
     }
 
     // Tipo de llamada Entrante o Saliente
-    if (!isset($_GET['tipo'])) return '';
+    if (!isset($_GET['tipo']) || !is_string($_GET['tipo'])) return '';
     $sTipoLlamada = $_GET['tipo'];
     if (!in_array($sTipoLlamada, array('E', 'S'))) return '';
 
     // Fechas inicial y final del rango
-    if (!isset($_GET['fecha_ini'])) return '';
-    if (!isset($_GET['fecha_fin'])) return '';
+    if (!isset($_GET['fecha_ini']) || !is_string($_GET['fecha_ini'])) return '';
+    if (!isset($_GET['fecha_fin']) || !is_string($_GET['fecha_fin'])) return '';
     $sFechaInicial = $_GET['fecha_ini']; $sFechaFinal = $_GET['fecha_fin'];
     $sFormatoFecha = '^[[:digit:]]{4}-[[:digit:]]{2}-[[:digit:]]{2}$';
     if (!preg_match("/".$sFormatoFecha."/", $sFechaInicial)) return '';
@@ -332,7 +567,7 @@ function graphHistogram($pDB, $smarty, $module_name, $local_templates_dir)
 
     // Validación de la cola graficada
     $sQueue = '';
-    if (isset($_GET['queue'])) $sQueue = $_GET['queue'];
+    if (isset($_GET['queue']) && is_string($_GET['queue'])) $sQueue = $_GET['queue'];
     if (!in_array($sQueue, array_keys($arrCalls['todas']))) $sQueue = '';
 
     $listaVacia = array_fill(0, 24, 0);

@@ -116,7 +116,7 @@ class ECCPConn
                 $response = $this->_generarRespuestaFallo(500, 'Server error - database failure');
             } else {
                 if ($this->DEBUG) {
-                    $iTimestampRecibido = (double)$request['received'];
+                    $iTimestampRecibido = (float)$request['received'];
                     $proc_start = microtime(TRUE);
                     $this->_log->output('DEBUG: '.__METHOD__.': retraso (sec) hasta procesar: '.($proc_start - $iTimestampRecibido).
                         ' | EN: DEBUG: '.__METHOD__.': delay (sec) until processing: '.($proc_start - $iTimestampRecibido));
