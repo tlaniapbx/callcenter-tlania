@@ -652,6 +652,9 @@ function manejarSesionActiva($module_name, &$smarty, $sDirLocalPlantillas)
             if (is_null($h))
                 $h = 'manejarSesionActiva_unimplemented';
         }
+        /* EN: call_user_func() passes arguments by value, so no handler may
+         * declare &$smarty (PHP 8 warns "must be passed by reference"); the
+         * Smarty object handle is shared anyway. */
         $sContenido = call_user_func($h, $module_name, $smarty, $sDirLocalPlantillas, $oPaloConsola, $estado, $listpanels);
     }
 
@@ -660,7 +663,7 @@ function manejarSesionActiva($module_name, &$smarty, $sDirLocalPlantillas)
     return $sContenido;
 }
 
-function manejarSesionActiva_unimplemented($module_name, &$smarty, $sDirLocalPlantillas, $oPaloConsola, $estado)
+function manejarSesionActiva_unimplemented($module_name, $smarty, $sDirLocalPlantillas, $oPaloConsola, $estado)
 {
     $json = new Services_JSON();
     Header('Content-Type: application/json');
@@ -671,7 +674,7 @@ function manejarSesionActiva_unimplemented($module_name, &$smarty, $sDirLocalPla
 
 }
 
-function manejarSesionActiva_HTML($module_name, &$smarty, $sDirLocalPlantillas, $oPaloConsola, $estado, $listpanels)
+function manejarSesionActiva_HTML($module_name, $smarty, $sDirLocalPlantillas, $oPaloConsola, $estado, $listpanels)
 {
 
     global $extension;
