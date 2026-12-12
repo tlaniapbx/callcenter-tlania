@@ -5,7 +5,7 @@
 </header>
 <body>
 <h1>{$node_name}</h1>
-<p align="Justify">Esta opción muestra en tiempo real el estado de los agentes en el Call Center. Usted puede ver si un agente se encuentra atendiendo una llamada, tomando un receso o en estado inactivo, así como tambien el número total de llamadas y la duración. El reporte muestra los agentes con las correspondientes colas a la que pertencen. Si el agente pertence a más de una cola, el tiempo se mostrará para cada uno de esas colas. A continuación una breve descripción de los íconos de la columna estado:</p>
+<p align="Justify">Esta opción de Tlania Call Center muestra en tiempo real el estado de los agentes en las colas. Puede ver si un agente está listo, atendiendo una llamada, tomando un receso o desconectado, así como el número total de llamadas y la duración. Si el agente pertenece a más de una cola, el tiempo se muestra para cada una de ellas. A continuación se describen los íconos de la columna de estado:</p>
 <table class="inline">
             <tr>
                 <th>Ícono</th><th>Descripción</th>

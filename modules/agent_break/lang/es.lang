@@ -22,17 +22,17 @@
   $Id: es.lang $ */
 global $arrLangModule;
 $arrLangModule = array(
-    "Error when connecting to database" => "Error cuando se conectaba a la base de datos",
+    "Error when connecting to database" => "Error al conectar a la base de datos",
     "Debe ingresar una fecha valida" => "Debe ingresar una fecha válida",
-    "Agent Break"                    => "Pausas de Agente",
+    "Agent Break"                    => "Pausas de agente",
     "Agente"                         => "Agente",
     "Nombre"                         => "Nombre",
-    "Break Name"                     => "Nombre de Pausa",
+    "Break Name"                     => "Nombre de la pausa",
     "Since"                          => "Desde",
     "Till"                           => "Hasta",
     "Duration"                       => "Duración",
-    "Date Init"                      => "Fecha Inicial",
-    "Date End"                       => "Fecha Final",
+    "Date Init"                      => "Fecha de inicio",
+    "Date End"                       => "Fecha de fin",
     "Tipo"                           => "Tipo",
     "Find"                           => "Consultar",
     "Estado"                         => "Estado",

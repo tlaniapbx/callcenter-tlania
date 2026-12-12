@@ -5,13 +5,13 @@
 </header>
 <body>
 <h1>{$node_name}</h1>
-<p align="Justify">This module shows in real time the activity of any campaign  with information like general status, agent status, call status and logs. In the header of the module you can select the campaign that you want to monitor (see Figure 1).</p>
-<p align="Justify">There are three sections: </p>
+<p align="Justify">This module in Tlania Call Center shows in real time the activity of any campaign or queue, including general status, agent status, call status, and event logs. In the header of the module you can select the campaign or queue that you want to monitor (see Figure 1).</p>
+<p align="Justify">There are four sections:</p>
 <ul>
-<li><b>The header:</b> This shows the general status of the campaign like the Queue's number, Total calls, Abandoned calls, Start Date, End Date, Schedule, Connected calls, Finished calls, etc.</li>
-<li><b>Placing calls:</b> For outgoing campaigns here are the calls processed by the dialer that are waiting for being assigned to an agent. For ingoing campaigns here are the calls that are waiting for being attended by an agent.</li>
-<li><b>Agents:</b> Here are the static and dynamic agents of the campaign with the status and call that are attending in that moment.</li>
-<li><b>Campaign logs:</b> This shows a registry of the actions done by the dialer when it places, attends, or ends a call.</li>
+<li><b>The header:</b> Shows the general status of the campaign such as Queue number, Total calls, Abandoned calls, Start Date, End Date, Schedule, Connected calls, Finished calls, etc.</li>
+<li><b>Placing calls:</b> For outgoing campaigns, displays calls processed by the dialer waiting to be assigned to an agent. For incoming campaigns, displays calls waiting in queue to be answered by an agent.</li>
+<li><b>Agents:</b> Displays the static and dynamic agents of the campaign with their current status and active call.</li>
+<li><b>Campaign logs:</b> Shows a real-time log of actions performed by the dialer when it places, connects, or finishes calls.</li>
 </ul>
 <br />
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/hlp_campaign_monitoring.png" border="0" />

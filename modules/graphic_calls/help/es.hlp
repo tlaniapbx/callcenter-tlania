@@ -6,14 +6,12 @@
 <body>
 <h1>{$node_name}</h1>
 
-<p align="Justify">Esta opción muestra gráficamente información acerca de llamadas entrantes y salientes por hora clasificadas por cola. Aquí usted puede ver la cantidad de llamadas por cada hora (24 horas) para cualquier cola en un rango determinado de tiempo. Use el filtro para obtener resultados más específicos (Ver Figura 1). </p>
-<p>Usted puede descargar este reporte en diferentes formatos tales como CSV, XLS y PDF.</p>
+<p align="Justify">Esta opción de Tlania Call Center muestra una tabla por hora y una gráfica interactiva (Chart.js) de llamadas entrantes y salientes clasificadas por cola. Puede consultar la cantidad de llamadas por cada hora del día (24 horas) para cualquier cola y rango de fechas. Use el filtro para obtener resultados más específicos (ver Figura 1).</p>
+<p>Puede descargar los datos de este reporte en diferentes formatos como CSV, XLS y PDF.</p>
 <p>
-Línea azul: Todas las llamadas (completadas y abandonadas)<br />
-Línea roja: Llamadas completadas<br/>
-Línea amarilla: Llamadas abandonadas<br /><br />
-Eje X: Hora del día (Hora)<br/>
-Eje Y: Número de llamadas.
+Series de la gráfica (al filtrar por Todas): Todas las llamadas, Completadas, Abandonadas y (para llamadas salientes) Sin respuesta / Llamada corta.<br /><br />
+Eje X: Hora del día (00:00–23:00)<br/>
+Eje Y: Número de llamadas
 </p>
 
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_call_x_hour_g.png" border="0" />

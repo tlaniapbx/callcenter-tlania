@@ -6,7 +6,7 @@
 <body>
 
 <h1>{$node_name}</h1>
-<p align="Justify">This option allows selecting the extensions that will be used in the dynamic configuration of the call center (Refer to Agent Console help section). Note that the extension numbers must already exist. In the list shown in Figure 1 you can see all the callback extensions with the status that shows if they are in use or not. </p>
+<p align="Justify">This option in Tlania Call Center allows registering callback extensions for the Dynamic Configuration of the Agent Console (refer to the Agent Console help section). On Tlania PBX (Asterisk 24 without <code>chan_sip</code>), callback extensions use <b>PJSIP</b> (for example, <code>PJSIP/&lt;extension&gt;</code>, or <code>IAX2/&lt;extension&gt;</code> where configured) and must already exist in Tlania PBX before adding them here. Figure 1 lists all configured callback extensions and shows whether each one is currently online.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/hlp_callback_list.png" border="0" />
 <p>Figure 1</p></div><br/>
 <table class="inline">
@@ -36,7 +36,7 @@
 </tr>
 </table>
 <h2>New callback extension</h2>
-<p>To create a new callback extension, click on the blue link "New callback extension". Here you have to select the extension, set a name and a password that will be used for logging in the agent console. It's not necessary to set the ECCP password since if it is left in blank the system set one randomly. See Figure 2.</p>
+<p>To create a new callback extension, click on the "New callback extension" link. Select an available PJSIP (or IAX2) extension, set a name and a password for logging in to the Agent Console, and save. It is not necessary to set the ECCP password; if left blank, the system generates one randomly (see Figure 2).</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/hlp_callback_new.png" border="0" />
 <p>Figure 2</p></div><br/>
 

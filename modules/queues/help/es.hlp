@@ -6,24 +6,24 @@
 <body>
 
 <h1>{$node_name}</h1>
-<p align="Justify">Esta opción permite asignar las colas que serán utilizadas para la recepción de llamadas en el call center. Esto hace fácil el monitoreo de las llamadas recibidas por un agente para determinar cuales fueron exitosas y cuales no.</p>
+<p align="Justify">Esta opción de Tlania Call Center permite seleccionar las colas que se utilizarán para la recepción y distribución de llamadas en las campañas, facilitando el monitoreo de las llamadas atendidas y abandonadas por cola.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_queue_list.png" border="0" />
 <p>Figura 1</p></div>
-<h2> Seleccionar Cola</h2>
-<p align="Justify">Haga click en el enlace "Seleccionar una Cola" para elegir la cola que será usada por el call center. Además usted puede crear un guión que será mostrado al agente. Estas colas deben ya existir antes de que desee seleccionarlas. Usted puede crear las colas desde el módulo PBX en Issabel.</p>
+<h2>Seleccionar Cola</h2>
+<p align="Justify">Haga clic en el enlace "Seleccionar una Cola" para elegir la cola que utilizará el Call Center. Además, puede definir un guion que se mostrará al agente. Estas colas deben existir previamente; puede crearlas desde el módulo PBX en Tlania PBX.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_queue_select.png" border="0" />
 <p>Figura 2</p></div>
 <h2>Crear una Cola</h2>
-<p>Para crear una cola vaya a "PBX => Configuración PBX => Colas". La configuración de una cola para el call center es bastante diferente a una normal. Usted puede crear una cola con <b>Configuración Estándar</b> y <b/>Configuración Dinámica</b>.</p>
+<p>Para crear una cola vaya a "PBX =&gt; Configuración PBX =&gt; Colas" en Tlania PBX. Para campañas de Call Center se recomienda configurar <b>Omitir agentes ocupados</b> en <b>Sí + (ringinuse=no)</b>, habilitar <b>Autofill</b> y usar una estrategia de un solo agente como <code>rrmemory</code>, <code>leastrecent</code>, <code>fewestcalls</code> o <code>linear</code> (evite <code>ringall</code>). Puede configurar la cola para <b>Configuración Estándar</b> o <b>Configuración Dinámica</b>.</p>
 <h3>Cola con Configuración Estándar</h3>
-<p>En Configuración Estándar usted tiene que agregar los números de agente en el campo Agentes Fijos como muestra la Figura 3. Note que se antepone la letra A antes de los números.</p>
+<p>En Configuración Estándar agregue los números de agente en el campo Agentes Fijos como muestra la Figura 3 (anteponiendo la letra <code>A</code> para agentes de <code>app_agent_pool</code>, por ejemplo <code>A1001</code>).</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_queue_standard.png" border="0" />
 <p>Figura 3</p></div>
 <h3>Cola con Configuración Dinámica</h3>
-<p>En Configuración Dinámica usted tiene que agregar los número de extensión en el campo Dynamic Members como se muestra en la Figura 4. Note que se antepone la letra S antes de los números.</p>
+<p>En Configuración Dinámica en Tlania PBX (Asterisk 24, que utiliza <b>PJSIP</b> en lugar del obsoleto <code>chan_sip</code>), agregue los números de extensión en el campo Miembros Dinámicos anteponiendo el prefijo <code>P</code> de <b>PJSIP</b> (por ejemplo, <code>P1001</code>; los sistemas anteriores con <code>chan_sip</code> usaban <code>S</code>, como se muestra en la Figura 4 de referencia). Al iniciar sesión en la Consola de Agente, Tlania Call Center agrega y retira dinámicamente la interfaz <code>PJSIP/&lt;ext&gt;</code> en la cola.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_queue_dynamic.png" border="0" />
 <p>Figura 4</p></div>
-<p>Para más información sobre Configuración Estática y Dinámica por favor vea la sección de ayuda del módulo Consola de Agente.</p>
+<p>Para más información sobre Configuración Estándar y Dinámica, consulte la sección de ayuda del módulo Consola de Agente.</p>
 <br />
 </body>
 </html>

@@ -6,11 +6,10 @@
 <body>
 
 <h1>{$node_name}</h1>
-<p align="Justify">Esta opción muestra una lista de los formularios existentes donde se puede visualizar una vista previa de cómo se verán antes de que puedan ser usados en las campañas.</p>
-<p align="Justify"></p>
+<p align="Justify">Esta opción de Tlania Call Center muestra la lista de formularios existentes y permite visualizar una vista previa de cómo se verán antes de utilizarlos en las campañas.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_form_list.png" border="0" />
 <p>Figura 1</p></div><br/>
-<p align="Justify">Para ver como luce un formulario haga click en el enlace "Vista Previa" correspondiente a cada formulario ubicado en la columna Opciones de la lista (Ver Figura 2).</p>
+<p align="Justify">Para ver cómo luce un formulario haga clic en el enlace "Vista Previa" en la columna Opciones de la lista (ver Figura 2). Desde esta vista no es posible capturar datos ni modificar el formulario.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_form.png" border="0" />
 <p>Figura 2</p></div><br/>
 </body>

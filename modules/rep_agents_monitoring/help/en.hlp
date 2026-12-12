@@ -5,7 +5,7 @@
 </header>
 <body>
 <h1>{$node_name}</h1>
-<p align="Justify">This option shows in real time the status of the agents in the call center. You can see if the agent is in a call, taking a break, or inactive as well as the total number of calls and the total time of duration. The report will show the queues and agents belonging to it. If an agent belongs to more than one queue, the time will be shown in the respective queue. This means that the time in each queue could be different for the same agent. Below a brief description of the icons in the status column:</p>
+<p align="Justify">This option in Tlania Call Center shows in real time the status of agents across queues. You can see whether each agent is ready, on a call, on a break, or offline, as well as the total number of calls and elapsed duration. If an agent belongs to more than one queue, activity is displayed per queue. Below is a brief description of the status icons:</p>
 <table class="inline">
             <tr>
                 <th>Icon</th><th>Description</th>

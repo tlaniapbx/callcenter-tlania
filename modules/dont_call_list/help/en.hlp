@@ -7,17 +7,14 @@
 
 <h1>{$node_name}</h1>
 <h2> Phone List</h2>
-<p align="Justify">This option allows creating a list of numbers that will be omitted in the outgoing campaign. Remember that for outgoing campaigns it is required to import a CSV file with the phone numbers to call. The Do not Call List is the list of numbers that will not be called although they are included in the imported CSV file.</p>
+<p align="Justify">This option in Tlania Call Center allows managing a list of phone numbers that will be excluded from outgoing campaigns. Even if a restricted number is included in an imported campaign CSV file, the dialer will skip it while it is active on the Do Not Call list.</p>
 
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/hlp_dont_call.png" border="0" />
 <p>Figure 1</p></div>
-<h3> Add Number</h3>
-<p align="Justify"></p>
-<p align="Justify">You can add the restricted phone numbers manually or import them from a .csv file. It is important that after you add the numbers, click on the "Apply" button and check the status column that should be shown as "Active".
-</p>
+<h3>Add Number</h3>
+<p align="Justify">You can add restricted phone numbers manually, import them from a <code>.csv</code> file, or manage them from the command-line Do Not Call tool. After adding numbers in the web interface, click the "Apply" button and verify that their status is shown as "Active".</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/hlp_dont_call_add.png" border="0" />
 <p>Figure 2</p></div>
-<p align="Justify">To <b>remove</b> a phone number just select the number by clicking on the checkbox and click on "Remove" button.
-</p>
+<p align="Justify">To <b>remove</b> a phone number, select it using the checkbox and click the "Remove" button.</p>
 </body>
 </html>

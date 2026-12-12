@@ -6,12 +6,12 @@
 <body>
 
 <h1>{$node_name}</h1>
-<p align="Justify">Esta opción permite crear formularios que serán usados por el agente para recolectar datos durante una campaña. La figura 1 muestra una lista de los formularios existentes donde se puede ver cuales están activos y cuales no. Use el filtro para una búsqueda más específica.</p>
+<p align="Justify">Esta opción de Tlania Call Center permite crear formularios para que los agentes recopilen datos durante una campaña entrante o saliente. La Figura 1 muestra la lista de formularios existentes y si están activos o inactivos. Use el filtro para realizar una búsqueda más específica.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_form_designer.png" border="0" />
 <p>Figura 1</p></div><br/>
-<p align="Justify">Como puede ver en la figura 1 usted puede crear un nuevo formulario, ver uno existente o activar/desactivar formularios.</p>
+<p align="Justify">Como se muestra en la Figura 1, puede crear un nuevo formulario, consultar uno existente y activar o desactivar formularios.</p>
 <h3>Crear nuevo formulario</h3>
-<p align="Justify">Para crear un nuevo formulario haga click en el botón "Crear Nuevi Formulario" ubicada en la sección de Filtro. Hay 2 secciones que se debe de llenar al crear un formulario. En la primera parte se especifica el nombre y la descripción. En la segunda parte se agregan los campos que tendrá el formulario que pueden ser de tipo texto, lista, fecha o etiqueta. A continuación una breve descripción de cada parámetro:</p>
+<p align="Justify">Para crear un nuevo formulario haga clic en el enlace "Crear Nuevo Formulario" ubicado en la sección de Filtro. Hay dos secciones por completar: en la primera se capturan el nombre y la descripción; en la segunda se agregan los campos del formulario, que pueden ser de tipo texto, lista, fecha, área de texto o etiqueta. A continuación se describe cada parámetro:</p>
 <br />
 <table class="inline">
   <tr>
@@ -48,11 +48,11 @@
 </tr>
 </table>
 <h3>Ver Formularios</h3>
-<p align="Justify">Puede revisar los detalles de un formulario existente haciendo click en el enlace "Ver" correspondiente a cada formulario en la columna Opciones de la lista. Aparecerá una ventana donde podrá Editar, Activar/Desactivar o Eliminar el formulario seleccionado (Ver figura 3).</p>
+<p align="Justify">Puede revisar los detalles de un formulario existente haciendo clic en el enlace "Ver" correspondiente a cada formulario en la columna Opciones de la lista. Aparecerá una vista donde podrá Editar, Activar/Desactivar o Eliminar el formulario seleccionado (ver Figura 3).</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_form_view.png" border="0" />
 <p>Figura 3</p></div><br />
 <h3>Editar Formularios</h3>
-<p>Al editar un formulario usted puede agregar, cambiar o  eliminar campos. También puede cambiar el nombre y la descripción del formulario. Ver Figura 4.</p>
+<p>Al editar un formulario puede agregar, reordenar, modificar o eliminar campos, así como cambiar el nombre y la descripción del formulario (ver Figura 4).</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_form_edit.png" border="0" />
 <p>Figura 4</p></div><br/>
 </body>

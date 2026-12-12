@@ -22,11 +22,11 @@
   $Id: es.lang,v 1.7 2007/09/05 00:36:42 alex Exp $ */
 global $arrLangModule;
 $arrLangModule = array(
-    "Calls per Agent" => "Llamadas por Agente",
-    "Start Date" => "Fecha Inicio",
-    "End Date" => "Fecha Fin",
+    "Calls per Agent" => "Llamadas por agente",
+    "Start Date" => "Fecha de inicio",
+    "End Date" => "Fecha de fin",
     "Query" => "Consultar",
-    "No.Agent" => "No. Agente",
+    "No.Agent" => "No. de agente",
     "Agent" => "Agente",
     "Queue" => "Cola",
     "Type" => "Tipo",
@@ -35,9 +35,9 @@ $arrLangModule = array(
     "Transfer" => "Transferencia",
     "Duration" => "Duración",
     "Average" => "Promedio",
-    "Call longest" => "Llamada más Larga",
-    "Calls answered" => "Llamadas Contestadas",
-    "Error when connecting to database" => "Error cuando se conectaba a la base de datos",
+    "Call longest" => "Llamada más larga",
+    "Calls answered" => "Llamadas contestadas",
+    "Error when connecting to database" => "Error al conectar a la base de datos",
     "Error when creating object paloSantoReportsBreak" => "Error al crear el objeto paloSantoReportsBreak",
     "Debe ingresar una fecha valida" => "Debe ingresar una fecha válida",
 );

@@ -24,8 +24,8 @@ global $arrLangModule;
 $arrLangModule = array(
     "Incoming calls monitoring" => "Monitoreo de llamadas entrantes",
     "Queue" => "Cola",
-    "Entered" => "Entrantes",
-    "Answered" => "Respondidas",
+    "Entered" => "Ingresadas",
+    "Answered" => "Contestadas",
     "Finished" => "Terminadas",
     "Abandoned" => "Abandonadas",
     "Waiting calls" => "Llamadas en espera",

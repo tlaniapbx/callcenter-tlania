@@ -6,30 +6,30 @@
 <body>
 
 <h1>{$node_name}</h1>
-<p align="Justify">Esta opción nos permite agregar y configurar una URL externa para poder agregarla a una campaña. Con esta URL externa el agente puede acceder a otras aplicaciones durante el desarrollo de la campaña.</p>
+<p align="Justify">Esta opción de Tlania Call Center permite agregar y configurar URLs externas para asociarlas a una campaña. Con una URL externa el agente puede acceder a otras aplicaciones web durante la atención de una llamada.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_list_url.png" border="0" />
 <p>Figura 1</p></div>
 
 <h3>Nuevo URL</h3>
-<p align="Justify">Para crear una nueva URL haga click en el enlace azul "Nuevo URL" ubicado en la sección de Filtro y llene los parámetros requeridos. A continuación una breve descripción de cada uno:</p>
+<p align="Justify">Para crear una nueva URL haga clic en el enlace "Nuevo URL" ubicado en la sección de Filtro y llene los parámetros requeridos. A continuación se describe cada uno:</p>
 <table class="inline">
   <tr>
     <th>Campo</th><th>Descripción</th>
   </tr>
   <tr>
-    <td>Plantilla de URL</td><td>Este es el link que corresponde a la URL externa.</td>
+    <td>Plantilla de URL</td><td>Dirección o plantilla que corresponde a la URL externa.</td>
   </tr>
   <tr>
-    <td>Descripción de URL</td><td align="Justify">Escriba una descripción de la URL externa. Esta información aparecerá como referencia durante la creación de una nueva campaña.</td>
+    <td>Descripción de URL</td><td align="Justify">Descripción de la URL externa que aparecerá como referencia al crear o editar una campaña.</td>
   </tr>
   <tr>
-    <td>Abrir URL en</td><td align="Justify"><b>Nueva ventana: </b>La URL se ejecutará en una nueva ventana<br /> <b>Marco embebido: </b>La URL se ejecutará en la consola de agente como una pestaña más.<br /><b>JSONP: </b>Esta opción permite ejecutar código de JavaScript en la consola de Agente. La plantilla de URL provee soporte para ejecutar este lenguaje.</td>
+    <td>Abrir URL en</td><td align="Justify"><b>Nueva ventana: </b>La URL se abrirá en una nueva ventana.<br /><b>Marco embebido: </b>La URL se abrirá dentro de la Consola de Agente como una pestaña más.<br /><b>JSONP: </b>Permite ejecutar código JavaScript en la Consola de Agente usando la plantilla de URL.</td>
   </tr>
 </table>
 <br />
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_new_url.png" border="0" />
 <p>Figura 2</p></div>
-<p>Una vez haya configurado la URL externa haga click en el botón "Guardar".</p>
+<p>Una vez configurada la URL externa, haga clic en el botón "Guardar".</p>
 <br />
 </body>
 </html>

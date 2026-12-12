@@ -6,13 +6,13 @@
 <body>
 <h1>{$node_name}</h1>
 
-<p align="Justify">Esta opción permite configurar algunos parámetros para ajustar el funcionamiento del Call Center.</p>
+<p align="Justify">Esta opción permite configurar los parámetros principales para ajustar el funcionamiento de Tlania Call Center.</p>
 <h2>Conexión de Asterisk</h2>
-<p align="Justify">En esta parte se pueden ajustar parámetros del servidor Asterisk como dirección IP, información de inicio de sesión, etc. En este caso Asterisk se encuentra en el mismo servidor que el Call Center.</p>
+<p align="Justify">En esta sección se configuran los parámetros de conexión AMI con el servidor Asterisk, como la dirección IP y las credenciales de acceso. Por omisión, Asterisk se ejecuta en el mismo servidor Tlania PBX que el Call Center.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_asterisk_connection.png" border="0" />
 <p>Figura 1</p></div><br/>
-<h2>Parámetros de Dialer</strong></h2>
-<p>Usted puede configurar el comportamiento del Dialer automático en el Call Center (Ver figura 2). A continuación una breve descripción de cada parámetro:</p>
+<h2>Parámetros del Dialer</h2>
+<p>Puede configurar el comportamiento del marcador automático (Dialer) en Tlania Call Center (ver Figura 2). A continuación se presenta una breve descripción de cada parámetro:</p>
 <table class="inline">
   <tr>
     <th>Parámetro</th><th>Descripción</th>
@@ -33,7 +33,7 @@
     <td>Activar DEBUG de marcador</td><td>Esta opción habilita la salida de mensajes en el archivo de log del dialer.</td>
 </tr>
 <tr>
-    <td>Mostrar todos los eventos Asterisk recibidos</td><td>Esta opción permite que el dialer lea todos los eventos AMI que Asterisk transmite incluso aquellos que no son de interés para el dialer. Esta opción funciona sólamente si está activo el DEBUG de marcador.</td>
+    <td>Mostrar todos los eventos Asterisk recibidos</td><td>Esta opción permite que el dialer registre todos los eventos AMI que Asterisk transmite, incluso aquellos que no son de interés para el dialer. Esta opción funciona solamente si está activo el DEBUG de marcador.</td>
 </tr>
 <tr>
     <td>Permitir sobre-colocar llamadas salientes</td><td>Esta opción permite que el dialer coloque más llamadas que las que debería colocar. Si esta opción está habilitada el dialer usa las estadísticas de ASR (Average Seizure Rate) para colocar un mayor número de llamadas salientes y así cancelar el ASR y todos los agentes permanezcan ocupados.
@@ -48,7 +48,7 @@
 <p>Figura 2</p></div><br/>
 
 <h2>Estado del Dialer</h2>
-<p align="Justify">Muestra el estado actual del dialer que puede estar "Detenido" o "En Ejecución". En esta sección es posible también "Iniciar" o "Detener" el servicio de dialer (Ver Figura 3).</p>
+<p align="Justify">Muestra el estado actual del servicio del marcador de Tlania Call Center (<code>tlania-dialer</code>), que puede estar "Detenido" o "En ejecución". En esta sección también puede iniciar o detener el servicio (ver Figura 3).</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_dialer_status.png" border="0" />
 <p>Figura 3</p></div><br/>
 </body>

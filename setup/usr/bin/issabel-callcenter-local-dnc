@@ -13,18 +13,9 @@
   the list for --remove), 2 bad usage, 3 --check of a number not on the list.
 */
 
-// Agregar directorio libs de script a la lista de rutas a buscar para require()
-// EN: Add the web root and its libs directory to the require() search path
-ini_set('include_path', "/var/www/html:/var/www/html/libs:".ini_get('include_path'));
-
-require_once "libs/misc.lib.php";
-require_once "libs/paloSantoDB.class.php";
-require_once "modules/dont_call_list/configs/default.conf.php";
-require_once "modules/dont_call_list/libs/paloSantoDontCall.class.php";
-
 function usage($prog)
 {
-    fputs(STDERR, "Do Not Call List tool for Issabel Callcenter.\n\n".
+    fputs(STDERR, "Do Not Call List tool for Tlania Call Center.\n\n".
         "Usage:\n".
         "  $prog /path/to/csv/file         bulk upload (first column, digits only)\n".
         "  $prog --load /path/to/csv/file  same as above\n".
@@ -32,7 +23,12 @@ function usage($prog)
         "  $prog --remove NUMBER...        remove numbers from the list\n".
         "  $prog --check NUMBER            exit 0 if NUMBER is active on the list, 3 if not\n".
         "  $prog --list                    print every entry: number, status, date added\n".
-        "  $prog --help                    show this help\n\n");
+        "  $prog --help                    show this help\n\n".
+        "Exit codes:\n".
+        "  0  success (or active on the list for --check)\n".
+        "  1  error (database failure, unreadable file, failed bulk upload, or number not on list for --remove)\n".
+        "  2  invalid usage, no arguments, or non-digit number (including --help)\n".
+        "  3  number is not active on the list (for --check)\n\n");
     exit(2);
 }
 
@@ -88,6 +84,15 @@ if ($cmd != '--load') {
 } elseif (!is_readable($params[0])) {
     fatal("could not open {$params[0]}");
 }
+
+// Agregar directorio libs de script a la lista de rutas a buscar para require()
+// EN: Add the web root and its libs directory to the require() search path
+ini_set('include_path', "/var/www/html:/var/www/html/libs:".ini_get('include_path'));
+
+require_once "libs/misc.lib.php";
+require_once "libs/paloSantoDB.class.php";
+require_once "modules/dont_call_list/configs/default.conf.php";
+require_once "modules/dont_call_list/libs/paloSantoDontCall.class.php";
 
 $o = new paloSantoDontCall($arrConfModule['cadena_dsn']);
 if ($o->errMsg != '') {

@@ -6,7 +6,7 @@
 <body>
 
 <h1>{$node_name}</h1>
-<p align="Justify">Esta opción muestra una lista de agentes creados para el call center que operarán en el sistema. Aquí usted puede también modificar y crear nuevos agentes. Cada agente consta de un número y una contraseña para que pueda iniciar sesión en el sistema. La figura 1 muestra una lista de agentes existentes.</p>
+<p align="Justify">Esta opción muestra el listado de agentes estándar creados en Tlania Call Center (cuentas <code>Agent/&lt;número&gt;</code> gestionadas con <code>app_agent_pool</code> en Asterisk). Aquí también puede modificar y crear nuevos agentes. Cada agente cuenta con un número y una contraseña para iniciar sesión en la Consola de Agente. Para extensiones dinámicas PJSIP en Asterisk 24, utilice el módulo Extensiones Callback. La Figura 1 muestra un listado de agentes existentes.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_agent_list.png" border="0" />
 <p>Figura 1</p></div><br />
 <table class="inline">
@@ -23,26 +23,26 @@
   </tr>
   <tr>
     <td>Configuración</td><td><img src="../modules/{$node_id}/images/agent_list_ok.jpg" border="0">El agente está registrado tanto en la base de datos como en el archivo de configuración de Asterisk.<br/><br/>
-        <img src="../modules/{$node_id}/images/agent_list_error.jpg" border="0">Esta cruz significa que hay un error en el registro del agente. Lo errores pueden ser los siguientes:
+        <img src="../modules/{$node_id}/images/agent_list_error.jpg" border="0">Este icono indica que hay una inconsistencia en el registro del agente. Los errores pueden ser los siguientes:
         <ul>
               <li>El agente está registrado en la base de datos pero no en el archivo de configuración.</li>
               <li>El agente está registrado en el archivo de configuración pero no en la base de datos.</li>
         </ul>
-            La opción "Por reparar" arregla los errores antes mencionados. Esta opción realizará las siguientes acciones: 
+            La opción "Por reparar" corrige los errores anteriores realizando las siguientes acciones:
         <ul>
-              <li>Si el agente no está registrado en el archivo de configuración será agregado al mismo de acuerdo al registro en la base de datos.</li>
-              <li>Si el agente no está registrado en la base de datos será agregado a la misma de acuerdo al registro en el archivo de configuración.</li>
+              <li>Si el agente no está registrado en el archivo de configuración, se agrega al archivo con base en la base de datos.</li>
+              <li>Si el agente no está registrado en la base de datos, se elimina del archivo de configuración.</li>
         </ul>
     </td>
   </tr>
   <tr>
-    <td>Número</td><td align="Justify">Este es el número que identifica a el agente y debe ser ingresado en la consola de agente para iniciar sesión.</td>
+    <td>Número</td><td align="Justify">Este es el número que identifica al agente y debe ingresarse en la Consola de Agente para iniciar sesión.</td>
   </tr>
   <tr>
     <td>Nombre</td><td align="Justify">Nombre del agente.</td>
   </tr>
 <tr>
-    <td>Estado</td><td align="Justify">Desconectado / Conectado. Indica si el agente tiene actualmente una sesión activa en la consola de agente.</td>
+    <td>Estado</td><td align="Justify">Desconectado / Conectado. Indica si el agente tiene actualmente una sesión activa en la Consola de Agente.</td>
   </tr> 
 <tr>
     <td>Opciones</td><td align="Justify"><strong>Editar: </strong>Este enlace permite modificar la información del agente.<br/>
@@ -51,7 +51,7 @@
 </table>
 
 <h2>Nuevo Agente</h2>
-<p>Para crear un nuevo agente haga click en el enlace "Nuevo Agente" ubicado en la sección de Filtro. Aquí debe llenar un formulario con la información requerida como número de agente, nombre, constraseña entre otras. No es necesario especificar Contraseña ECCP ya que si es dejado en blanco el sistema lo llena automáticamente de manera aleatoria.</p>
+<p>Para crear un nuevo agente haga clic en el enlace "Nuevo Agente" ubicado en la sección de Filtro. Llene el formulario con la información requerida: número de agente, nombre y contraseña. No es necesario especificar la Contraseña ECCP, ya que si se deja en blanco el sistema genera una automáticamente de manera aleatoria.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_agent_new.png" border="0" />
 <p>Figura 2</p></div><br />
 

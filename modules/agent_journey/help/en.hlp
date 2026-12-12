@@ -1,0 +1,35 @@
+<html>
+<header>
+  <link rel="stylesheet" href="/themes/{$THEMENAME}/styles.css">
+  <link rel="stylesheet" href="/themes/{$THEMENAME}/help.css">
+</header>
+<body>
+<h1>{$node_name}</h1>
+<p align="Justify">This option in Tlania Call Center displays a chronological timeline of agent activity within a selected date range, including session logins and logouts, breaks, incoming calls, and outgoing calls, along with event details and duration totals.</p>
+<p align="Justify">Use the filter to select the start date, end date, a specific agent (or all agents), and whether call Hold intervals should be included in the results.</p>
+<table class="inline">
+  <tr>
+    <th>Field</th><th>Description</th>
+  </tr>
+  <tr>
+    <td>Agent</td><td align="Justify">Agent number assigned in Tlania Call Center.</td>
+  </tr>
+  <tr>
+    <td>Name</td><td align="Justify">Full name of the agent.</td>
+  </tr>
+  <tr>
+    <td>Time</td><td align="Justify">Date and time when the event occurred.</td>
+  </tr>
+  <tr>
+    <td>Event</td><td align="Justify">Type of event: Login, Logout, Break, Incoming Call, or Outgoing Call.</td>
+  </tr>
+  <tr>
+    <td>Detail</td><td align="Justify">Additional context for the event, such as the break name, phone number, or queue/campaign information.</td>
+  </tr>
+  <tr>
+    <td>Duration</td><td align="Justify">Elapsed duration of the event in HH:MM:SS format, with a cumulative total shown at the bottom of the report.</td>
+  </tr>
+</table>
+<p>You can download this report in different formats such as CSV, XLS, and PDF.</p>
+</body>
+</html>

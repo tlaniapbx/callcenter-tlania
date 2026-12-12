@@ -6,7 +6,7 @@
 <body>
 
 <h1>{$node_name}</h1>
-<p align="Justify">This option shows a list of all the agents created in the call center that will operate the system. Here we can also modify and create new agents. Each agent has a number and password so that he can log in to the agent console and make or receive calls. The figure 1 shows a list of existing agents.</p>
+<p align="Justify">This option shows a list of all standard agents created in Tlania Call Center (<code>Agent/&lt;number&gt;</code> accounts backed by Asterisk <code>app_agent_pool</code>). Here you can also modify and create new agents. Each agent has a number and password to log in to the Agent Console and make or receive calls. For dynamic PJSIP extensions on Asterisk 24, use the Callback Extensions module instead. Figure 1 shows a list of existing agents.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/hlp_agent_list.png" border="0" />
 <p>Figure 1</p></div><br />
 <table class="inline">
@@ -31,7 +31,7 @@
             The option "By repair" will fix the errors detailed above. This option will perform the following actions: 
         <ul>
               <li>If the agent is not registered in the configuration file, the option By Repair will add the agent into the file from the database. </li>
-              <li>If the agent is not registered in the database, the agent will be deleted of the configuration file.</li>
+              <li>If the agent is not registered in the database, the agent will be deleted from the configuration file.</li>
         </ul>
     </td>
   </tr>
@@ -51,7 +51,7 @@
 </table>
 
 <h2>New Agent</h2>
-<p>To create a new agent, click on the blue link "New Agent". Here you have to fill out the form with a number for the agent, the name and password that will be used for logging in the agent console. It's not necessary to set the ECCP password since if it is left in blank the system set one randomly.</p>
+<p>To create a new agent, click on the "New Agent" link. Fill out the form with a number for the agent, the name, and the password used to log in to the Agent Console. It is not necessary to set the ECCP password; if left blank, the system generates one randomly.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/hlp_agent_new.png" border="0" />
 <p>Figure 2</p></div><br />
 

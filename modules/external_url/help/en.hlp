@@ -6,12 +6,12 @@
 <body>
 
 <h1>{$node_name}</h1>
-<p align="Justify">This option lets us add and configure the external URLs that are requested when we create a new campaign. With an External URL the agent can access to other applications during the campaign.</p>
+<p align="Justify">This option in Tlania Call Center lets you add and configure external URLs that can be assigned to campaigns. With an External URL, agents can open external web applications automatically during a call.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/hlp_list_url.png" border="0" />
 <p>Figure 1</p></div>
 
 <h3>New URL</h3>
-<p align="Justify">To create a new URL click on the blue link "New URL" located in the section where the filters are. Fill out the required parameters. Below is a brief description of them:</p>
+<p align="Justify">To create a new URL, click on the "New URL" link in the filter section and fill out the required parameters. Below is a brief description of each:</p>
 <table class="inline">
   <tr>
     <th>Field</th><th>Description</th>

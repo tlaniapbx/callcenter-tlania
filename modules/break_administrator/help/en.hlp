@@ -6,12 +6,12 @@
 <body>
 
 <h1>{$node_name}</h1>
-<p align="Justify">This option allows creating break times which could be time for lunch, rest or any other reason. During this time the agent will not be available for making or receiving calls. This is important to determine the productivity of the agents by registering the time that the agent was not taking calls in the call center. The figure 1 shows a list of the existing breaks. 
+<p align="Justify">This option in Tlania Call Center allows creating break types such as lunch, rest, or any other pause reason. During a break, the agent will not be available for making or receiving calls. This helps measure agent productivity by tracking when agents are unavailable to handle calls. Figure 1 shows a list of existing breaks.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/hlp_break_list.png" border="0" />
 <p>Figure 1</p></div><br/>
-You can <b>Activate</b> or <b>Deactivate</b> them by selecting the break and clicking on those buttons.</p>
+<p align="Justify">You can <b>Activate</b> or <b>Deactivate</b> breaks by selecting them and clicking the corresponding button.</p>
 <h2>New Break</h2>
-<p align="Justify">To create a new break, click on the blue link "Create New Break". Fill out the form with a name of the break and a brief description of it. When done, click on "Save" button. </p>
+<p align="Justify">To create a new break, click on the "Create New Break" link. Fill out the form with the break name and a brief description, then click the "Save" button.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/hlp_break_new.png" border="0" />
 <p>Figure 2</p></div><br/>
 

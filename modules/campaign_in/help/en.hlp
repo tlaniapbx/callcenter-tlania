@@ -6,39 +6,39 @@
 <body>
 
 <h1>{$node_name}</h1>
-<p align="Justify">This option allows creating an ingoing campaign where the agents recieve the calls that the users make to the call center. When the users call to the extension number of the queue that is configured in the campaign, the agents that are assigned to that queue will take the calls.</p>
+<p align="Justify">This option in Tlania Call Center allows creating an incoming campaign where agents receive calls placed to the call center. When callers dial the queue configured in the campaign, agents logged in to that queue handle the calls.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/hlp_campaign_list.png" border="0" />
-<p>Figure 1<p></div>
-<p align="Justify">You can <b>Activate, Deactivate</b> and <b>Delete</b> a campaign by selecting it from the list and using the buttons located in the filter section. To <b>Edit</b> a campaign click on the blue link Edit at the right of the campaign from the list. You can also download a report of the calls in a <b>CSV file</b> that contains the status of the calls and the data collected in the forms.</p>
+<p>Figure 1</p></div>
+<p align="Justify">You can <b>Activate, Deactivate</b>, and <b>Delete</b> a campaign by selecting it from the list and using the buttons in the filter bar. To <b>Edit</b> a campaign, click on the "Edit" link to the right of the campaign. You can also download a report of the calls in a <b>CSV file</b> containing call status and form data collected.</p>
 <br />
 <h3>New Campaign</h3>
-<p align="Justify">To create a new campaign, click on the blue link "Create new campaign" located in the section where the filters are. Below a brief description of the required parameters:</p>
+<p align="Justify">To create a new campaign, click on the "Create new campaign" link in the filter section. Below is a brief description of the required parameters:</p>
 
 <table class="inline">
   <tr>
     <th>Field</th><th>Description</th>
   </tr>
   <tr>
-    <td>Name</td><td>Name of the campaign</td>
+    <td>Name</td><td>Name of the campaign.</td>
   </tr>
   <tr>
-    <td>Range date</td><td align="Justify"><b>Start: </b> Date on which the campaign starts. <br /> <b>End: </b>Date o which the campaign ends. After this date, no more calls will be received.</td>
+    <td>Range date</td><td align="Justify"><b>Start: </b>Date on which the campaign starts.<br /><b>End: </b>Date on which the campaign ends. After this date, no more calls will be received by this campaign.</td>
   </tr>
   <tr>
-    <td>Schedule per Day</td><td align="Justify">The range of time per day which the campaign will last.</td>
+    <td>Schedule per Day</td><td align="Justify">Daily time range during which the campaign is active.</td>
   </tr>
   <tr>
-    <td>Form</td><td align="Justify">Select the forms to be used in the campaign to collect data. To create a new form click on "Manage Forms" or go to Forms module.</td>
+    <td>Form</td><td align="Justify">Select the forms to be used in the campaign to collect data. To create a new form click on "Manage Forms" or go to the Forms module.</td>
   </tr>
 <tr>
-    <td>External URLs</td><td align="Justify">Select an URL to load an external aplication in the Agent Console. If you haven't created one you can do it by clicking on "Manage External URLs".</td>
+    <td>External URLs</td><td align="Justify">Select a URL template to open an external application in the Agent Console. If you have not created one yet, click on "Manage External URLs".</td>
   </tr>
 <tr>
-    <td>Queue</td><td align="Justify">This is the queue assigned to the campaign. The agents who will take the ingoing calls are configured in this queue. To activate a queue click on "Manage Queue". Notice that a queue must exists before it can be activated for the call center.
+    <td>Queue</td><td align="Justify">The queue assigned to the campaign. Agents who handle incoming calls log in to this queue. To activate a queue click on "Manage Queues". Notice that the queue must already exist in Tlania PBX before it can be activated for Call Center.
    </td>
   </tr>
 <tr>
-    <td>Script</td><td align="Justify">This is the message that guides the agents when they are attending a call. It could contain a greeting or special words that an agent has to say during the call.
+    <td>Script</td><td align="Justify">Instructions that guide agents while handling a call, such as a greeting or key talking points.
     </td>
 </tr>
 </table>

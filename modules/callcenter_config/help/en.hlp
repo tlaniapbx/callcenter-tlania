@@ -6,12 +6,12 @@
 <body>
 <h1>{$node_name}</h1>
 
-<p align="Justify">This option lets us configure some parameters to adjust the functioning of the call center:</p>
-<h2> Asterisk</h2>
-<p align="Justify">In this block there are parameters about the asterisk server such as IP address, login information, etc. In this case we have Asterisk in the same server as the call center.</p>
+<p align="Justify">This option lets you configure the core parameters that control Tlania Call Center:</p>
+<h2>Asterisk Connection</h2>
+<p align="Justify">In this block you configure the Asterisk Manager Interface (AMI) connection parameters such as server IP address and login credentials. By default, Asterisk runs on the same Tlania PBX server as Call Center.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/hlp_asterisk_connection.png" border="0" />
 <p>Figure 1</p></div><br/>
-<h2>Dialer Parameters</strong></h2>
+<h2>Dialer Parameters</h2>
 <p>You can configure the behavior of the automatic dialer of the call center (See figure 2). Below a brief description of each parameter:</p>
 <table class="inline">
   <tr>
@@ -48,7 +48,7 @@
 <p>Figure 2</p></div><br/>
 
 <h2>Dialer Status</h2>
-<p align="Justify">It shows the current status of the dialer which could be STOPPED or RUNNING. In this section you can also START or STOP the dialer service (See figure 3).</p>
+<p align="Justify">Shows the current status of the Tlania Call Center dialer service (<code>tlania-dialer</code>), which can be STOPPED or RUNNING. From this section you can also START or STOP the dialer service (see Figure 3).</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/hlp_dialer_status.png" border="0" />
 <p>Figure 3</p></div><br/>
 </body>

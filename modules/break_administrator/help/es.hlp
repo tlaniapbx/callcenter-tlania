@@ -6,12 +6,12 @@
 <body>
 
 <h1>{$node_name}</h1>
-<p align="Justify">Esta opción permite crear recesos para horas de almuerzo, descanso entre otros. Durante este tiempo el agente no estará disponible para hacer o recibir llamadas. Esto es importante para determinar la productividad del agente registrando los momentos en que no está atendiendo llamadas en el Call Center. La figura 1 muestra una lista de recesos existentes. 
+<p align="Justify">Esta opción de Tlania Call Center permite crear tipos de receso (pausas) para comida, descanso u otros motivos. Durante este tiempo el agente no estará disponible para realizar o recibir llamadas, lo cual ayuda a medir la productividad registrando los periodos fuera de atención. La Figura 1 muestra la lista de recesos existentes.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_break_list.png" border="0" />
 <p>Figura 1</p></div><br/>
-Usted puede <b>Activar</b> o <b>Desactivar</b> los recesos seleccionándolos y haciendo click en el botón correspondiente.</p>
+<p align="Justify">Puede <b>Activar</b> o <b>Desactivar</b> los recesos seleccionándolos y haciendo clic en el botón correspondiente.</p>
 <h2>Nuevo Receso</h2>
-<p align="Justify">Para crear un receso haga click en el enlace "Crear Nuevo Receso" ubicado en la sección de Filtro. Luego llene el formulario con el nombre y una breve descripción.</p>
+<p align="Justify">Para crear un receso haga clic en el enlace "Crear Nuevo Receso" ubicado en la sección de Filtro. Después llene el formulario con el nombre y una breve descripción.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_break_new.png" border="0" />
 <p>Figura 2</p></div><br/>
 

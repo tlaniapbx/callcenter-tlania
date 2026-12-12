@@ -22,15 +22,15 @@
   $Id: es.lang,v 1.7 2007/09/05 00:36:42 alex Exp $ */
 global $arrLangModule;
 $arrLangModule = array(
-    "Error when connecting to database" => "Error cuando se conectaba a  la base de datos",
+    "Error when connecting to database" => "Error al conectar a la base de datos",
     "Debe ingresar una fecha valida" => "Debe ingresar una fecha válida",
-    "Login Logout" => "Tiempo de Sesión",
-    "Total Login" => "Total Sesión",
-    "Service(%)" => "Servicio(%)",
-    "Date Init" => "Fecha Inicial",
-    "Date End" => "Fecha Final",
+    "Login Logout" => "Tiempo de sesión",
+    "Total Login" => "Tiempo total de sesión",
+    "Service(%)" => "Servicio (%)",
+    "Date Init" => "Fecha de inicio",
+    "Date End" => "Fecha de fin",
     "Find" => "Consultar",
-    "Incoming Queue" => "Cola Entrante",
+    "Incoming Queue" => "Cola entrante",
     "All" => "Todas",
 );
 ?>

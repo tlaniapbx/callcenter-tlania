@@ -1,0 +1,35 @@
+<html>
+<header>
+  <link rel="stylesheet" href="/themes/{$THEMENAME}/styles.css">
+  <link rel="stylesheet" href="/themes/{$THEMENAME}/help.css">
+</header>
+<body>
+<h1>{$node_name}</h1>
+<p align="Justify">Esta opción de Tlania Call Center muestra en orden cronológico la actividad de los agentes dentro de un rango de fechas, incluyendo inicios y cierres de sesión, pausas, llamadas entrantes y llamadas salientes, junto con el detalle y la duración total de los eventos.</p>
+<p align="Justify">Use el filtro para seleccionar la fecha inicial, la fecha final, un agente específico (o todos los agentes) y si desea incluir los periodos de espera (Hold) en los resultados.</p>
+<table class="inline">
+  <tr>
+    <th>Campo</th><th>Descripción</th>
+  </tr>
+  <tr>
+    <td>Agente</td><td align="Justify">Número de agente asignado en Tlania Call Center.</td>
+  </tr>
+  <tr>
+    <td>Nombre</td><td align="Justify">Nombre del agente.</td>
+  </tr>
+  <tr>
+    <td>Hora</td><td align="Justify">Fecha y hora en que ocurrió el evento.</td>
+  </tr>
+  <tr>
+    <td>Evento</td><td align="Justify">Tipo de evento: Inicio de Sesión, Cierre de Sesión, Pausa, Llamada Entrante o Llamada Saliente.</td>
+  </tr>
+  <tr>
+    <td>Detalle</td><td align="Justify">Información adicional del evento, como el nombre de la pausa, el número telefónico o la cola/campaña asociada.</td>
+  </tr>
+  <tr>
+    <td>Duración</td><td align="Justify">Tiempo transcurrido del evento en formato HH:MM:SS, con el total acumulado al final del reporte.</td>
+  </tr>
+</table>
+<p>Puede descargar este reporte en diferentes formatos como CSV, XLS y PDF.</p>
+</body>
+</html>

@@ -5,9 +5,9 @@
 </header>
 <body>
 <h1>{$node_name}</h1>
-<p align="Justify">Esta opción muestra información detallada acerca de todas las llamadas entrantes y salientes del Call Center con su correspondiente agente, duración, cola, estado, etc. Puede usar el filtro para obtener información más específica. Ver Figura 1.</p>
+<p align="Justify">Esta opción de Tlania Call Center muestra información detallada de todas las llamadas entrantes y salientes, incluyendo el agente, la duración, la cola, el estado y la grabación cuando está disponible. Puede usar el filtro para obtener información más específica (ver Figura 1).</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_calls_detail.png" border="0" />
 <p>Figura 1</p></div><br/>
-<p>Usted puede descargar este reporte en diferentes formatos tales como CSV, XLS o PDF.</p>
+<p>Puede descargar este reporte en diferentes formatos como CSV, XLS y PDF.</p>
 </body>
 </html>

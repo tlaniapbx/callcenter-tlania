@@ -6,7 +6,7 @@
 <body>
 
 <h1>{$node_name}</h1>
-<p align="Justify">Esta opción permite seleccionar las extensiones que serán utilizadas en la Configuración Dinámica del Call Center (Vea la sección de ayuda del módulo Consola de Agente). Note que los números de extensión deben de existir previamente. En la lista mostrada en la figura 1 usted puede ver todas las extensiones callback con su estado que muestra si están en uso o no.</p>
+<p align="Justify">Esta opción de Tlania Call Center permite registrar las extensiones utilizadas en la Configuración Dinámica de la Consola de Agente (consulte la sección de ayuda del módulo Consola de Agente). En Tlania PBX (Asterisk 24 sin <code>chan_sip</code>), las extensiones callback utilizan <b>PJSIP</b> (por ejemplo, <code>PJSIP/&lt;extensión&gt;</code>, o <code>IAX2/&lt;extensión&gt;</code> cuando aplica) y deben existir previamente en Tlania PBX. En la lista mostrada en la Figura 1 puede consultar todas las extensiones callback y si están conectadas o no.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_callback_list.png" border="0" />
 <p>Figura 1</p></div><br/>
 <table class="inline">
@@ -22,7 +22,7 @@
 </td>
   </tr>
   <tr>
-    <td>Número</td ><td align="Justify">Este el número de extensión callback. Este número está disponible en la consola de agente para iniciar sesión.</td>
+    <td>Número</td ><td align="Justify">Este es el número de la extensión callback disponible en la Consola de Agente para iniciar sesión.</td>
   </tr>
   <tr>
     <td>Nombre</td><td align="Justify">El nombre de la extensión callback.</td>
@@ -36,7 +36,7 @@
 </tr>
 </table>
 <h2>Nueva extensión callback</h2>
-<p>Para crear una nueva extensión haga click en el enlace "Nueva extensión callback" ubicado en la sección de Filtro. Aquí deberá seleccionar la extensión, configurar un nombre y contraseña. Estos datos serán necesarios para iniciar sesión en la Consola de Agente. No es necesario configurar la contraseña ECCP ya que si se deja en blanco el sistema lo hará automáticamente. Ver Figura 2.</p>
+<p>Para crear una nueva extensión haga clic en el enlace "Nueva extensión callback" ubicado en la sección de Filtro. Seleccione una extensión PJSIP (o IAX2) disponible y configure un nombre y una contraseña para iniciar sesión en la Consola de Agente. No es necesario capturar la contraseña ECCP, ya que si se deja en blanco el sistema genera una automáticamente (ver Figura 2).</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/es_hlp_callback_new.png" border="0" />
 <p>Figura 2</p></div><br/>
 

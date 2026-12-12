@@ -22,17 +22,17 @@
   $Id: es.lang,v 1.7 2007/09/05 00:36:42 alex Exp $ */
 global $arrLangModule;
 $arrLangModule = array(
-    "List Calls" => "Listado de Llamadas",
+    "List Calls" => "Listado de llamadas",
     "Queue" => "Cola",
     "Successful" => "Exitosas",
     "Left" => "Abandonadas",
     "Time Hopes" => "Tiempo de espera",
-    "Find" => "Buscar",
-    "Date Init" => "Fecha Inicio",
-    "Date End" => "Fecha Fin",
-    "Error when connecting to database" => "Error cuando se conectaba a la base de datos",
+    "Find" => "Consultar",
+    "Date Init" => "Fecha de inicio",
+    "Date End" => "Fecha de fin",
+    "Error when connecting to database" => "Error al conectar a la base de datos",
     "Error when creating object paloSantoReportsCalls" => "Error al crear el objeto paloSantoReportsCalls",
-    "Ingoing Calls Success" => "Éxito de Llamadas Entrantes",
-    "Total Calls" => "Llamadas Totales",
+    "Ingoing Calls Success" => "Éxito de llamadas entrantes",
+    "Total Calls" => "Total de llamadas",
 );
 ?>

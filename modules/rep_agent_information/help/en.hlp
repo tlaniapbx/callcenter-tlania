@@ -6,9 +6,9 @@
 <body>
 <h1>{$node_name}</h1>
 
-<p align="Justify">This option shows information about the activity of an agent in a queue. You can see details about the connection data, incoming calls, breaks and other information related to the operation of an agent in a specific queue. Use the filter to choose the range of date, the number of agent and the queue to show the report (See Figure 1).</p>
+<p align="Justify">This option in Tlania Call Center shows detailed information about an agent's activity in a queue, including connection data, handled calls, breaks, and other operational metrics. Use the filter to choose the date range, agent number, and queue (see Figure 1).</p>
 
-<p>You can download this report in different formats such as CSV, XLS and PDF.</p>
+<p>You can download this report in different formats such as CSV, XLS, and PDF.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/hlp_agent_info.png" border="0" />
 <p>Figure 1</p></div><br />
 </body>

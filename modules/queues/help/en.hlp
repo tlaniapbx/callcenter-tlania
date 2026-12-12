@@ -6,24 +6,24 @@
 <body>
 
 <h1>{$node_name}</h1>
-<p align="Justify">This option allows assigning the queues that will be intended for the reception of calls in the call center. This makes it easy to monitor the received calls by an agent to determine which ones were successful and unsuccessful.</p>
+<p align="Justify">This option in Tlania Call Center allows selecting the PBX queues used to receive and distribute calls in campaigns. It enables monitoring agent activity and tracking answered versus abandoned calls per queue.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/hlp_queue_list.png" border="0" />
 <p>Figure 1</p></div>
-<h2> Select Queue</h2>
-<p align="Justify">Click on the blue link "Select Queue" to choose the queue that will be used for the call center. Also you can create a script that will be shown to the agent. These queues must exist before you select them in this module. If you don't have a queue you can create one from the PBX module.</p>
+<h2>Select Queue</h2>
+<p align="Justify">Click on the "Select Queue" link to choose the queue to activate for Call Center, and optionally create a call script shown to agents. Queues must already exist in Tlania PBX before you can select them here.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/hlp_queue_select.png" border="0" />
 <p>Figure 2</p></div>
 <h2>Create a queue</h2>
-<p>To create a queue, go to "PBX => PBX Configuration => Queues". The configuration of a queue for the call center is pretty different than the regular ones. You can create a queue for <b>Standard Configuration</b> and <b>Dynamic Configuration</b>.</p>
+<p>To create a queue, go to "PBX => PBX Configuration => Queues" in Tlania PBX. For Call Center campaigns, configure <b>Skip Busy Agents</b> to <b>Yes + (ringinuse=no)</b>, enable <b>Autofill</b>, and use a single-agent ring strategy such as <code>rrmemory</code>, <code>leastrecent</code>, <code>fewestcalls</code>, or <code>linear</code> (avoid <code>ringall</code>). You can configure a queue for <b>Standard Configuration</b> or <b>Dynamic Configuration</b>.</p>
 <h3>Queue for Standard Configuration</h3>
-<p>In Standard Configuration you have to add the agent number in the Static Agents field as shown in Figure 3. Notice that there's the letter A before the numbers.</p>
+<p>In Standard Configuration, add the agent numbers in the Static Agents field as shown in Figure 3 (prefixed with the letter <code>A</code> for <code>app_agent_pool</code> agents, e.g., <code>A1001</code>).</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/hlp_queue_standard.png" border="0" />
 <p>Figure 3</p></div>
 <h3>Queue for Dynamic Configuration</h3>
-<p>In Dynamic Configuration you have to add the extension number in the Dynamic Agents field as shown in Figure 4. Notice that there's the letter S before the numbers.</p>
+<p>In Dynamic Configuration on Tlania PBX (Asterisk 24, which uses <b>PJSIP</b> instead of legacy <code>chan_sip</code>), add callback extensions in the Dynamic Members field using the <b>PJSIP</b> prefix <code>P</code> before the extension number (for example, <code>P1001</code>; legacy systems using <code>chan_sip</code> used <code>S</code>, as shown in the reference Figure 4). When agents log in through the Agent Console, Tlania Call Center dynamically adds and removes their <code>PJSIP/&lt;ext&gt;</code> interface in the queue.</p>
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/hlp_queue_dynamic.png" border="0" />
 <p>Figure 4</p></div>
-<p>For more information about Standard and Dynamic Configuration please refer to the help section of the Agent Console module.</p>
+<p>For more information about Standard and Dynamic Configuration, refer to the help section of the Agent Console module.</p>
 <br />
 </body>
 </html>

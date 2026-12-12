@@ -6,14 +6,12 @@
 <body>
 <h1>{$node_name}</h1>
 
-<p align="Justify">This option shows graphically information about the inbound and outbound calls per hour classified by queue. Here you can see the number of calls in each hour (24 hours) for any queue in a determined range of time. Use the filters to get more specific information in the results (See Figure 1). </p>
-<p>You can download this report in different formats such as CSV, XLS and PDF.</p>
+<p align="Justify">This option in Tlania Call Center shows both a tabular histogram and an interactive Chart.js bar chart of inbound and outbound calls per hour classified by queue. You can inspect call volume across all 24 hours for any queue and date range. Use the filters to narrow the results (see Figure 1).</p>
+<p>You can download the report data in different formats such as CSV, XLS, and PDF.</p>
 <p>
-Blue Line. All the calls (completed and abandoned)<br />
-Red Line. Completed calls<br/>
-Yellow Line. Abandoned calls<br /><br />
-Axis X: Time of day (Hour)<br/>
-Axis Y: Number of calls.
+Chart series (when filtering by All statuses): All calls, Completed calls, Abandoned calls, and (for outgoing calls) No answer / Short calls.<br /><br />
+Axis X: Hour of day (00:00–23:00)<br/>
+Axis Y: Number of calls
 </p>
 
 <div class="hlp_figures"><img src="../modules/{$node_id}/images/hlp_call_x_hour_g.png" border="0" />

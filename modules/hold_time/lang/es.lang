@@ -22,17 +22,17 @@
   $Id: es.lang,v 1.7 2007/09/05 00:36:42 alex Exp $ */
 global $arrLangModule;
 $arrLangModule = array(
-    "Hold Time" => "Tiempo de Espera",
+    "Hold Time" => "Tiempo de espera",
     "date" => "Fecha",
     "query" => "Consultar",
     "Debe ingresar una fecha valida" => "Debe ingresar una fecha válida",
-    "Debe ingresar una fecha inicio/fin" => "Debe ingresar una fecha",
+    "Debe ingresar una fecha inicio/fin" => "Debe ingresar la fecha de inicio y de fin",
     "Find" => "Consultar",
-    "Date Init" => "Fecha Inicio",
-    "Date End" => "Fecha Fin",
+    "Date Init" => "Fecha de inicio",
+    "Date End" => "Fecha de fin",
     "Estado" => "Estados",
     "Ingoing" => "Entrante",
     "Outgoing" => "Saliente",
-    "Total Calls" => "Llamadas Totales",
+    "Total Calls" => "Total de llamadas",
 );
 ?>
