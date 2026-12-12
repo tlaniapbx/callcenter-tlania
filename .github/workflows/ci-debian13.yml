@@ -65,6 +65,7 @@ jobs:
             tests/campaign-trunk-template-test.php \
             tests/cb-extensions-pjsip-test.php \
             tests/graphic-calls-chart-test.php \
+            tests/atxfer-link-race-test.php \
             tests/pbx-config-test.php \
             tests/callcenter-config-dialer-test.php; do
             echo "=== $t ==="
@@ -72,6 +73,8 @@ jobs:
           done
           echo "=== tests/asterisk-chan-sip-test.sh ==="
           PHP=php8.4 bash tests/asterisk-chan-sip-test.sh
+          echo "=== tests/dnc-cli-test.sh ==="
+          PHP=php8.4 bash tests/dnc-cli-test.sh
 
       - name: Check Debian maintainer and Tlania installer scripts
         run: |

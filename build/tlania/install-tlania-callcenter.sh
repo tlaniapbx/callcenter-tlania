@@ -809,6 +809,11 @@ else
     # first on include_path, so a bare require of it would shadow the system one.
     rm -f "$WEB_MODULES_DIR/agent_console/libs/paloSantoDB.class.php"
     info "Installed $n web modules"
+    # Clear PHP-FPM OPcache so upgraded PHP and .lang files take effect immediately.
+    if [ -d /run/systemd/system ] && systemctl is-active -q php8.4-fpm.service 2>/dev/null; then
+        systemctl reload php8.4-fpm.service
+        info "Reloaded php8.4-fpm (OPcache refreshed)"
+    fi
 fi
 
 # ---------------------------------------------------------------------------
