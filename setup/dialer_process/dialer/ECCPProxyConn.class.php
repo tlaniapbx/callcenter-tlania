@@ -460,7 +460,8 @@ class ECCPProxyConn extends MultiplexConn
         $xml_consultStart = $xml_response->addChild('consultationstart');
         $xml_consultStart->addChild('agent_number', xmlSafe($sAgente));
 
-        $this->multiplexSrv->encolarDatosEscribir($this->sKey, $xml_response->asXML());
+        $s = $xml_response->asXML();
+        $this->multiplexSrv->encolarDatosEscribir($this->sKey, $s);
     }
 
     // $sReason: DIALSTATUS of the consult Dial() (BUSY/NOANSWER/CONGESTION/
@@ -478,7 +479,8 @@ class ECCPProxyConn extends MultiplexConn
             $xml_consultEnd->addChild('reason', xmlSafe($sReason));
         }
 
-        $this->multiplexSrv->encolarDatosEscribir($this->sKey, $xml_response->asXML());
+        $s = $xml_response->asXML();
+        $this->multiplexSrv->encolarDatosEscribir($this->sKey, $s);
     }
 
     // The consultation's colleague has answered - the agent console can now
@@ -492,7 +494,8 @@ class ECCPProxyConn extends MultiplexConn
         $xml_consultAnswered = $xml_response->addChild('consultationanswered');
         $xml_consultAnswered->addChild('agent_number', xmlSafe($sAgente));
 
-        $this->multiplexSrv->encolarDatosEscribir($this->sKey, $xml_response->asXML());
+        $s = $xml_response->asXML();
+        $this->multiplexSrv->encolarDatosEscribir($this->sKey, $s);
     }
 }
 ?>
