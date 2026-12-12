@@ -144,6 +144,16 @@ var externalurl2 = null;
 var externalurl3 = null;
 var externalurl_title = null;
 
+// jQuery UI 1.14 replaced buttonset with controlgroup; keep fallback for legacy jQuery UI 1.11
+function init_button_group($el)
+{
+    if (typeof $.fn.controlgroup === 'function') {
+        $el.controlgroup();
+    } else if (typeof $.fn['buttonset'] === 'function') {
+        $el['buttonset']();
+    }
+}
+
 $(document).ready(function() {
     $('#issabel-callcenter-error-message').hide();
     $('#issabel-callcenter-info-message').hide();
@@ -209,9 +219,13 @@ $(document).ready(function() {
     $('#btn_confirmar_contacto').button();
     $('#btn_confirmar_contacto').click(do_confirm_contact);
     $('#btn_agendar_llamada').button();
-    $('#schedule_same_agent').button();
-    $('#schedule_radio').buttonset();
-    $('#transfer_type_radio').buttonset();
+    if (typeof $.fn.checkboxradio === 'function') {
+        $('#schedule_same_agent').checkboxradio();
+    } else {
+        $('#schedule_same_agent').button();
+    }
+    init_button_group($('#schedule_radio'));
+    init_button_group($('#transfer_type_radio'));
     $('#btn_guardar_formularios').button();
     $('#schedule_date').hide();
     $('#issabel-callcenter-cejillas-contenido').tabs({
@@ -344,7 +358,7 @@ $(document).ready(function() {
     });
 });
 
-$(window).unload(function() {
+$(window).on('pagehide', function() {
 	if (evtSource != null) {
 		evtSource.close();
 		evtSource = null;

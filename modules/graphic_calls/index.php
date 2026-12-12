@@ -265,13 +265,14 @@ function listHistogram($pDB, $smarty, $module_name, $local_templates_dir)
             $arrTodos,
             $comboEstados
         );
-        $sContenido .= buildGraphicCallsChartHtml($arrDatasets, array(
+        $sChartHtml = buildGraphicCallsChartHtml($arrDatasets, array(
             'title'       => _tr('Graphic Calls per hour'),
             'queue'       => $sColaElegida,
             'queue_label' => _tr('Cola'),
             'x_label'     => _tr('Hour'),
             'y_label'     => _tr('Calls'),
         ));
+        $sContenido = $sChartHtml . $sContenido;
         return $sContenido;
     }
 }
@@ -364,7 +365,7 @@ function buildGraphicCallsDatasets(
 /**
  * Render an interactive Chart.js 24-hour bar chart inside Tlania's
  * `.chart-container` wrapper using `--tl-*` CSS custom properties with safe
- * light/dark fallbacks. Must only be appended in normal HTML view (never on
+ * light/dark fallbacks. Must only be rendered in normal HTML view (never on
  * CSV, spreadsheet, or PDF exports).
  */
 function buildGraphicCallsChartHtml($datasets, $options = array())
@@ -427,7 +428,7 @@ function buildGraphicCallsChartHtml($datasets, $options = array())
         : '';
 
     return "\n"
-        ."<style>:where(.chart-container){margin-top:16px;padding:16px;background:var(--tl-surface,#ffffff);border:1px solid var(--tl-outline,#d0d7de);border-radius:var(--tl-radius-lg,8px);color:var(--tl-text,#1f2328);}</style>\n"
+        ."<style>:where(.chart-container){margin:0 0 16px 0;padding:16px;background:var(--tl-surface,#ffffff);border:1px solid var(--tl-outline,#d0d7de);border-radius:var(--tl-radius-lg,8px);color:var(--tl-text,#1f2328);}</style>\n"
         ."<div class=\"chart-container\">\n"
         ."  <div class=\"graphic-calls-chart-title\" style=\"margin:0 0 12px 0;font-size:1rem;font-weight:600;color:var(--tl-text,var(--tl-on-surface,#1f2328));\">{$sHeadingEsc}</div>\n"
         ."  <div style=\"position:relative;height:340px;width:100%;\">\n"

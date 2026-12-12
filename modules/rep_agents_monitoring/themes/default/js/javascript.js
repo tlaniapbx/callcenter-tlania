@@ -187,7 +187,7 @@ function initialize_client_state(nuevoEstado, nuevoEstadoHash, shiftStartEpochS,
 	timer = setTimeout(actualizar_cronometro, 1);
 }
 
-$(window).unload(function() {
+$(window).on('pagehide', function() {
 	if (evtSource != null) {
 		evtSource.close();
 		evtSource = null;

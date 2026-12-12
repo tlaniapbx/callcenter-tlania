@@ -14,6 +14,14 @@
     font-size: 10pt;
     color: var(--tl-text, #17212B);
     box-sizing: border-box;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+#incomingCampaignsPanelApp *,
+#incomingCampaignsPanelApp *::before,
+#incomingCampaignsPanelApp *::after {
+    box-sizing: border-box;
 }
 
 #campaignMonitoringApplication table,
@@ -66,6 +74,7 @@
 
 #statsTable {
     width: 100%;
+    max-width: 100%;
     border-collapse: collapse;
     background-color: var(--tl-surface, #FFFFFF);
     border: 1px solid var(--tl-outline, #D7DFDC);
@@ -77,6 +86,8 @@
     padding: 8px 10px;
     border: 1px solid var(--tl-outline, #D7DFDC);
     color: var(--tl-text, #17212B);
+    word-wrap: break-word;
+    overflow-wrap: break-word;
 }
 
 #stat_total,
@@ -109,6 +120,7 @@ div.registro table {
 
 table.titulo {
     width: 100%;
+    table-layout: fixed;
     color: var(--tl-text, #17212B);
     border-left: 1px solid var(--tl-outline, #D7DFDC);
     border-top: 1px solid var(--tl-outline, #D7DFDC);
@@ -123,6 +135,8 @@ table.titulo {
 table.titulo > tbody > tr > td {
     padding: 6px 8px;
     color: var(--tl-text, #17212B);
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 div.llamadas {
@@ -200,12 +214,16 @@ div.llamadas table > tbody > tr > td:last-child {
     .panel-tables-layout > tbody > tr > td {
         display: block;
         width: 100% !important;
+        max-width: 100%;
         box-sizing: border-box;
     }
     .panel-tables-layout {
         border-spacing: 0;
+        table-layout: fixed;
+        width: 100%;
     }
     .panel-tables-layout > tbody > tr > td {
+        padding: 0;
         margin-bottom: 14px;
     }
     #statsTable td {

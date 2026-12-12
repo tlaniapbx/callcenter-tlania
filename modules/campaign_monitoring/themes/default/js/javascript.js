@@ -33,6 +33,7 @@ var count = '';
 //Redireccionar la página entera en caso de que la sesión se haya perdido
 function verificar_error_session(respuesta)
 {
+	if (!respuesta || typeof respuesta !== 'object') return;
 	if (respuesta['statusResponse'] == 'ERROR_SESSION') {
 		if (respuesta['error'] != null && respuesta['error'] != '')
 			alert(respuesta['error']);
@@ -65,11 +66,24 @@ $(document).ready(function() {
 				menu:		module_name, 
 				rawmode:	'yes',
 				action:		'getCampaigns'
-			}, 'json').then(function(respuesta) {
+			}, null, 'json').then(function(respuesta) {
+				if (typeof respuesta === 'string') {
+					try {
+						respuesta = JSON.parse(respuesta);
+					} catch (e) {
+						return [];
+					}
+				}
+				if (!respuesta || typeof respuesta !== 'object') {
+					return [];
+				}
 				verificar_error_session(respuesta);
 				if (respuesta.status == 'error') {
 					mostrar_mensaje_error(respuesta.message);
-					return;
+					return [];
+				}
+				if (!Array.isArray(respuesta.campaigns)) {
+					return [];
 				}
 				return respuesta.campaigns.map(function(item) {
 					return App.CampaignSummary.create(item);
@@ -86,10 +100,20 @@ $(document).ready(function() {
 				action:			'getCampaignDetail',
 				campaigntype:	params.type,
 				campaignid:		params.id_campaign
-			}, 'json').then(function(respuesta) {
+			}, null, 'json').then(function(respuesta) {
+				if (typeof respuesta === 'string') {
+					try {
+						respuesta = JSON.parse(respuesta);
+					} catch (e) {
+						return null;
+					}
+				}
+				if (!respuesta || typeof respuesta !== 'object') {
+					return null;
+				}
 				verificar_error_session(respuesta);
-				if (respuesta.status == 'error') {
-					mostrar_mensaje_error(respuesta.message);
+				if (respuesta.status == 'error' || !respuesta.campaigndata) {
+					if (respuesta.message) mostrar_mensaje_error(respuesta.message);
 					return null;
 				}
 				paramsType = params.type;
@@ -111,6 +135,7 @@ $(document).ready(function() {
 			});
 		},
 		setupController: function (controller, model) {
+			if (!model) return;
 			var parentController = this.controllerFor("campaign");
 			var old_key_campaign = parentController.get('key_campaign');
 			var new_key_campaign = model.get('type') + '-' + model.get('id_campaign');
@@ -206,7 +231,7 @@ $(document).ready(function() {
 			}.bind(this), 500);
 			
 			// Instalar manejador de finalización de la página para limpiar SSE
-			$(window).unload(function() {
+			$(window).on('pagehide', function() {
 				this.clear();
 				clearInterval(this.timerReciente);
 			}.bind(this));

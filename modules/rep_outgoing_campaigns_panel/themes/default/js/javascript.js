@@ -348,7 +348,7 @@ $(document).ready(function() {
     loadInitialData();
 
     // Cleanup on page unload
-    $(window).on('unload', function() {
+    $(window).on('pagehide', function() {
         stopStatusMonitoring();
     });
 });

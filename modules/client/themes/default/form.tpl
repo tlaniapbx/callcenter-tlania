@@ -1,4 +1,4 @@
-<script src="modules/{$MODULE_NAME}/libs/js/base.js"></script>
+<script src="modules/{$MODULE_NAME}/themes/default/js/base.js"></script>
 <table width="100%" cellpadding="1" cellspacing="1" height="100%" border=0>
 {if !$FRAMEWORK_TIENE_TITULO_MODULO}
     <tr class="moduleTitle">

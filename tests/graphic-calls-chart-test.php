@@ -222,6 +222,14 @@ checkTrue('normal view includes <div class="chart-container">', strpos($outNorma
 checkTrue('normal view includes <canvas and Chart.js guard',
     strpos($outNormal, '<canvas') !== FALSE && strpos($outNormal, "typeof Chart !== 'undefined'") !== FALSE);
 checkTrue('normal view preserves histogram table data (08:00 row)', strpos($outNormal, '08:00') !== FALSE);
+$posChart = strpos($outNormal, '<div class="chart-container">');
+$posCanvas = strpos($outNormal, '<canvas');
+$posTable = strpos($outNormal, '<table>');
+$posRow08 = strpos($outNormal, '<td>08:00</td>');
+checkTrue('normal view renders chart-container BEFORE histogram <table>',
+    $posChart !== FALSE && $posTable !== FALSE && $posChart < $posTable);
+checkTrue('normal view renders <canvas BEFORE hourly data row <td>08:00</td>',
+    $posCanvas !== FALSE && $posRow08 !== FALSE && $posCanvas < $posRow08);
 $cfgNormal = extractChartConfig($outNormal);
 check('incoming All view has 3 datasets', 3, count($cfgNormal['datasets']));
 check('incoming All hour 08 sum across queues = 7', 7, $cfgNormal['datasets'][0]['data'][8]);
