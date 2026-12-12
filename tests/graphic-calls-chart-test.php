@@ -1,5 +1,17 @@
 <?php
 /*
+ * Tlania PBX
+ * Open Source IP Telephony and Unified Communications
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+/*
  * Unit tests for modules/graphic_calls Chart.js port (S5 / T4):
  *   php tests/graphic-calls-chart-test.php
  * No MySQL, MariaDB, or Tlania web framework required.

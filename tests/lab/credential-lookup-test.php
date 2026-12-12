@@ -1,5 +1,17 @@
 <?php
 /*
+ * Tlania PBX
+ * Open Source IP Telephony and Unified Communications
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+/*
  * Credential lookup check for modules/agent_console/libs/issabel2.lib.php,
  * run on the Tlania VM with php-cli. Prints "key=value" lines and exits 1 on
  * a failed check or any PHP notice, warning or deprecation. Secrets are never

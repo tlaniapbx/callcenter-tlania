@@ -1,5 +1,17 @@
 <?php
 /*
+ * Tlania PBX
+ * Open Source IP Telephony and Unified Communications
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+/*
  * Regression test for S9: attended-transfer msg_Link() race on Asterisk 24.
  *
  * When a callback PJSIP agent (PJSIP/9920) completes an attended transfer via

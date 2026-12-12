@@ -1,4 +1,14 @@
 #!/usr/bin/env bash
+# Tlania PBX
+# Open Source IP Telephony and Unified Communications
+# https://github.com/tlaniapbx
+# Based on Issabel 5
+#
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # chan_sip availability test for AsteriskCompat::hasChanSip() and the ECCP
 # getextensionstatus registration check (decision D5: SIP maps to PJSIP on
 # Asterisk 21+, where chan_sip no longer exists). Runs anywhere PHP 8.4 is

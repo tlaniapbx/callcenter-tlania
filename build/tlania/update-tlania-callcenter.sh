@@ -1,4 +1,14 @@
 #!/usr/bin/env bash
+# Tlania PBX
+# Open Source IP Telephony and Unified Communications
+# https://github.com/tlaniapbx
+# Based on Issabel 5
+#
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # Tlania Call Center update script (Debian 13 / Tlania PBX).
 #
 # Updates an installed Call Center module to the release of the checkout this

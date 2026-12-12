@@ -1,4 +1,14 @@
 #!/usr/bin/env bash
+# Tlania PBX
+# Open Source IP Telephony and Unified Communications
+# https://github.com/tlaniapbx
+# Based on Issabel 5
+#
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # Verification suite for tlania-callcenter Debian packaging:
 #   1. POSIX sh syntax check on debian/prerm, debian/postinst, debian/postrm.
 #   2. Isolated mktemp -d tests for debian/prerm (failing/missing/succeeding

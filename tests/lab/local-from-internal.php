@@ -1,5 +1,17 @@
 <?php
 /*
+ * Tlania PBX
+ * Open Source IP Telephony and Unified Communications
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+/*
  * Live check of the dialer's default "by dial plan" trunk
  * (Local/$OUTNUM$@from-internal) against the TlaniaPBX outbound routes on
  * Asterisk 24. Run as root on the Tlania VM through

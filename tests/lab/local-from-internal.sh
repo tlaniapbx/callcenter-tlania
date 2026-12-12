@@ -1,4 +1,14 @@
 #!/usr/bin/env bash
+# Tlania PBX
+# Open Source IP Telephony and Unified Communications
+# https://github.com/tlaniapbx
+# Based on Issabel 5
+#
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # Checks the dialer's default "by dial plan" trunk, Local/$OUTNUM$@from-internal
 # (CampaignProcess::_construirPlantillaMarcado() with a NULL campaign trunk),
 # against the TlaniaPBX outbound routes on Asterisk 24. Run as root on the

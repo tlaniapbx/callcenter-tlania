@@ -1,4 +1,14 @@
 #!/usr/bin/env bash
+# Tlania PBX
+# Open Source IP Telephony and Unified Communications
+# https://github.com/tlaniapbx
+# Based on Issabel 5
+#
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # Phase 9 functional test T1: install on a clean snapshot. Run from the repo
 # root on the operator machine (steps in tests/functional/T1.md):
 #   tests/lab/functional-t1.sh [--checks-only]
@@ -37,7 +47,7 @@ CHECKS_ONLY=0
 case "${1:-}" in
     '') ;;
     --checks-only) CHECKS_ONLY=1 ;;
-    *) sed -n '2,25p' "$0"; exit 2 ;;
+    *) sed -n '12,35p' "$0"; exit 2 ;;
 esac
 
 rc=0

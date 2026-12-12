@@ -1,4 +1,14 @@
 #!/usr/bin/env bash
+# Tlania PBX
+# Open Source IP Telephony and Unified Communications
+# https://github.com/tlaniapbx
+# Based on Issabel 5
+#
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # Phase 9 functional test T15: Asterisk restart, the dialer reconnects to AMI.
 # Run from the repo root on the operator machine with the module installed
 # and the dialer active (steps in tests/functional/T15.md):
@@ -43,7 +53,7 @@ LAB="$REPO_ROOT/tests/lab/lab.sh"
 
 case "$MODE" in
     all|inprocess|systemctl) ;;
-    *) sed -n '2,33p' "$0"; exit 2 ;;
+    *) sed -n '12,43p' "$0"; exit 2 ;;
 esac
 case "$WAIT" in ''|*[!0-9]*) echo "T15_WAIT must be a number of seconds" >&2; exit 2 ;; esac
 case "$UNIT" in ''|*[!A-Za-z0-9_.@-]*) echo "invalid T15_UNIT" >&2; exit 2 ;; esac

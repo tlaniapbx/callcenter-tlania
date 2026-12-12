@@ -1,4 +1,14 @@
 #!/usr/bin/env bash
+# Tlania PBX
+# Open Source IP Telephony and Unified Communications
+# https://github.com/tlaniapbx
+# Based on Issabel 5
+#
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # Lab helper for the Tlania port loop.
 # Usage: tests/lab/lab.sh <command> [args]
 #   status              show VM state and snapshots
@@ -90,7 +100,7 @@ main() {
             cmd_rollback || exit 1
             cmd_install
             ;;
-        *) sed -n '2,20p' "$0"; exit 2 ;;
+        *) sed -n '12,30p' "$0"; exit 2 ;;
     esac
 }
 

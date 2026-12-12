@@ -1,5 +1,17 @@
 <?php
 /*
+ * Tlania PBX
+ * Open Source IP Telephony and Unified Communications
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+/*
  * Unit tests for modules/cb_extensions/libs/Agentes.class.php::getUnusedExtensions()
  * verifying PJSIP extension discovery from asterisk.devices alongside legacy
  * sip/iax tables and active callback agent filtering.

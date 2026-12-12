@@ -1,5 +1,17 @@
 <?php
 /*
+ * Tlania PBX
+ * Open Source IP Telephony and Unified Communications
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+/*
  * CLI test for the SIP/ -> PJSIP/ channel mapping of the dialer (decision D5:
  * chan_sip is gone since Asterisk 21, a SIP/<ext> agent is the chan_pjsip
  * endpoint <ext>). Runs with PHP 8.4, no Asterisk or root needed:

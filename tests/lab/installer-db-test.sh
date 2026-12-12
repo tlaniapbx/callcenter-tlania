@@ -1,4 +1,14 @@
 #!/usr/bin/env bash
+# Tlania PBX
+# Open Source IP Telephony and Unified Communications
+# https://github.com/tlaniapbx
+# Based on Issabel 5
+#
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # Database step of setup/installer.php on Tlania, run as root on the lab VM
 # right after "tests/lab/lab.sh rollback" and "tests/lab/lab.sh sync":
 #   tests/lab/lab.sh exec "bash /usr/src/callcenter-tlania/tests/lab/installer-db-test.sh"

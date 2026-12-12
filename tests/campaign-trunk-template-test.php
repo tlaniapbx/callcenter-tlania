@@ -1,5 +1,17 @@
 <?php
 /*
+ * Tlania PBX
+ * Open Source IP Telephony and Unified Communications
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+/*
  * Unit tests for CampaignProcess::_construirPlantillaMarcado() and
  * _leerPropiedadesTrunk() covering Asterisk 24 SIP->PJSIP trunk remapping,
  * PJSIP trunks, DAHDI direct-channel fallback, and Asterisk <= 20 preservation.

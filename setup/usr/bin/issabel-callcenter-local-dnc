@@ -1,6 +1,19 @@
 #!/usr/bin/php
 <?php
 /*
+ * Tlania PBX
+ * Open Source IP Telephony and Unified Communications
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * Modified for Tlania: first modification 2026-12-12, last modification 2026-12-12.
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-2.0-only
+ */
+
+/*
   Do Not Call list tool for the Issabel Call Center (GPL v2, see the module
   files). Bulk upload from a CSV file, plus add, remove, check and list of
   single numbers.

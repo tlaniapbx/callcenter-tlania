@@ -1,4 +1,14 @@
 #!/usr/bin/env bash
+# Tlania PBX
+# Open Source IP Telephony and Unified Communications
+# https://github.com/tlaniapbx
+# Based on Issabel 5
+#
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # GROUP BY / sql_mode check for every GROUP BY query in modules/ and setup/.
 # Run as root on the Tlania VM after tests/lab/lab.sh install:
 #   tests/lab/lab.sh exec "bash /usr/src/callcenter-tlania/tests/lab/group-by-sqlmode.sh"

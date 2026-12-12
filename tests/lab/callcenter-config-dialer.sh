@@ -1,4 +1,14 @@
 #!/usr/bin/env bash
+# Tlania PBX
+# Open Source IP Telephony and Unified Communications
+# https://github.com/tlaniapbx
+# Based on Issabel 5
+#
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # Dialer start/stop from the callcenter_config page on the Tlania VM, run as
 # root after tests/lab/lab.sh install:
 #   tests/lab/lab.sh exec "bash /usr/src/callcenter-tlania/tests/lab/callcenter-config-dialer.sh"

@@ -1,4 +1,14 @@
 #!/usr/bin/env bash
+# Tlania PBX
+# Open Source IP Telephony and Unified Communications
+# https://github.com/tlaniapbx
+# Based on Issabel 5
+#
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # Phase 9 functional test T2: agent login/logout of a PJSIP agent. Run from
 # the repo root on the operator machine (steps in tests/functional/T2.md):
 #   tests/lab/functional-t2.sh [--fresh]
@@ -50,7 +60,7 @@ FRESH=0
 case "${1:-}" in
     '') ;;
     --fresh) FRESH=1 ;;
-    *) sed -n '2,36p' "$0"; exit 2 ;;
+    *) sed -n '12,46p' "$0"; exit 2 ;;
 esac
 case "$POST_WAIT" in ''|*[!0-9]*) echo "T2_POST_WAIT must be a number of seconds" >&2; exit 2 ;; esac
 case "$UNIT" in ''|*[!A-Za-z0-9_.@-]*) echo "invalid T2_UNIT" >&2; exit 2 ;; esac

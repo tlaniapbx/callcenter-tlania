@@ -1,5 +1,17 @@
 <?php
 /*
+ * Tlania PBX
+ * Open Source IP Telephony and Unified Communications
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+/*
  * CLI test of the agent audit timestamp sinks of the dialer on PHP 8.4:
  * SQLWorkerProcess::_marcarInicioSesionAgente (agent login) and
  * marcarFinalBreakAgente in ECCPHelper.lib.php (logout, break and hold end).

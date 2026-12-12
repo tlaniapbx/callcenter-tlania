@@ -1,4 +1,14 @@
 #!/usr/bin/env bash
+# Tlania PBX
+# Open Source IP Telephony and Unified Communications
+# https://github.com/tlaniapbx
+# Based on Issabel 5
+#
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 # Phase 9 functional test T16: update keeps data, remove leaves the Asterisk
 # configuration clean. Run from the repo root on the operator machine
 # (steps in tests/functional/T16.md):
@@ -47,9 +57,9 @@ REPO_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 LAB="$REPO_ROOT/tests/lab/lab.sh"
 SRC=/usr/src/callcenter-tlania
 
-case "$ROLLBACK" in auto|always|never) ;; *) sed -n '2,40p' "$0"; exit 2 ;; esac
+case "$ROLLBACK" in auto|always|never) ;; *) sed -n '12,50p' "$0"; exit 2 ;; esac
 case "$PURGE" in 0|1) ;; *) echo "T16_PURGE must be 0 or 1" >&2; exit 2 ;; esac
-case "${1:-}" in '') ;; *) sed -n '2,40p' "$0"; exit 2 ;; esac
+case "${1:-}" in '') ;; *) sed -n '12,50p' "$0"; exit 2 ;; esac
 
 FAILED=0
 pass() { echo "PASS $*"; }
