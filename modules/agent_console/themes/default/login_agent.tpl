@@ -39,31 +39,31 @@
 
 <p>&nbsp;</p>
 <p>&nbsp;</p>
-<table width="400" border="0" cellspacing="0" cellpadding="0" align="center">
+<table border="0" cellspacing="0" cellpadding="0" align="center" style="width: 100%; max-width: 480px; margin: 0 auto; border-collapse: collapse; border: 1px solid var(--tl-outline, #D7DFDC); border-radius: var(--tl-radius, 8px); overflow: hidden; box-shadow: var(--tl-shadow-sm, 0 1px 2px rgba(23, 33, 43, 0.06)); font-family: var(--tl-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);">
   <tr>
-    <td width="498"  class="menudescription">
+    <td class="menudescription" style="background-color: var(--tl-primary, #006847); color: #FFFFFF;">
       <table width="100%" border="0" cellspacing="0" cellpadding="4" align="center">
         <tr>
-          <td class="menudescription2">
-              <div align="left"><font color="#ffffff">&nbsp;&raquo;&nbsp;{$WELCOME_AGENT}</font></div>
+          <td class="menudescription2" style="background-color: var(--tl-primary, #006847); color: #FFFFFF; padding: 10px 12px;">
+              <div align="left"><span style="color: #FFFFFF; font-weight: 600;">&nbsp;&raquo;&nbsp;{$WELCOME_AGENT}</span></div>
           </td>
         </tr>
       </table>
     </td>
   </tr>
   <tr>
-    <td width="498" bgcolor="#ffffff">
-      <table width="100%" border="0" cellspacing="0" cellpadding="8" class="tabForm">
+    <td style="background-color: var(--tl-surface, #FFFFFF); color: var(--tl-text, #17212B);">
+      <table width="100%" border="0" cellspacing="0" cellpadding="8" class="tabForm" style="background-color: var(--tl-surface, #FFFFFF); color: var(--tl-text, #17212B);">
         <tr>
           <td colspan="2">
-            <div align="center">{$ENTER_USER_PASSWORD}<br/><br/></div>
+            <div align="center" style="color: var(--tl-text-muted, #52616B);">{$ENTER_USER_PASSWORD}<br/><br/></div>
           </td>
         </tr>
         <tr id="login_fila_estado" {$ESTILO_FILA_ESTADO_LOGIN}>
           <td colspan="2">
             <div align="center" id="login_icono_espera" height='1'><img id="reloj" src="modules/{$MODULE_NAME}/images/loading.gif" border="0" alt=""></div>
-            <div align="center" style="font-weight: bold;" id="login_msg_espera">{$MSG_ESPERA}</div>
-            <div align="center" id="login_msg_error" style="color: #ff0000;"></div>
+            <div align="center" style="font-weight: bold; color: var(--tl-text, #17212B);" id="login_msg_espera">{$MSG_ESPERA}</div>
+            <div align="center" id="login_msg_error" style="color: var(--tl-danger, #B42318); font-weight: 600;"></div>
           </td>
         </tr>
         <tr>

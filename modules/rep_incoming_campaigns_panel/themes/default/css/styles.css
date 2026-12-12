@@ -1,67 +1,171 @@
-#campaignMonitoringApplication
-{
-	font-size: 10pt;
+#issabel-callcenter-error-message {
+    background: var(--tl-danger-bg, #FEF3F2);
+    color: var(--tl-danger, #B42318);
+    border: 1px solid var(--tl-danger-border, #FECDCA);
+    border-radius: var(--tl-radius, 8px);
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    font-family: var(--tl-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
 }
 
-#campaignMonitoringApplication table
-{
+#campaignMonitoringApplication,
+#incomingCampaignsPanelApp {
+    font-family: var(--tl-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
     font-size: 10pt;
-}
-div.registro
-{
-	overflow-y: auto;
-	/* width: 100%; */
-	height: 200px;
-	background-color: #ffffff;
-	border: 1px solid #999999;
-}
-div.registro table 
-{
-	width: 100%;
+    color: var(--tl-text, #17212B);
+    box-sizing: border-box;
 }
 
-table.titulo
-{
-	width: 100%;
-	color: #eeeeee;
-    border-left: 1px solid #999999;
-    border-top: 1px solid #999999;
-    border-right: 1px solid #999999;
-    border-bottom: 0px;
-    background-color: #555555;
-	height: 32px;
+#campaignMonitoringApplication table,
+#incomingCampaignsPanelApp table {
+    font-size: 10pt;
+    color: var(--tl-text, #17212B);
 }
-table.titulo > tbody > tr > td
-{
-    padding: 6px;
+
+#shiftFilterPanel {
+    background-color: var(--tl-subtle, #F0F4F2);
+    color: var(--tl-text, #17212B);
+    border: 1px solid var(--tl-outline, #D7DFDC);
+    border-radius: var(--tl-radius, 8px);
 }
-div.llamadas
-{
+
+#shiftFilterPanel label {
+    color: var(--tl-text, #17212B);
+}
+
+#shiftFilterPanel select {
+    background-color: var(--tl-surface, #FFFFFF);
+    color: var(--tl-text, #17212B);
+    border: 1px solid var(--tl-control-border, #778780);
+    border-radius: var(--tl-radius-sm, 4px);
+    padding: 4px 8px;
+    font-family: var(--tl-mono, 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace);
+}
+
+#shiftFilterPanel #applyShiftFilter {
+    background-color: var(--tl-primary, #006847);
+    background-image: none;
+    color: #FFFFFF;
+    border: 1px solid var(--tl-primary, #006847);
+    border-radius: var(--tl-radius-sm, 4px);
+    font-family: var(--tl-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+#shiftFilterPanel #applyShiftFilter:hover,
+#shiftFilterPanel #applyShiftFilter:focus {
+    background-color: var(--tl-primary-hover, #004C35);
+    border-color: var(--tl-primary-hover, #004C35);
+}
+
+#shiftRangeIndicator {
+    color: var(--tl-text-muted, #52616B);
+    font-family: var(--tl-mono, 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace);
+}
+
+#statsTable {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: var(--tl-surface, #FFFFFF);
+    border: 1px solid var(--tl-outline, #D7DFDC);
+    border-radius: var(--tl-radius, 8px);
+    overflow: hidden;
+}
+
+#statsTable td {
+    padding: 8px 10px;
+    border: 1px solid var(--tl-outline, #D7DFDC);
+    color: var(--tl-text, #17212B);
+}
+
+#stat_total,
+#stat_onqueue,
+#stat_success,
+#stat_losttrack,
+#stat_abandoned,
+#stat_finished,
+#stat_avgduration,
+#stat_maxduration {
+    font-family: var(--tl-mono, 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+
+div.registro {
     overflow-y: auto;
-    /*width: 100%;*/
-    background-color: #f0f0f0;
-    border: 1px solid #999999;
+    min-height: 160px;
+    max-height: 240px;
+    background-color: var(--tl-surface, #FFFFFF);
+    color: var(--tl-text, #17212B);
+    border: 1px solid var(--tl-outline, #D7DFDC);
+    border-radius: var(--tl-radius-sm, 4px);
+    font-family: var(--tl-mono, 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace);
 }
-div.llamadas table 
-{
+
+div.registro table {
+    width: 100%;
+}
+
+table.titulo {
+    width: 100%;
+    color: var(--tl-text, #17212B);
+    border-left: 1px solid var(--tl-outline, #D7DFDC);
+    border-top: 1px solid var(--tl-outline, #D7DFDC);
+    border-right: 1px solid var(--tl-outline, #D7DFDC);
+    border-bottom: 1px solid var(--tl-outline, #D7DFDC);
+    background-color: var(--tl-subtle, #F0F4F2);
+    border-collapse: collapse;
+    min-height: 32px;
+    font-weight: 600;
+}
+
+table.titulo > tbody > tr > td {
+    padding: 6px 8px;
+    color: var(--tl-text, #17212B);
+}
+
+div.llamadas {
+    overflow-y: auto;
+    overflow-x: auto;
+    min-height: 240px;
+    max-height: clamp(280px, 48vh, 520px);
+    background-color: var(--tl-surface, #FFFFFF);
+    color: var(--tl-text, #17212B);
+    border: 1px solid var(--tl-outline, #D7DFDC);
+    border-top: 0;
+    border-radius: 0 0 var(--tl-radius-sm, 4px) var(--tl-radius-sm, 4px);
+}
+
+div.llamadas table {
     width: 100%;
     border-spacing: 0;
     border-collapse: collapse;
 }
-div.llamadas table > tbody > tr:hover 
-{
-    background-color: #e0e0e0;
+
+div.llamadas table > tbody > tr:nth-child(even) {
+    background-color: var(--tl-stripe, #FAFBFB);
 }
-div.llamadas table > tbody > tr > td
-{
-	padding: 6px;
-	color: #555555;
-	border-bottom: 1px #b6b6b6 solid;
+
+div.llamadas table > tbody > tr:hover {
+    background-color: var(--tl-primary-soft, #EAF5EF);
 }
-.reciente
-{
-	font-weight: bold;
+
+div.llamadas table > tbody > tr > td {
+    padding: 6px 8px;
+    color: var(--tl-text, #17212B);
+    border-bottom: 1px solid var(--tl-outline, #D7DFDC);
 }
+
+div.llamadas table > tbody > tr > td:last-child {
+    font-family: var(--tl-mono, 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace);
+    font-variant-numeric: tabular-nums;
+}
+
+.reciente {
+    font-weight: bold;
+}
+
 /* Truncate long campaign names */
 #activeCallsBody td:first-child,
 #agentsBody td:first-child {
@@ -75,4 +179,36 @@ div.llamadas table > tbody > tr > td
 #activeCallsContainer table,
 #agentsContainer table {
     table-layout: fixed;
+}
+
+.panel-tables-layout {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 10px 0;
+}
+
+@media only screen and (max-width: 1399px) {
+    div.llamadas {
+        max-height: clamp(240px, 44vh, 440px);
+    }
+}
+
+@media only screen and (max-width: 1024px) {
+    .panel-tables-layout,
+    .panel-tables-layout > tbody,
+    .panel-tables-layout > tbody > tr,
+    .panel-tables-layout > tbody > tr > td {
+        display: block;
+        width: 100% !important;
+        box-sizing: border-box;
+    }
+    .panel-tables-layout {
+        border-spacing: 0;
+    }
+    .panel-tables-layout > tbody > tr > td {
+        margin-bottom: 14px;
+    }
+    #statsTable td {
+        padding: 6px 8px;
+    }
 }

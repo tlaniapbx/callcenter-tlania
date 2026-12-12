@@ -10,21 +10,21 @@
 <div id="outgoingCampaignsPanelApp">
 
 {* Shift filter panel *}
-<div id="outgoingShiftFilterPanel" style="margin-bottom: 10px; padding: 8px; background: #f5f5f5; border: 1px solid #ddd; border-radius: 4px;">
+<div id="outgoingShiftFilterPanel" style="margin-bottom: 12px; padding: 10px 12px; background: var(--tl-subtle, #F0F4F2); color: var(--tl-text, #17212B); border: 1px solid var(--tl-outline, #D7DFDC); border-radius: var(--tl-radius, 8px); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;">
     <label for="outgoingShiftFromHour" style="font-weight: bold;">{$LABEL_SHIFT_FROM}:</label>
-    <select id="outgoingShiftFromHour" style="margin-right: 15px;">
+    <select id="outgoingShiftFromHour" style="margin-right: 12px;">
         {foreach from=$HOURS_ARRAY item=hour}
         <option value="{$hour}">{$hour}:00</option>
         {/foreach}
     </select>
     <label for="outgoingShiftToHour" style="font-weight: bold;">{$LABEL_SHIFT_TO}:</label>
-    <select id="outgoingShiftToHour" style="margin-right: 15px;">
+    <select id="outgoingShiftToHour" style="margin-right: 12px;">
         {foreach from=$HOURS_ARRAY item=hour}
         <option value="{$hour}">{$hour}:00</option>
         {/foreach}
     </select>
     <button id="applyOutgoingShiftFilter" type="button" class="ui-button ui-widget ui-state-default ui-corner-all" style="padding: 4px 12px;">{$LABEL_APPLY}</button>
-    <span id="outgoingShiftRangeIndicator" style="margin-left: 15px; font-style: italic; color: #666;"></span>
+    <span id="outgoingShiftRangeIndicator" style="margin-left: 8px; font-style: italic; color: var(--tl-text-muted, #52616B); font-family: var(--tl-mono, 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace);"></span>
 </div>
 
 {* Stats counters - outgoing campaigns only *}
@@ -56,7 +56,7 @@
 </table>
 <br><br>
 {* Active calls and Agents tables *}
-<table width="100%"><tr>
+<table width="100%" class="panel-tables-layout"><tr>
     <td width="50%" style="vertical-align: top;">
         <div style="text-align: center;"><b>{$ETIQUETA_LLAMADAS_MARCANDO}:</b></div>
         <br>
@@ -69,7 +69,7 @@
                 <td width="15%" nowrap="nowrap">{$ETIQUETA_DESDE}</td>
             </tr>
         </table>
-        <div class="llamadas" id="outgoingActiveCallsContainer" style="height: 400px;">
+        <div class="llamadas" id="outgoingActiveCallsContainer" style="min-height: 240px; max-height: clamp(280px, 48vh, 520px);">
             <table>
                 <tbody id="outgoingActiveCallsBody">
                 </tbody>
@@ -89,7 +89,7 @@
                 <td width="15%" nowrap="nowrap">{$ETIQUETA_DESDE}</td>
             </tr>
         </table>
-        <div class="llamadas" id="outgoingAgentsContainer" style="height: 400px;">
+        <div class="llamadas" id="outgoingAgentsContainer" style="min-height: 240px; max-height: clamp(280px, 48vh, 520px);">
             <table>
                 <tbody id="outgoingAgentsBody">
                 </tbody>

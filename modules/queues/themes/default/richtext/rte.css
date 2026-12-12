@@ -1,36 +1,61 @@
 .rteImage {
-	background: #D3D3D3;
-	border: 1px solid #D3D3D3;
-	cursor: pointer;
-	cursor: hand;
+    background-color: var(--tl-subtle, #F0F4F2);
+    border: 1px solid transparent;
+    border-radius: var(--tl-radius-sm, 4px);
+    cursor: pointer;
+    vertical-align: middle;
 }
 
-.rteImageRaised, .rteImage:hover {
-	background: #D3D3D3;
-	border: 1px outset;
-	cursor: pointer;
-	cursor: hand;
+.rteImageRaised,
+.rteImage:hover {
+    background-color: var(--tl-primary-soft, #EAF5EF);
+    border: 1px solid var(--tl-outline, #D7DFDC);
+    border-radius: var(--tl-radius-sm, 4px);
+    cursor: pointer;
 }
 
-.rteImageLowered, .rteImage:active {
-	background: #D3D3D3;
-	border: 1px inset;
-	cursor: pointer;
-	cursor: hand;
+.rteImageLowered,
+.rteImage:active {
+    background-color: var(--tl-surface, #FFFFFF);
+    border: 1px solid var(--tl-control-border, #778780);
+    border-radius: var(--tl-radius-sm, 4px);
+    cursor: pointer;
 }
 
 .rteVertSep {
-	margin: 0 4px 0 4px;
+    margin: 0 4px;
+    vertical-align: middle;
+    opacity: 0.5;
 }
 
 .rteBack {
-	background: #D3D3D3;
-	border: 1px outset;
-	letter-spacing: 0;
-	padding: 2px;
+    background-color: var(--tl-subtle, #F0F4F2);
+    color: var(--tl-text, #17212B);
+    border: 1px solid var(--tl-outline, #D7DFDC);
+    border-radius: var(--tl-radius-sm, 4px);
+    font-family: var(--tl-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    letter-spacing: 0;
+    padding: 3px;
 }
 
-.rteBack tbody tr td, .rteBack tr td {
-	background: #D3D3D3;
-	padding: 0;
+.rteBack tbody tr td,
+.rteBack tr td {
+    background-color: var(--tl-subtle, #F0F4F2);
+    color: var(--tl-text, #17212B);
+    font-family: var(--tl-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    padding: 1px;
+}
+
+.rteBack select {
+    background-color: var(--tl-surface, #FFFFFF);
+    color: var(--tl-text, #17212B);
+    border: 1px solid var(--tl-control-border, #778780);
+    border-radius: var(--tl-radius-sm, 4px);
+    font-family: var(--tl-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    padding: 2px 4px;
+}
+
+.rteBack select:focus {
+    outline: none;
+    border-color: var(--tl-primary, #006847);
 }

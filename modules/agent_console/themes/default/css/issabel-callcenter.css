@@ -3,94 +3,161 @@
     left: 0;
     right: 0;
     padding: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    font-family: var(--tl-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    color: var(--tl-text, #17212B);
+}
+
+#issabel-callcenter-info-message {
+    background: var(--tl-info-bg, #F0F9FF);
+    color: var(--tl-info, #026AA2);
+    border: 1px solid var(--tl-info-border, #B9E6FE);
+    border-radius: var(--tl-radius, 8px);
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    font-family: var(--tl-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+}
+
+#issabel-callcenter-error-message,
+#issabel-callcenter-agendar-llamada-error-message {
+    background: var(--tl-danger-bg, #FEF3F2);
+    color: var(--tl-danger, #B42318);
+    border: 1px solid var(--tl-danger-border, #FECDCA);
+    border-radius: var(--tl-radius, 8px);
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    font-family: var(--tl-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
 }
 
 #issabel-callcenter-titulo-consola {
-	position: relative;
+    position: relative;
     left: 0;
     right: 0;
     width: 100%;
-    height: 18pt;
-    padding: 0 0 0 0;
+    min-height: 18pt;
+    padding: 4px 0;
+    color: var(--tl-text, #17212B);
+    box-sizing: border-box;
 }
 
 #issabel-callcenter-estado-agente {
     position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
     left: 0;
     width: 100%;
-    height: 1.3em;
-    padding: 0 0 0 0;
-    font-size: 1.3em;
-    color: #FFFFFF;
-    font-weight: bold;
+    min-height: 2.2em;
+    padding: 6px 12px;
+    margin-bottom: 8px;
+    font-size: 1.2em;
+    font-weight: 600;
+    border-width: 1px;
+    border-style: solid;
+    border-radius: var(--tl-radius, 8px);
+    box-sizing: border-box;
 }
 
 #issabel-callcenter-estado-agente-texto {
-    position: absolute;
-    top: 0;
-    left: 0;
+    position: static;
     padding: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 #issabel-callcenter-cronometro {
-    position: absolute;
-    top: 0;
-    right: 0;
+    position: static;
     padding: 0;
+    font-family: var(--tl-mono, 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
-.issabel-callcenter-class-estado-ocioso {
-    background-color: #094895;
+.issabel-callcenter-class-estado-ocioso,
+#issabel-callcenter-estado-agente.issabel-callcenter-class-estado-ocioso {
+    background-color: var(--tl-info-bg, #F0F9FF);
+    color: var(--tl-info, #026AA2);
+    border-color: var(--tl-info-border, #B9E6FE);
 }
-.issabel-callcenter-class-estado-esperando {
-    background-color: #75507b;
+.issabel-callcenter-class-estado-esperando,
+#issabel-callcenter-estado-agente.issabel-callcenter-class-estado-esperando {
+    background-color: var(--tl-neutral-bg, #F2F4F7);
+    color: var(--tl-neutral, #475467);
+    border-color: var(--tl-neutral-border, #D0D5DD);
 }
-.issabel-callcenter-class-estado-activo {
-    background-color: #06640D;
+.issabel-callcenter-class-estado-activo,
+#issabel-callcenter-estado-agente.issabel-callcenter-class-estado-activo {
+    background-color: var(--tl-success-bg, #EAF5EF);
+    color: var(--tl-success, #06640D);
+    border-color: var(--tl-success-border, #A7D7BD);
 }
-.issabel-callcenter-class-estado-break {
-    background-color: #BD0000;
+.issabel-callcenter-class-estado-break,
+#issabel-callcenter-estado-agente.issabel-callcenter-class-estado-break {
+    background-color: var(--tl-danger-bg, #FEF3F2);
+    color: var(--tl-danger, #B42318);
+    border-color: var(--tl-danger-border, #FECDCA);
 }
-.issabel-callcenter-class-estado-hold {
-    background-color: #F57C00;  /* Orange - matches .shift-stat-hold */
+.issabel-callcenter-class-estado-hold,
+#issabel-callcenter-estado-agente.issabel-callcenter-class-estado-hold {
+    background-color: var(--tl-warning-bg, #FFFAEB);
+    color: var(--tl-warning, #B54708);
+    border-color: var(--tl-warning-border, #FEDF89);
 }
 
-td.issabel-callcenter-class-estado-esperando,
+td.issabel-callcenter-class-estado-esperando {
+    background-image: none;
+    color: var(--tl-neutral, #475467);
+}
 td.issabel-callcenter-class-estado-activo {
     background-image: none;
-    color: #ffffff;
+    color: var(--tl-success, #06640D);
 }
 
 #issabel-callcenter-wrap {
     position: relative;
-    height: 408pt;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: clamp(460px, 66vh, 760px);
+    box-sizing: border-box;
 }
 
 #issabel-callcenter-controles {
-    /*position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;*/
-    padding: 3pt;
-    height: 22pt;
-    display: inline-block;
+    padding: 6px 8px;
+    min-height: 28pt;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    background-color: var(--tl-surface, #FFFFFF);
+    border: 1px solid var(--tl-outline, #D7DFDC);
+    border-radius: var(--tl-radius, 8px);
+    box-sizing: border-box;
+}
+
+#issabel-callcenter-controles .ui-button {
+    font-family: var(--tl-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    border-radius: var(--tl-radius-sm, 4px);
+    margin: 0;
 }
 
 #issabel-callcenter-contenido {
-    position: absolute;
+    position: relative;
     padding: 0;
-    height: 380pt;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    /*top: 28pt;*/
-    width: 69%;
+    min-height: clamp(400px, 58vh, 680px);
+    width: 100%;
+    box-sizing: border-box;
 }
 
-
+.left-container {
+    width: 100%;
+    box-sizing: border-box;
+}
 
 #issabel-callcenter-cejillas-contenido {
-    /*position: absolute;*/
     position: relative;
     left: 0;
     top: 0;
@@ -98,9 +165,46 @@ td.issabel-callcenter-class-estado-activo {
     bottom: 0;
     padding: 0;
     overflow: auto;
+    background-color: var(--tl-surface, #FFFFFF);
+    color: var(--tl-text, #17212B);
+    border: 1px solid var(--tl-outline, #D7DFDC);
+    border-radius: var(--tl-radius, 8px);
+    font-family: var(--tl-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    box-sizing: border-box;
+}
+#issabel-callcenter-cejillas-contenido > .ui-tabs-nav {
+    background: var(--tl-subtle, #F0F4F2);
+    border: 0;
+    border-bottom: 1px solid var(--tl-outline, #D7DFDC);
+    border-radius: var(--tl-radius, 8px) var(--tl-radius, 8px) 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 6px 0;
+}
+#issabel-callcenter-cejillas-contenido > .ui-tabs-nav li {
+    background: var(--tl-surface, #FFFFFF);
+    border-color: var(--tl-outline, #D7DFDC);
+    border-radius: var(--tl-radius-sm, 4px) var(--tl-radius-sm, 4px) 0 0;
+}
+#issabel-callcenter-cejillas-contenido > .ui-tabs-nav li a {
+    color: var(--tl-text-muted, #52616B);
+    font-family: var(--tl-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+}
+#issabel-callcenter-cejillas-contenido > .ui-tabs-nav li.ui-tabs-active,
+#issabel-callcenter-cejillas-contenido > .ui-tabs-nav li.ui-state-active {
+    background: var(--tl-primary-soft, #EAF5EF);
+    border-color: var(--tl-primary, #006847);
+}
+#issabel-callcenter-cejillas-contenido > .ui-tabs-nav li.ui-tabs-active a,
+#issabel-callcenter-cejillas-contenido > .ui-tabs-nav li.ui-state-active a {
+    color: var(--tl-primary, #006847);
+    font-weight: 600;
 }
 #issabel-callcenter-cejillas-contenido label {
-    font-weight: bold;
+    font-weight: 600;
+    color: var(--tl-text, #17212B);
 }
 
 .issabel-callcenter-barra-llamada {
@@ -134,42 +238,53 @@ td.issabel-callcenter-class-estado-activo {
    ringing (colleague has not answered yet) - clicking Hangup cancels the
    consultation and reconnects the agent to the customer. */
 .issabel-callcenter-boton-cancelar-transferencia {
-    background-color: #F57C00 !important;
-    color: #000000 !important;
-    border-color: #F57C00 !important;
+    background-image: none !important;
+    background-color: var(--tl-warning-bg, #FFFAEB) !important;
+    color: var(--tl-warning, #B54708) !important;
+    border-color: var(--tl-warning-border, #FEDF89) !important;
 }
 
 /* Applied to #btn_hangup while an attended-transfer consultation has been
    answered by the colleague - clicking Hangup now completes the transfer
    instead of cancelling it. */
 .issabel-callcenter-boton-completar-transferencia {
-    background-color: #2E7D32 !important;
-    color: #000000 !important;
-    border-color: #2E7D32 !important;
+    background-image: none !important;
+    background-color: var(--tl-success-bg, #EAF5EF) !important;
+    color: var(--tl-success, #06640D) !important;
+    border-color: var(--tl-success-border, #A7D7BD) !important;
 }
 
 #issabel-callcenter-llamada-paneles {
     position: relative;
-    height: 32em;
+    height: clamp(420px, 58vh, 680px);
+    min-height: 400px;
     padding: 0;
+    background-color: var(--tl-canvas, #F6F8F7);
 }
 #issabel-callcenter-llamada-paneles > div {
     position: relative;
 }
 #issabel-callcenter-llamada-paneles > div fieldset {
     margin: 0;
-    padding-top: 1.25em;
+    padding-top: 1.4em;
     padding-bottom: 0.5em;
-    padding-left: 0.5em;
-    padding-right: 0.5em;
+    padding-left: 0.65em;
+    padding-right: 0.65em;
+    background-color: var(--tl-surface, #FFFFFF);
+    color: var(--tl-text, #17212B);
+    border: 1px solid var(--tl-outline, #D7DFDC);
+    border-radius: var(--tl-radius, 8px);
 }
-#issabel-callcenter-llamada-paneles > div#issabel-callcenter-llamada-paneles-izq  > div
-{
-
+#issabel-callcenter-llamada-paneles > div fieldset legend {
+    color: var(--tl-text, #17212B);
+    font-weight: 600;
+    padding: 0 6px;
+}
+#issabel-callcenter-llamada-paneles > div#issabel-callcenter-llamada-paneles-izq > div {
 }
 
 #issabel-callcenter-llamada-paneles > div > fieldset,
-#issabel-callcenter-llamada-paneles > div#issabel-callcenter-llamada-paneles-izq  > div > fieldset{
+#issabel-callcenter-llamada-paneles > div#issabel-callcenter-llamada-paneles-izq > div > fieldset {
     overflow: auto;
     position: absolute;
     top: 0.25em;
@@ -179,52 +294,91 @@ td.issabel-callcenter-class-estado-activo {
 }
 
 #issabel-callcenter-llamada-paneles > div > fieldset > div,
-#issabel-callcenter-llamada-paneles > div#issabel-callcenter-llamada-paneles-izq  > div > fieldset > div {
+#issabel-callcenter-llamada-paneles > div#issabel-callcenter-llamada-paneles-izq > div > fieldset > div {
     overflow: auto;
     position: absolute;
-    top: 1.25em;
+    top: 1.5em;
     bottom: 0.5em;
     left: 0.5em;
     right: 0.5em;
+    color: var(--tl-text, #17212B);
 }
 
+#issabel-callcenter-llamada-info a,
+#issabel-callcenter-llamada-script a {
+    color: var(--tl-link, #006847);
+}
+
+#issabel-callcenter-llamada-info table,
+#issabel-callcenter-llamada-form table {
+    width: 100%;
+    max-width: 100%;
+    border-collapse: collapse;
+}
+
+#issabel-callcenter-llamada-info td,
+#issabel-callcenter-llamada-form td,
+#issabel-callcenter-llamada-form th {
+    color: var(--tl-text, #17212B);
+    padding: 3px 4px;
+    vertical-align: top;
+}
 
 .issabel-callcenter-field {
-    font-size: 15px !important; /* Tamaño de la fuente */
+    font-family: var(--tl-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    font-size: 14px !important;
     width: 100%;
-    /* Otros estilos que desees aplicar */
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 4px 8px;
+    background-color: var(--tl-surface, #FFFFFF);
+    color: var(--tl-text, #17212B);
+    border: 1px solid var(--tl-control-border, #778780);
+    border-radius: var(--tl-radius-sm, 4px);
 }
 
-
-/* Media query para pantallas más pequeñas (responsive) */
-@media only screen and (max-width: 1399px) {
-    .left-container {
-        float: none;
-        width: 100%;
-    }
-    #issabel-callcenter-contenido {
-        width: 100%;
-        position: relative;
-    }
+#issabel-callcenter-seleccion-break,
+#issabel-callcenter-seleccion-transfer,
+#issabel-callcenter-agendar-llamada {
+    font-family: var(--tl-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    color: var(--tl-text, #17212B);
 }
 
+#issabel-callcenter-seleccion-break select,
+#issabel-callcenter-seleccion-transfer input[type="text"],
+#issabel-callcenter-seleccion-transfer input:not([type]),
+#issabel-callcenter-seleccion-transfer select,
+#issabel-callcenter-agendar-llamada input[type="text"],
+#issabel-callcenter-agendar-llamada input:not([type]),
+#issabel-callcenter-agendar-llamada select {
+    background-color: var(--tl-surface, #FFFFFF);
+    color: var(--tl-text, #17212B);
+    border: 1px solid var(--tl-control-border, #778780);
+    border-radius: var(--tl-radius-sm, 4px);
+    padding: 4px 8px;
+    box-sizing: border-box;
+}
 
 .externalurl-btn {
-    background-color: #4CAF50; /* Color de fondo verde */
-    color: white; /* Color del texto blanco */
-    border: none; /* Sin borde */
-    padding: 7px 10px; /* Espaciado interno */
-    text-align: center; /* Alineación del texto al centro */
-    text-decoration: none; /* Sin subrayado de texto */
+    background-color: var(--tl-primary, #006847);
+    color: #FFFFFF;
+    border: 1px solid var(--tl-primary, #006847);
+    border-radius: var(--tl-radius-sm, 4px);
+    padding: 6px 12px;
+    text-align: center;
+    text-decoration: none;
     display: inline-block;
-    font-size: 16px;
+    font-family: var(--tl-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    font-size: 0.95em;
+    font-weight: 500;
     margin: 4px 2px;
-    cursor: pointer; /* Cambiar el cursor al pasar sobre el botón */
+    cursor: pointer;
 }
 
-/* Estilo cuando pasas el ratón sobre el botón */
-.externalurl-btn:hover {
-    background-color: #45a049;
+.externalurl-btn:hover,
+.externalurl-btn:focus {
+    background-color: var(--tl-primary-hover, #004C35);
+    border-color: var(--tl-primary-hover, #004C35);
 }
 
 /* Shift bar container (filter + counters) */
@@ -232,63 +386,171 @@ td.issabel-callcenter-class-estado-activo {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 5px 10px;
-    background: #f5f5f5;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    margin-bottom: 5px;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 8px 12px;
+    background-color: var(--tl-subtle, #F0F4F2);
+    color: var(--tl-text, #17212B);
+    border: 1px solid var(--tl-outline, #D7DFDC);
+    border-radius: var(--tl-radius, 8px);
+    margin-bottom: 8px;
+    box-sizing: border-box;
 }
 
 /* Shift filter panel (left side) */
 #issabel-callcenter-shift-filter {
-    display: inline-block;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
     font-size: 0.9em;
 }
 
 #issabel-callcenter-shift-filter label {
-    font-weight: bold;
-    margin-right: 5px;
+    font-weight: 600;
+    color: var(--tl-text, #17212B);
+    margin-right: 2px;
 }
 
 #issabel-callcenter-shift-filter select {
-    margin-right: 15px;
-    padding: 2px 5px;
+    margin-right: 8px;
+    padding: 4px 8px;
+    background-color: var(--tl-surface, #FFFFFF);
+    color: var(--tl-text, #17212B);
+    border: 1px solid var(--tl-control-border, #778780);
+    border-radius: var(--tl-radius-sm, 4px);
+    font-family: var(--tl-mono, 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace);
 }
 
 #issabel-callcenter-shift-filter button {
-    padding: 3px 10px;
-    margin-right: 10px;
+    padding: 4px 12px;
+    margin-right: 6px;
+    background-color: var(--tl-primary, #006847);
+    color: #FFFFFF;
+    border: 1px solid var(--tl-primary, #006847);
+    border-radius: var(--tl-radius-sm, 4px);
+    font-family: var(--tl-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+#issabel-callcenter-shift-filter button:hover,
+#issabel-callcenter-shift-filter button:focus {
+    background-color: var(--tl-primary-hover, #004C35);
+    border-color: var(--tl-primary-hover, #004C35);
 }
 
 #shiftRangeIndicator {
     font-style: italic;
-    color: #666;
+    color: var(--tl-text-muted, #52616B);
+    font-family: var(--tl-mono, 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace);
+    font-size: 0.9em;
 }
 
 /* Shift-based time statistics squares (right side) */
 #issabel-callcenter-shift-stats {
-    display: inline-block;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
 }
 
 .shift-stat-box {
     display: inline-block;
-    padding: 2px 8px;
-    margin-left: 5px;
-    font-size: 1.1em;
-    font-weight: bold;
-    color: #FFFFFF;
-    border-radius: 3px;
-    font-family: monospace;
+    padding: 3px 10px;
+    font-size: 1em;
+    font-weight: 600;
+    border-radius: var(--tl-radius-sm, 4px);
+    border: 1px solid transparent;
+    font-family: var(--tl-mono, 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace);
+    font-variant-numeric: tabular-nums;
 }
 
 .shift-stat-login {
-    background-color: #2E7D32;  /* Green - login time */
+    background-color: var(--tl-success-bg, #EAF5EF);
+    color: var(--tl-success, #06640D);
+    border-color: var(--tl-success-border, #A7D7BD);
 }
 
 .shift-stat-break {
-    background-color: #C62828;  /* Red - break time */
+    background-color: var(--tl-danger-bg, #FEF3F2);
+    color: var(--tl-danger, #B42318);
+    border-color: var(--tl-danger-border, #FECDCA);
 }
 
 .shift-stat-hold {
-    background-color: #F57C00;  /* Orange - hold time */
+    background-color: var(--tl-warning-bg, #FFFAEB);
+    color: var(--tl-warning, #B54708);
+    border-color: var(--tl-warning-border, #FEDF89);
+}
+
+/* Responsive breakpoint for 1366x768 laptop and standard desktop viewports */
+@media only screen and (max-width: 1399px) {
+    .left-container {
+        float: none;
+        width: 100%;
+    }
+    #issabel-callcenter-wrap {
+        min-height: clamp(420px, 62vh, 660px);
+    }
+    #issabel-callcenter-contenido {
+        width: 100%;
+        position: relative;
+        min-height: clamp(360px, 55vh, 600px);
+    }
+    #issabel-callcenter-llamada-paneles {
+        height: clamp(380px, 55vh, 600px);
+        min-height: 360px;
+    }
+    #issabel-callcenter-estado-agente {
+        font-size: 1.15em;
+        padding: 5px 10px;
+    }
+    #issabel-callcenter-shift-bar {
+        padding: 6px 10px;
+    }
+}
+
+/* Responsive breakpoint for tablet viewports (768px - 1024px) */
+@media only screen and (max-width: 1024px) {
+    #issabel-callcenter-estado-agente {
+        font-size: 1.05em;
+        padding: 6px 10px;
+    }
+    #issabel-callcenter-shift-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+    #issabel-callcenter-shift-filter {
+        width: 100%;
+    }
+    #issabel-callcenter-shift-filter select {
+        margin-right: 4px;
+    }
+    #issabel-callcenter-shift-stats {
+        width: 100%;
+        justify-content: flex-start;
+    }
+    #issabel-callcenter-controles {
+        padding: 6px;
+        gap: 6px;
+    }
+    #issabel-callcenter-controles .ui-button {
+        min-height: 36px;
+        font-size: 0.92em;
+    }
+    #issabel-callcenter-llamada-paneles {
+        height: clamp(400px, 58vh, 620px);
+        min-height: 380px;
+        overflow-x: auto;
+    }
+    .shift-stat-box {
+        font-size: 0.95em;
+        padding: 3px 8px;
+    }
+    .externalurl-btn {
+        font-size: 0.9em;
+        padding: 5px 10px;
+    }
 }

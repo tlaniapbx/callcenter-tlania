@@ -1,44 +1,219 @@
-table.formfield_list 
-{
+form[name="form_formulario"] {
+    font-family: var(--tl-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    color: var(--tl-text, #17212B);
+}
+
+form[name="form_formulario"] table.form_designer_layout,
+form[name="form_formulario"] table.form_designer_actions,
+form[name="form_formulario"] table.tabForm {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+form[name="form_formulario"] table.tabForm > tbody > tr > td,
+form[name="form_formulario"] table.tabForm > tr > td {
+    color: var(--tl-text, #17212B);
+    padding: 6px 8px;
+}
+
+form[name="form_formulario"] span.required {
+    color: var(--tl-danger, #C62828);
+}
+
+form[name="form_formulario"] input[type="text"],
+form[name="form_formulario"] textarea,
+form[name="form_formulario"] select {
+    background-color: var(--tl-surface, #FFFFFF);
+    color: var(--tl-text, #17212B);
+    border: 1px solid var(--tl-control-border, #778780);
+    border-radius: var(--tl-radius-sm, 4px);
+    font-family: var(--tl-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    padding: 5px 8px;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+form[name="form_formulario"] input[type="text"]:focus,
+form[name="form_formulario"] textarea:focus,
+form[name="form_formulario"] select:focus {
+    outline: none;
+    border-color: var(--tl-primary, #006847);
+    box-shadow: 0 0 0 2px var(--tl-primary-soft, #EAF5EF);
+}
+
+.formfield_list_wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-top: 8px;
+    border: 1px solid var(--tl-outline, #D7DFDC);
+    border-radius: var(--tl-radius, 8px);
+    background-color: var(--tl-surface, #FFFFFF);
+    box-shadow: var(--tl-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.06));
+}
+
+table.formfield_list {
     width: 100%;
     border-spacing: 0;
     border-collapse: collapse;
-    background-color: #f0f0f0;
-    border: 1px solid #999999;
-}
-table.formfield_list > thead
-{
-    color: #eeeeee;
-    border-left: 1px solid #999999;
-    border-top: 1px solid #999999;
-    border-right: 1px solid #999999;
-    border-bottom: 0px;
-    background-color: #555555;
-    height: 32px;
-}
-table.formfield_list > thead > tr > td
-{
-    color: #eeeeee;
-	padding: 6px;
-}
-table.formfield_list > tbody > tr:hover 
-{
-    background-color: #e0e0e0;
-}
-table.formfield_list > tbody > tr > td
-{
-    padding: 6px;
-    color: #555555;
-    border-bottom: 1px #b6b6b6 solid;
+    background-color: var(--tl-surface, #FFFFFF);
+    border: 1px solid var(--tl-outline, #D7DFDC);
+    color: var(--tl-text, #17212B);
+    font-family: var(--tl-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
 }
 
-tr.formfield_new {
-	background-color: #ffeeee;
+.formfield_list_wrap > table.formfield_list {
+    border: 0;
+}
+
+table.formfield_list > thead {
+    color: var(--tl-text, #17212B);
+    background-color: var(--tl-subtle, #F0F4F2);
+    border-bottom: 1px solid var(--tl-outline, #D7DFDC);
+    height: 36px;
+}
+
+table.formfield_list > thead > tr > td {
+    color: var(--tl-text, #17212B);
+    font-weight: 600;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--tl-outline, #D7DFDC);
+    white-space: nowrap;
+}
+
+table.formfield_list > thead > tr > td.formfield_col_order {
+    width: 56px;
+}
+
+table.formfield_list > thead > tr > td.formfield_col_actions {
+    width: 56px;
+}
+
+table.formfield_list > tbody > tr {
+    background-color: var(--tl-surface, #FFFFFF);
+    transition: background-color 0.15s ease;
+}
+
+table.formfield_list > tbody > tr:nth-child(even):not(.formfield_new) {
+    background-color: var(--tl-stripe, #FAFBFB);
+}
+
+table.formfield_list > tbody > tr:hover {
+    background-color: var(--tl-subtle, #F0F4F2);
+}
+
+table.formfield_list > tbody > tr > td {
+    padding: 8px 10px;
+    color: var(--tl-text, #17212B);
+    border-bottom: 1px solid var(--tl-outline, #D7DFDC);
+    vertical-align: top;
+}
+
+table.formfield_list > tbody > tr:last-child > td {
+    border-bottom: 0;
+}
+
+table.formfield_list span.formfield_order {
+    font-family: var(--tl-mono, 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace);
+    color: var(--tl-text-muted, #52616B);
+    font-weight: 600;
+}
+
+table.formfield_list td.formfield_name > input[name="formfield_name"] {
+    width: 100%;
+    min-width: 140px;
+}
+
+table.formfield_list td.formfield_type > select {
+    width: 100%;
+    min-width: 120px;
+}
+
+table.formfield_list span.formfield_enumval_passive {
+    color: var(--tl-text-muted, #52616B);
+    font-family: var(--tl-mono, 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace);
+    font-size: 0.9em;
+    word-break: break-word;
+}
+
+table.formfield_list table.formfield_enumval_table {
+    width: 100%;
+    border-collapse: collapse;
+    background: transparent;
+}
+
+table.formfield_list table.formfield_enumval_table td {
+    padding: 2px 4px;
+    border: 0;
+    color: var(--tl-text, #17212B);
+}
+
+table.formfield_list input[name="formfield_enumlist_newitem"] {
+    width: 100%;
+    min-width: 96px;
+}
+
+table.formfield_list select.formfield_enumlist_items {
+    min-width: 120px;
+    width: 100%;
+    max-width: 240px;
+}
+
+table.formfield_list td.formfield_actions {
+    white-space: nowrap;
+}
+
+table.formfield_list input.button {
+    background-color: var(--tl-subtle, #F0F4F2);
+    color: var(--tl-text, #17212B);
+    border: 1px solid var(--tl-control-border, #778780);
+    border-radius: var(--tl-radius-sm, 4px);
+    font-family: var(--tl-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+table.formfield_list input.button:hover {
+    background-color: var(--tl-primary, #006847);
+    border-color: var(--tl-primary, #006847);
+    color: #FFFFFF;
+}
+
+table.formfield_list input.button[name="formfield_del"]:hover {
+    background-color: var(--tl-danger-bg, #FDECEC);
+    border-color: var(--tl-danger-border, #F5C2C7);
+    color: var(--tl-danger, #C62828);
+}
+
+table.formfield_list > tbody > tr.formfield_new {
+    background-color: var(--tl-primary-soft, #EAF5EF);
+}
+
+table.formfield_list > tbody > tr.formfield_new:hover {
+    background-color: var(--tl-primary-soft, #EAF5EF);
 }
 
 tbody.ui-sortable > tr.formfield_row {
-	cursor: move;
+    cursor: move;
 }
+
 tbody.ui-sortable > tr.formfield_new {
     cursor: auto;
+}
+
+@media (max-width: 900px) {
+    table.formfield_list > thead > tr > td,
+    table.formfield_list > tbody > tr > td {
+        padding: 6px;
+    }
+
+    table.formfield_list td.formfield_name > input[name="formfield_name"] {
+        min-width: 110px;
+    }
+
+    table.formfield_list td.formfield_type > select {
+        min-width: 100px;
+    }
 }

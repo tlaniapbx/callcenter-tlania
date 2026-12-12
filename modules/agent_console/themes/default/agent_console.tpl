@@ -193,7 +193,7 @@
                     value="{$TEXTO_CONTACTO_NOMBRES|escape:"html"}" /></td>
             </tr>
         </table>
-        <hr />
+        <hr style="border: 0; border-top: 1px solid var(--tl-outline, #D7DFDC);" />
         <div align="center" id="schedule_radio" style="width: 100%">
             <input type="radio" id="schedule_type_campaign_end" name="schedule_type" value="campaign_end" checked="checked"/><label for="schedule_type_campaign_end">{$LBL_SCHEDULE_CAMPAIGN_END}</label>
             <input type="radio" id="schedule_type_bydate" name="schedule_type" value="bydate" /><label for="schedule_type_bydate">{$LBL_SCHEDULE_BYDATE}</label>

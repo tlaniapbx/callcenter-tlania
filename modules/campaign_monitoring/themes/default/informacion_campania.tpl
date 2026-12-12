@@ -28,7 +28,7 @@
 {* Atributos de la campaña elegida *}
 
 <div class="flex-container">
-    <table class="campaign-table" border="1">
+    <table class="campaign-table" border="0">
         <tr>
             <th colspan="3" class="table-header">Campaign Configuration</th>
         </tr>
@@ -42,7 +42,7 @@
         </tr>
     </table>
 
-    <table class="campaign-table" border="1">
+    <table class="campaign-table" border="0">
         <tr>
             <th colspan="2" class="table-header">Dates and Times</th>
         </tr>
@@ -62,7 +62,7 @@
 </div>
 
 <div class="flex-container">
-    <table class="campaign-table" border="1">
+    <table class="campaign-table" border="0">
         <tr>
             <th colspan="3" class="table-header">Campaign Counters</th>
         </tr>
@@ -76,7 +76,7 @@
         </tr>
     </table>
 
-    <table class="campaign-table" border="1">
+    <table class="campaign-table" border="0">
         <tr>
             <th colspan="3" class="table-header">Call Duration Statistics</th>
         </tr>
@@ -93,7 +93,7 @@
 
 <div class="flex-container">
     {literal}{{#if outgoing }}{/literal}
-    <table class="campaign-table-outgoing" border="1">
+    <table class="campaign-table-outgoing" border="0">
         <tr>
             <th colspan="4" class="table-header">Outgoing Call Details</th>
         </tr>
@@ -123,7 +123,7 @@
         </tr>
     </table>
     {literal}{{else}}{/literal}
-    <table class="campaign-table" border="1">
+    <table class="campaign-table" border="0">
         <tr>
             <th colspan="3" class="table-header">Incoming Call Details</th>
         </tr>
@@ -146,7 +146,7 @@
 
 
 {* Listado de llamadas y de agentes *}
-<table width="100%" ><tr>
+<table width="100%" class="campaign-panels-layout"><tr>
     <td width="35%" style="vertical-align: top;">
         <b>{$ETIQUETA_LLAMADAS_MARCANDO}:</b>
         <table class="titulo">
@@ -157,11 +157,11 @@
                 <td width="20%" nowrap="nowrap">{$ETIQUETA_DESDE}</td>
             </tr>
         </table>
-        <div class="llamadas" {literal}{{bindAttr style="alturaLlamada"}}{/literal}>
+        <div class="llamadas llamadas-marcando" {literal}{{bindAttr style="alturaLlamada"}}{/literal}>
             <table>
                 {literal}{{#view tagName="tbody"}}
                 {{#each llamadasMarcando}}
-                <tr style="background-color:#00e7ffa6" {{bindAttr class="reciente"}}>
+                <tr {{bindAttr class="reciente"}}>
                     <td width="20%" nowrap="nowrap">{{estado}}</td>
                     <td width="30%" nowrap="nowrap">{{numero}}</td>
                     <td width="30%" nowrap="nowrap">{{troncal}}</td>
