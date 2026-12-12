@@ -1,0 +1,193 @@
+# Debian 13 (trixie) CI workflow for tlania-callcenter.
+#
+# Runs PHP 8.4 strict syntax/deprecation lint, the offline unit test suite,
+# Debian maintainer and installer shell syntax checks, and an end-to-end
+# dpkg-buildpackage -us -uc -b build & validation inside a debian:13 container.
+# An optional advisory PHPCompatibility job checks PHP 8.4 static rulesets
+# without blocking when upstream composer packages are unavailable.
+name: CI Debian 13
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-debian13-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  lint-and-test:
+    name: PHP 8.4 Lint & Unit Tests
+    runs-on: ubuntu-latest
+    container:
+      image: debian:13
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install PHP 8.4 and test dependencies
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends \
+            bash \
+            php8.4-cli \
+            php8.4-mbstring \
+            php8.4-mysql \
+            php8.4-xml
+          php8.4 -v
+
+      - name: PHP 8.4 syntax and compile-time deprecation lint
+        run: bash tests/lint.sh php8.4
+
+      - name: Run offline unit tests
+        run: |
+          set -euo pipefail
+          for t in \
+            tests/asterisk-compat-test.php \
+            tests/sip-pjsip-channel-map-test.php \
+            tests/ami-fixture-fields-test.php \
+            tests/ami-manager-conf-test.php \
+            tests/audit-timestamp-test.php \
+            tests/campaign-trunk-template-test.php \
+            tests/cb-extensions-pjsip-test.php \
+            tests/graphic-calls-chart-test.php \
+            tests/pbx-config-test.php \
+            tests/callcenter-config-dialer-test.php; do
+            echo "=== $t ==="
+            php8.4 "$t"
+          done
+          echo "=== tests/asterisk-chan-sip-test.sh ==="
+          PHP=php8.4 bash tests/asterisk-chan-sip-test.sh
+
+      - name: Check Debian maintainer and Tlania installer scripts
+        run: |
+          sh -n debian/prerm debian/postinst debian/postrm
+          bash -n build/tlania/*.sh
+
+  build-deb:
+    name: Build & Validate .deb (Debian 13)
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+    container:
+      image: debian:13
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Debian packaging tools
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends \
+            build-essential \
+            dpkg-dev \
+            make
+
+      - name: Verify VERSION matches debian/changelog
+        run: make -f debian/rules check-version
+
+      - name: Build tlania-callcenter .deb package
+        id: build
+        run: |
+          set -euo pipefail
+          ver="$(tr -d '[:space:]' < VERSION)"
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+
+          # Build in a clean scratch copy so dpkg-buildpackage output stays out
+          # of the repository root and parent checkout directory.
+          rm -rf /tmp/pkgbuild
+          mkdir -p /tmp/pkgbuild/src
+          cp -a VERSION menu.xml modules setup build debian /tmp/pkgbuild/src/
+          cd /tmp/pkgbuild/src
+          dpkg-buildpackage -us -uc -b
+
+          deb="/tmp/pkgbuild/tlania-callcenter_${ver}_all.deb"
+          test -f "$deb"
+
+          echo "=== dpkg-deb --info ==="
+          dpkg-deb --info "$deb"
+
+          echo "=== dpkg-deb --contents (verify key files) ==="
+          contents="$(dpkg-deb --contents "$deb")"
+          echo "$contents" | head -n 40
+          for expected in \
+            "./usr/share/tlania/module_installer/tlania-callcenter/module.conf" \
+            "./usr/share/tlania/module_installer/tlania-callcenter/menu.xml" \
+            "./usr/share/tlania/module_installer/tlania-callcenter/VERSION" \
+            "./usr/share/tlania/module_installer/tlania-callcenter/build/tlania/install-tlania-callcenter.sh" \
+            "./usr/share/tlania/module_installer/tlania-callcenter/build/tlania/remove-tlania-callcenter.sh" \
+            "./usr/share/doc/tlania-callcenter/copyright" \
+            "./usr/share/doc/tlania-callcenter/changelog.gz"; do
+            grep -Fq "$expected" <<<"$contents" || { echo "Missing in .deb: $expected" >&2; exit 1; }
+          done
+
+          echo "=== DEBIAN control archive ==="
+          mkdir -p /tmp/deb-ctrl
+          dpkg-deb --control "$deb" /tmp/deb-ctrl
+          for script in postinst prerm postrm; do
+            test -x "/tmp/deb-ctrl/$script"
+            sh -n "/tmp/deb-ctrl/$script"
+          done
+
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          cp "$deb" "$GITHUB_WORKSPACE/dist/"
+
+      - name: Upload .deb package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tlania-callcenter-${{ steps.build.outputs.version }}-deb
+          path: dist/tlania-callcenter_*.deb
+          if-no-files-found: error
+
+  php-compatibility:
+    name: PHPCompatibility 8.4 (Advisory)
+    runs-on: ubuntu-latest
+    container:
+      image: debian:13
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install PHP 8.4 and Composer
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends \
+            ca-certificates \
+            composer \
+            git \
+            php8.4-cli \
+            php8.4-mbstring \
+            php8.4-xml \
+            unzip
+
+      - name: Run PHPCompatibility scan for PHP 8.4
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/phpcompat
+          composer --working-dir=/tmp/phpcompat config minimum-stability dev
+          composer --working-dir=/tmp/phpcompat config prefer-stable true
+          composer --working-dir=/tmp/phpcompat require --no-interaction \
+            squizlabs/php_codesniffer:^3.10 \
+            phpcompatibility/php-compatibility:dev-develop
+          /tmp/phpcompat/vendor/bin/phpcs --config-set installed_paths \
+            /tmp/phpcompat/vendor/phpcompatibility/php-compatibility
+          /tmp/phpcompat/vendor/bin/phpcs \
+            --standard=PHPCompatibility \
+            --runtime-set testVersion 8.4 \
+            --extensions=php \
+            -p \
+            modules/ setup/

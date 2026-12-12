@@ -1,3 +1,25 @@
+tlania-callcenter (6.0.0-alpha.1) trixie; urgency=medium
+
+  * Complete Tlania PBX port for Debian 13 (trixie), Asterisk 24 LTS / 22+,
+    PHP 8.4+, and MariaDB 11.8+.
+  * PHP 8.4/8.5 compatibility across all 31 web modules and dialer, plus
+    Chart.js port of graphic_calls (replacing the JpGraph stub).
+  * Asterisk 24 and PJSIP migration: SIP-to-PJSIP agent and trunk mapping on
+    Asterisk 21+, direct DAHDI trunk support, PJSIP callback extension
+    discovery from asterisk.devices, pre-Asterisk 12 AsteriskCompat cleanup,
+    and queue configuration recommendations (docs/tlania-queues.md).
+  * MariaDB 11.8 compatibility: utf8mb4 DSNs/schema, ONLY_FULL_GROUP_BY query
+    fixes, random callcenter@localhost credentials in /etc/tlania/dialer/db.conf,
+    and idempotent migrations.
+  * Hardened Debian maintainer scripts (non-blocking prerm on remove-script
+    failure, postinst mariadb/asterisk service pre-check) and Debian 13 CI
+    workflow.
+  * Tlania web identity (--tl-* light/dark tokens, responsive 1366x768/tablet
+    agent console, es-MX wording, Tlania UI and help text) and documented
+    issabel-callcenter-local-dnc CLI exit codes.
+
+ -- Evert Daniel Romero Garrido <tlaniapbx@gmail.com>  Sat, 12 Dec 2026 04:00:00 +0000
+
 tlania-callcenter (5.5.40) unstable; urgency=medium
 
   * First Debian package of the Call Center module for Tlania PBX

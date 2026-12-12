@@ -1,4 +1,4 @@
-# Issabel Call Center - Changes
+# Tlania / Issabel Call Center - Changes
 
 Newest version first. Each point starts with its type.
 
@@ -6,6 +6,23 @@ History, frozen and not added to: `CHANGES_PRE.md` (numbered pre-release
 entries) and `CHANGELOG_OLD.md` (release notes up to 5.0.0-10).
 
 ---
+
+## 6.0.0-alpha.1
+
+Breaking platform change: ports the Call Center module from Issabel 5 (Rocky 8 / RPM / Asterisk 13–20 / PHP 7.4–8.0) to **Tlania PBX** (Debian 13 `trixie` / `.deb` / Asterisk 24 LTS & 22+ / PHP 8.4+ / MariaDB 11.8+). Legacy Issabel 5 scripts and RPM spec under `build/5.0/` remain untouched.
+
+- New feature: Debian 13 installer, updater, and remover (`build/tlania/install-tlania-callcenter.sh`, `update-tlania-callcenter.sh`, `remove-tlania-callcenter.sh`) plus native `.deb` packaging (`debian/`, package `tlania-callcenter`, systemd service `tlania-dialer.service` with `ProtectSystem=full`, `PrivateTmp=yes`, `NoNewPrivileges=yes`, Apache SSE config on `/run/php/tlania-fpm.sock`, and logrotate rules)
+- New feature: `debian/prerm` and `debian/postinst` hardening — `prerm` warns and continues removal if the remove script fails or is missing instead of wedging `dpkg -r`, `postinst` checks `mariadb.service` and `asterisk.service` before running the installer, and `tests/debian-pkg-checks.sh` validates `dpkg-buildpackage -us -uc -b` in a `debian:13` container
+- New feature: Chart.js rendering for `modules/graphic_calls/` replacing the 1x1 PNG JpGraph stub while keeping the histogram table, filters, and CSV/spreadsheet/PDF exports
+- New feature: `issabel-callcenter-local-dnc` CLI gains `--add`, `--remove`, `--check`, `--list`, `--load FILE`, and `--help` with documented exit codes (`0` ok/listed, `1` error, `2` usage/invalid number, `3` not listed for `--check`)
+- New feature: ECCP TLS certificate reuse (`reuse-tlania` mode reusing Tlania's web certificate or generating a self-signed ECDSA SAN cert under `/etc/tlania/dialer/`) and firewall guide (`docs/tlania-firewall.md`, TCP 20005 closed to external hosts by default)
+- New feature: GitHub Actions Debian 13 CI workflow (`.github/workflows/ci-debian13.yml`) running PHP 8.4 lint, unit tests, maintainer/script syntax checks, `.deb` build & validation, and an advisory PHPCompatibility job
+- Improve: PHP 8.4 / 8.5 compatibility across all 31 web modules and the dialer (`tests/lint.sh` clean across 173 PHP files) — dropped PEAR `Console_Getopt` and `PEAR::isError` (`dialerd`, `JSON.php`), removed `E_STRICT` and `mysql_errno()`, modernized `var` declarations to explicit visibility, fixed dynamic properties, float-to-int timestamp casts, `fgetcsv()` `$escape` defaults, array-valued request parameter guards, SSE session-lock handling (`initSSE()`), and CSV/spreadsheet export output
+- Improve: Asterisk 24 and PJSIP migration — installer accepts Asterisk 22/24 on Tlania and loads `app_agent_pool.so` via a module-owned include; `AsteriskCompat` drops dead pre-Asterisk 12 branches; dead AMI actions and legacy `Link`/`Unlink` handling pruned; `SIP/` callback agents and legacy `SIP/` campaign trunks map automatically to `PJSIP/` on Asterisk 21+; direct `DAHDI/` trunks dial without requiring an `asterisk.trunks` row; `cb_extensions` discovers PJSIP extensions from `asterisk.devices`; ECCP hold parks the customer leg; active calls survive dialer restarts; recording lookup reads `astspooldir` and falls back to `queues_details`; queue strategy recommendations documented in `docs/tlania-queues.md`
+- Improve: MariaDB 11.8 compatibility — `utf8mb4` schema and PDO DSNs, all 35 `GROUP BY` queries verified under `ONLY_FULL_GROUP_BY`, `mariadb`/`mysql` client autodetection, unix_socket / `/etc/tlania.conf` root access without CLI passwords, random `callcenter@localhost` DB password persisted in `/etc/tlania/dialer/db.conf`, and idempotent schema migrations
+- Improve: Tlania framework and ACL integration — shared `PBXConfig` helper, `/etc/tlania.conf` credential lookup, removed shadowed `paloSantoDB.class.php`, verified framework library APIs across all 31 web modules, added `/usr/share/tlania/privileged/callcenter_dialer` for GUI Start/Stop via `tlania-helper`, configured `menu.xml` ACL permissions for `administrator`, `Operator`, and `extension`, and left `tlania-system`'s `ProcessesStatus` applet untouched
+- Improve: Tlania web identity and `es-MX` — applied `--tl-*` light/dark theme tokens (`Inter` + `IBM Plex Mono`), improved 1366x768 and tablet responsiveness in `agent_console`, updated visible UI and help prose from Issabel to Tlania (preserving GPL/copyright notices), and refined `es.lang` for natural `es-MX` wording
+- Improve: automated test coverage — offline unit test suite (`tests/*-test.php`, `tests/asterisk-chan-sip-test.sh`, `tests/debian-pkg-checks.sh`), captured Asterisk 24 AMI fixtures (`tests/fixtures/ami/asterisk24/`), and functional test suite T1–T17 (`tests/functional/T1.md`–`T17.md`, `tests/lab/functional-t1.sh`–`t17.sh`)
 
 ## 5.5.40
 

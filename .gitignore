@@ -1,1 +1,23 @@
+# Local agent/tooling metadata
 .atl/
+
+# Debian packaging build outputs
+debian/files
+debian/tmp/
+debian/tlania-callcenter/
+debian/*.substvars
+debian/*.debhelper*
+*.deb
+*.buildinfo
+*.changes
+
+# Local temp and editor noise
+*~
+*.swp
+*.swo
+*.orig
+*.rej
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
