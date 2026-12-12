@@ -255,6 +255,9 @@ function reportCallsDetail($smarty, $module_name, $pDB, $local_templates_dir)
                         $cdr[9],
                         isset($mapaEstados[$cdr[10]]) ? $mapaEstados[$cdr[10]] : _tr($cdr[10]),
                     );
+                    // NULL cells (no agent, end time or transfer) break the
+                    // spreadsheet writer on PHP 8.4: export them as ''.
+                    $tupla = array_map(function ($v) { return is_null($v) ? '' : $v; }, $tupla);
                     if (!$bExportando) {
                         $downloadlinks = array();
                         foreach ($cdr[12] as $rec) {
@@ -332,6 +335,9 @@ function reportCallsDetail($smarty, $module_name, $pDB, $local_templates_dir)
         $oGrid->setNameFile_Export(_tr("Calls Detail"));
 
         $gridContent = $oGrid->fetchGrid();
+        // An export is complete here (CSV returned, spreadsheet already sent):
+        // do not append the HTML counter row and player modal to it.
+        if ($bExportando) return is_null($gridContent) ? '' : $gridContent;
         // Insert extra header row with counter
         $counterHtml = '<tr><th colspan="'.count($arrColumnas).'" style="text-align:center; border-bottom:2px solid #ccc; padding:8px 0; border-radius:6px 6px 0 0;"><span style="font-size:13px; color:white;"><span style="font-weight:bold;">'._tr('Total: ').'</span>'.$total.' '._tr('Calls').'</span></th></tr>';
         $gridContent = preg_replace('/(<thead>)/', '<thead>$1'.$counterHtml, $gridContent);

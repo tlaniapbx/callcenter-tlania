@@ -201,7 +201,7 @@ function listadoAgentJourney($pDB, $smarty, $module_name, $local_templates_dir)
             $tupla['name'],
             $tupla['event_time'],
             $eventType,
-            $tupla['event_detail'],
+            (string)$tupla['event_detail'],    // NULL for login/logout rows
             ($tupla['duration'] !== NULL) ? format_time($tupla['duration']) : '',
         );
     }

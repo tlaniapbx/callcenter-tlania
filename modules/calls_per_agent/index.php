@@ -217,6 +217,9 @@ function _moduleContent(&$smarty, $module_name)
      
     $smarty->assign("SHOW", _tr("Show"));
     $agentTable = $oGrid->fetchGrid();
+    // An export is complete here (CSV returned, spreadsheet already sent):
+    // do not append the HTML charts to it.
+    if ($oGrid->isExportAction()) return is_null($agentTable) ? '' : $agentTable;
 
     $table = $agentTable;
 
