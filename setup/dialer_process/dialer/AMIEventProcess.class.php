@@ -3079,6 +3079,24 @@ Uniqueid: 1429642067.241008
                 return FALSE;
             }
 
+            // If the source agent is mid attended-transfer consultation or has
+            // a pending transfer, Asterisk can deliver BridgeEnter (customer <->
+            // transfer target in atxfer-bridge) BEFORE the agent's cbxfer-done
+            // Hangup or _finalizarTransferencia(). Leave release to that owner
+            // instead of prematurely finalizing the call as Hangup.
+            $sAgenteOrigen = $llamada->agente->channel;
+            if (isset($this->_agentesConsultaContestada[$sAgenteOrigen])
+                || isset($this->_agentesEnConsultation[$sAgenteOrigen])
+                || $llamada->transfer_pending) {
+                $sDestino = is_null($sChannel) ? '(unmonitored)' : $sChannel;
+                $this->_log->output('INFO: '.__METHOD__.': ignorando enlace a '.
+                    $sDestino.' mientras '.$sAgenteOrigen.
+                    ' tiene consulta/transferencia en curso (uid='.$llamada->uniqueid.')'.
+                    ' | EN: ignoring link to '.$sDestino.' while '.$sAgenteOrigen.
+                    ' has consultation/transfer in progress (uid='.$llamada->uniqueid.')');
+                return FALSE;
+            }
+
             /* If the call has been previously linked, and now links
              * to a different channel than the original agent, it is assumed
              * to have been transferred to an unmonitored extension, and should
