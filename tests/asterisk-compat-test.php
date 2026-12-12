@@ -64,23 +64,37 @@ check('versionFromCoreSettings(24.0.0)', array(24, 0, 0),
     AsteriskCompat::versionFromCoreSettings(array('Response' => 'Success', 'AsteriskVersion' => '24.0.0')));
 check('DEFAULT_VERSION is modern', TRUE, AsteriskCompat::DEFAULT_VERSION[0] >= 22);
 
-// 2. Command and interface names for supported versions (all >= 12)
+// 2. Command and interface names: Asterisk 12+ (app_agent_pool) is the baseline
+//    for all versions (pre-12 chan_agent and pre-1.6 '|' branches are removed);
+//    Asterisk 21+ drops chan_sip in favor of chan_pjsip.
 $versions = array(
-    '24.0.0' => array(24, 0, 0),
-    '22.x'   => array(22, 5, 2),
-    '18.x'   => array(18, 20, 0),
-    'default'=> AsteriskCompat::DEFAULT_VERSION,
+    '24.0.0'  => array(24, 0, 0),
+    '22.x'    => array(22, 5, 2),
+    '21.0.0'  => array(21, 0, 0),
+    '20.x'    => array(20, 10, 0),
+    '18.x'    => array(18, 20, 0),
+    'default' => AsteriskCompat::DEFAULT_VERSION,
+    '11.x (pre-12 input)' => array(11, 25, 3),
+    '1.4.x (pre-1.6 input)' => array(1, 4, 44),
 );
 foreach ($versions as $label => $v) {
     $before = $GLOBALS['failures'];
+    $hasChanSip = ($v[0] < 21);
     echo "AsteriskCompat for $label (".implode('.', $v).")\n";
     $c = new AsteriskCompat($v);
     check('hasAppAgentPool', TRUE, $c->hasAppAgentPool());
     check('hasChanAgent (Agentlogoff/AgentCallbackLogin unused)', FALSE, $c->hasChanAgent());
+    check('hasChanSip', $hasChanSip, $c->hasChanSip());
+    check('getChannelInterface(SIP/1001)', $hasChanSip ? 'SIP/1001' : 'PJSIP/1001', $c->getChannelInterface('SIP/1001'));
+    check('getChannelInterface(PJSIP/1001)', 'PJSIP/1001', $c->getChannelInterface('PJSIP/1001'));
+    check('getSipAliasForChannel(PJSIP/1001)', $hasChanSip ? NULL : 'SIP/1001', $c->getSipAliasForChannel('PJSIP/1001'));
+    check('getSipAliasForChannel(SIP/1001)', NULL, $c->getSipAliasForChannel('SIP/1001'));
     check('getAgentModuleName', 'app_agent_pool.so', $c->getAgentModuleName());
     check('getAgentQueueInterface', 'Local/1001@agents', $c->getAgentQueueInterface('1001'));
     check('getAgentStateInterface', 'Agent:1001', $c->getAgentStateInterface('1001'));
     check('normalizeAgentFromInterface(Local)', 'Agent/1001', $c->normalizeAgentFromInterface('Local/1001@agents'));
+    check('normalizeAgentFromInterface(Agent/ canonical)', 'Agent/1001', $c->normalizeAgentFromInterface('Agent/1001'));
+    check('normalizeAgentFromInterface(PJSIP/ non-agent)', NULL, $c->normalizeAgentFromInterface('PJSIP/1001'));
     check('extractAgentNumberFromInterface(Local)', '1001', $c->extractAgentNumberFromInterface('Local/1001@agents'));
     check('extractAgentNumberFromInterface(Agent/ not used)', NULL, $c->extractAgentNumberFromInterface('Agent/1001'));
     check('getVariableSeparator', ',', $c->getVariableSeparator());

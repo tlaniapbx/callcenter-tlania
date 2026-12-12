@@ -22,18 +22,15 @@
 */
 
 /**
- * AsteriskCompat - Central version-awareness helper for multi-version Asterisk support.
+ * AsteriskCompat - Central version-awareness helper for Asterisk 12+ support.
  *
- * Centralizes all version-branching logic so that the rest of the codebase
- * can use a single interface regardless of Asterisk version.
+ * Asterisk 12+ (app_agent_pool, Local/XXXX@agents queue members, comma-separated
+ * Originate variables) is the baseline; pre-12 chan_agent and pre-1.6 pipe-separator
+ * branches have been removed. The active version branch is Asterisk 21+, which
+ * drops chan_sip in favor of chan_pjsip (decision D5).
  *
- * Key differences handled:
- *   Asterisk 11 (chan_agent):       Agent/XXXX interface, Agentlogoff AMI cmd
- *   Asterisk 13+ (app_agent_pool): Local/XXXX@agents interface, Hangup to logout
- *
- * Tlania PBX ships Asterisk 22/24, so the app_agent_pool paths are the ones in
- * use. The pre-12 branches stay only for a CoreSettings reply that reports an
- * older version; a missing or unparseable reply falls back to DEFAULT_VERSION.
+ * Tlania PBX ships Asterisk 22/24 (no chan_sip). A missing or unparseable
+ * CoreSettings reply falls back to DEFAULT_VERSION.
  */
 class AsteriskCompat
 {
@@ -41,16 +38,12 @@ class AsteriskCompat
     const DEFAULT_VERSION = array(24, 0, 0);
 
     private $_version = self::DEFAULT_VERSION;
-    private $_hasAppAgentPool;   // Asterisk >= 12
-    private $_hasCommaSeparator; // Asterisk >= 1.6
-    private $_hasChanSip;        // Asterisk < 21
+    private $_hasChanSip; // Asterisk < 21
 
     public function __construct(array $version)
     {
-        $this->_version = array_map('intval', array_values($version));
-        $this->_hasAppAgentPool   = $this->_versionAtLeast(array(12, 0, 0));
-        $this->_hasCommaSeparator = $this->_versionAtLeast(array(1, 6, 0));
-        $this->_hasChanSip        = !$this->_versionAtLeast(array(21, 0, 0));
+        $this->_version    = array_map('intval', array_values($version));
+        $this->_hasChanSip = !$this->_versionAtLeast(array(21, 0, 0));
     }
 
     /**
@@ -144,16 +137,22 @@ class AsteriskCompat
         return TRUE; // equal
     }
 
-    /** TRUE if Asterisk 12+ (app_agent_pool) */
+    /**
+     * Always TRUE: Asterisk 12+ (app_agent_pool) is the baseline.
+     * Kept for caller compatibility.
+     */
     public function hasAppAgentPool()
     {
-        return $this->_hasAppAgentPool;
+        return TRUE;
     }
 
-    /** TRUE if Asterisk 11 or earlier (chan_agent) */
+    /**
+     * Always FALSE: pre-Asterisk 12 chan_agent is no longer supported.
+     * Kept for caller compatibility.
+     */
     public function hasChanAgent()
     {
-        return !$this->_hasAppAgentPool;
+        return FALSE;
     }
 
     /**
@@ -200,46 +199,35 @@ class AsteriskCompat
     }
 
     /**
-     * Get queue member interface for an Agent-type agent.
-     * Asterisk 11:  Agent/XXXX
-     * Asterisk 12+: Local/XXXX@agents
+     * Get queue member interface for an Agent-type agent (Asterisk 12+
+     * app_agent_pool baseline): Local/XXXX@agents.
      */
     public function getAgentQueueInterface($agentNumber)
     {
-        if ($this->_hasAppAgentPool) {
-            return 'Local/'.$agentNumber.'@agents';
-        }
-        return 'Agent/'.$agentNumber;
+        return 'Local/'.$agentNumber.'@agents';
     }
 
     /**
-     * Get StateInterface for QueueAdd.
-     * Asterisk 11:  NULL (not used with chan_agent)
-     * Asterisk 12+: Agent:XXXX
+     * Get StateInterface for QueueAdd (Asterisk 12+ app_agent_pool baseline):
+     * Agent:XXXX.
      */
     public function getAgentStateInterface($agentNumber)
     {
-        if ($this->_hasAppAgentPool) {
-            return 'Agent:'.$agentNumber;
-        }
-        return NULL;
+        return 'Agent:'.$agentNumber;
     }
 
     /**
-     * Normalize a queue interface string back to canonical Agent/XXXX format.
-     * On Asterisk 12+: Local/XXXX@agents -> Agent/XXXX
-     * On Asterisk 11:  Agent/XXXX is already canonical, returned as-is.
+     * Normalize a queue interface string to canonical Agent/XXXX format.
+     * Converts Local/XXXX@agents (Asterisk 12+ app_agent_pool baseline) to
+     * Agent/XXXX, and keeps an already-canonical Agent/XXXX unchanged.
      *
      * Returns NULL if the interface does not match an agent pattern.
      */
     public function normalizeAgentFromInterface($sInterface)
     {
-        if ($this->_hasAppAgentPool) {
-            if (preg_match('|^Local/(\d+)@agents|', $sInterface, $regs)) {
-                return 'Agent/'.$regs[1];
-            }
+        if (preg_match('|^Local/(\d+)@agents|', $sInterface, $regs)) {
+            return 'Agent/'.$regs[1];
         }
-        // On chan_agent or if already Agent/XXXX format
         if (preg_match('|^Agent/(\d+)|', $sInterface)) {
             return $sInterface;
         }
@@ -247,45 +235,34 @@ class AsteriskCompat
     }
 
     /**
-     * Check if a given interface string is an agent queue interface
-     * (either Local/XXXX@agents or Agent/XXXX depending on version).
+     * Extract the agent number from an app_agent_pool queue interface
+     * (Local/XXXX@agents, Asterisk 12+ baseline).
      * Returns the agent number if matched, or NULL.
      */
     public function extractAgentNumberFromInterface($sInterface)
     {
-        if ($this->_hasAppAgentPool) {
-            if (preg_match('|^Local/(\d+)@agents|', $sInterface, $regs)) {
-                return $regs[1];
-            }
-        } else {
-            if (preg_match('|^Agent/(\d+)|', $sInterface, $regs)) {
-                return $regs[1];
-            }
+        if (preg_match('|^Local/(\d+)@agents|', $sInterface, $regs)) {
+            return $regs[1];
         }
         return NULL;
     }
 
     /**
      * Get the variable/parameter separator for Originate commands.
-     * Asterisk < 1.6: |
-     * Asterisk 1.6+:  ,
+     * Always ',' (Asterisk 12+ baseline; pre-1.6 '|' separator removed).
      */
     public function getVariableSeparator()
     {
-        return $this->_hasCommaSeparator ? ',' : '|';
+        return ',';
     }
 
     /**
      * Get the agent module name for reload commands.
-     * Asterisk 11:  chan_agent.so
-     * Asterisk 12+: app_agent_pool.so
+     * Always 'app_agent_pool.so' (Asterisk 12+ baseline; chan_agent.so removed).
      */
     public function getAgentModuleName()
     {
-        if ($this->_hasAppAgentPool) {
-            return 'app_agent_pool.so';
-        }
-        return 'chan_agent.so';
+        return 'app_agent_pool.so';
     }
 
     /**
