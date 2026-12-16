@@ -195,8 +195,8 @@ MariaDB 11.8
 - [x] Add `.atl/`, Debian build outputs (`debian/files`, `debian/tmp/`, `debian/tlania-callcenter/`, `*.deb`, `*.buildinfo`, `*.changes`), and local temp/editor noise to `.gitignore`.
 - [x] Add `docs/tlania-port-plan.md` (this file) and keep it updated as the single source of progress.
 - [x] Add a lint baseline script `tests/lint.sh`: `php -l` on every `.php` file and the `dialerd` script with PHP 8.4.
-- [ ] Add static compatibility scan: PHPCompatibility (`phpcs --standard=PHPCompatibility --runtime-set testVersion 8.4`)
-      and record the baseline report in `docs/`. *(Not installed locally or on the lab VMs; verified via strict PHP 8.4.28 & 8.5.4 lint across all 173 files plus `E_ALL` unit & VM runtime runs. An advisory PHPCompatibility job is wired into `.github/workflows/ci-debian13.yml`.)*
+- [x] Add static compatibility scan: PHPCompatibility (`phpcs --standard=PHPCompatibility --runtime-set testVersion 8.4`)
+      and record the baseline report in `docs/`. Baseline in `docs/phpcompat-baseline.md` (2026-12-16: 2 errors and 1 warning, none blocking on PHP 8.4); the advisory job in `.github/workflows/ci-debian13.yml` now installs PHP_CodeSniffer 4 with PHPCompatibility 10.x and runs on every push and PR.
 - [x] Keep `build/5.0/` (Issabel) untouched; new Tlania code lives in `build/tlania/` and `debian/`.
 
 **Exit:** lint baseline, `.gitignore`, port plan, and naming decisions committed; `build/5.0/` untouched.
