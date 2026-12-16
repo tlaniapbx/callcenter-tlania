@@ -136,7 +136,7 @@ jobs:
 
           echo "=== dpkg-deb --contents (verify key files) ==="
           contents="$(dpkg-deb --contents "$deb")"
-          echo "$contents" | head -n 40
+          head -n 40 <<<"$contents"
           for expected in \
             "./usr/share/tlania/module_installer/tlania-callcenter/module.conf" \
             "./usr/share/tlania/module_installer/tlania-callcenter/menu.xml" \
