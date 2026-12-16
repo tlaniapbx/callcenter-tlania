@@ -388,7 +388,7 @@ plus a SIP trunk or a local "fake trunk" extension for outbound.
 - [x] Update `README.md`: Tlania requirements, install command, supported versions, known limits (including T13 `issabel-callcenter-local-dnc` CLI usage and exit codes).
 - [x] Update `CHANGES.md` and bump `VERSION` (`6.0.0-alpha.1` — breaking platform change, with matching `debian/changelog` entry).
 - [x] Replace the Rocky RPM workflow with a Debian 13 workflow: lint, unit tests, advisory PHPCompatibility, `.deb` build (`.github/workflows/ci-debian13.yml`; `.github/workflows/build-rpm.yml` restricted to manual-only legacy EL8 dispatch with push/release triggers removed).
-- [ ] Tag the first working build and attach the `.deb` to a GitHub release.
+- [x] Tag the first working build and attach the `.deb` to a GitHub release. (2026-12-16: pre-release `v6.0.0-alpha.1` with `tlania-callcenter_6.0.0-alpha.1_all.deb` and its SHA-256, built by CI run 49892422371.)
 - [ ] Open an issue in `tlaniapbx/tlania-distro` proposing the module as optional package.
 
 ## Risks
