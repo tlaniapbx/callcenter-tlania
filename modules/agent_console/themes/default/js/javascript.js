@@ -5,7 +5,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-12, last modification 2026-12-16.
+ * Modified for Tlania: first modification 2026-12-12, last modification 2026-12-17.
  *
  * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
  * SPDX-License-Identifier: GPL-2.0-only
@@ -584,7 +584,8 @@ function apply_ui_styles(uidata)
     $('#issabel-callcenter-agendar-llamada').dialog({
         autoOpen: false,
         width: 700,
-        height: 350,
+        // Crece con su contenido: con 350 px, «Agendar por fecha» ocultaba Teléfono y Nombre. (Tlania PBX)
+        height: 'auto',
         modal: true,
         buttons: [
             {
