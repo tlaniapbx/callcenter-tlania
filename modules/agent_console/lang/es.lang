@@ -86,6 +86,7 @@ $arrLangModule = array(
     "Hangup" => "Colgar",
     "Invalid agent number" => "Número de agente incorrecto",
     "Invalid agent password" => "Contraseña de agente incorrecta",
+    "Extension is not a dynamic member of any queue" => "La extensión no es miembro dinámico de ninguna cola",
     "Invalid extension number" => "Número de extensión incorrecto",
     "Invalid or incomplete form data" => "Los datos del formulario son incorrectos o están incompletos",
     "Invalid or incomplete schedule" => "El agendamiento es incorrecto o está incompleto",
