@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-11.
+ * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-17.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -294,6 +294,30 @@ COLAS_USADAS;
                 $nuevaLista[] = $tuplaCola;
         }
         return $nuevaLista;
+    }
+
+    /**
+     * Procedimiento que arma, a partir de la lista de paloQueue::getQueue(),
+     * el texto con que se muestra cada cola: número y descripción.
+     * EN: Builds, from the paloQueue::getQueue() list, the text each queue is
+     * EN: shown with: number and description.
+     *
+     * @param   mixed   $listaColas Filas (número, "número descripción"), o
+     *                              FALSE si no se pudieron leer.
+     *                              EN: Rows (number, "number description"),
+     *                              EN: or FALSE if they could not be read.
+     *
+     * @return  array   Número de cola => texto. EN: Queue number => text.
+     */
+    static function etiquetasColas($listaColas)
+    {
+        $etiquetas = array();
+        if (!is_array($listaColas)) return $etiquetas;
+        foreach ($listaColas as $tuplaCola) {
+            if (isset($tuplaCola[0], $tuplaCola[1]) && trim($tuplaCola[1]) !== '')
+                $etiquetas[(string)$tuplaCola[0]] = trim($tuplaCola[1]);
+        }
+        return $etiquetas;
     }
 }
 ?>

@@ -95,7 +95,9 @@ jobs:
             tests/outgoing-trunk-saved-test.php \
             tests/agents-monitoring-status-labels-test.php \
             tests/sse-max-lifetime-test.php \
-            tests/monitor-error-stays-visible-test.php; do
+            tests/monitor-error-stays-visible-test.php \
+            tests/rte-toolbar-labels-test.php \
+            tests/queues-list-name-test.php; do
             echo "=== $t ==="
             php8.4 "$t"
           done
