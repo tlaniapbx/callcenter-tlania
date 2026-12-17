@@ -51,5 +51,4 @@ return array(
     // EN: Prompts and alerts on the editor page (rte_labels.js)
     'Enter Image URL:', 'Enter URL',
     'Your browser blocked the editor window. Allow pop-up windows for this site and try again.',
-    'Your browser checks the spelling while you type: misspelled words are underlined.',
 );

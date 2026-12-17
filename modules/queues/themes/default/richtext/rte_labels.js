@@ -104,32 +104,16 @@ function rteTranslateDialogs(rteID, tr)
     window.dlgInsertLink = function (rte) {
         if (cmdInsertHTMLEnabled) {
             openDialog(rte, function () { return 'insert_link.htm?selectionText=' + selectionText; },
-                'InsertLink', 360, 180);
+                'InsertLink', 480, 200);
         } else {
             var url = prompt(tr('Enter URL'), 'http://');
             if (url !== null && url !== '') rteCommand(rte, 'createlink', url);
         }
     };
     window.dlgInsertTable = function (rte) {
-        openDialog(rte, 'insert_table.htm', 'InsertTable', 360, 180);
+        openDialog(rte, 'insert_table.htm', 'InsertTable', 420, 200);
     };
     window.dlgInsertSpecialChar = function (rte) {
         openDialog(rte, 'insert_special_char.htm', 'InsertSpecialChar', 360, 250);
-    };
-
-    // La revisión original usaba ieSpell, un complemento de Internet Explorer;
-    // en otros navegadores solo mostraba un error. Ahora activa la revisión
-    // del propio navegador, que subraya las palabras con error.
-    // EN: The original check used ieSpell, an Internet Explorer add-on; in
-    // EN: other browsers it only showed an error. It now turns on the
-    // EN: browser's own spell check, which underlines misspelled words.
-    window.checkspell = function () {
-        var frame = document.getElementById(rteID);
-        var doc = frame && (frame.contentDocument || (frame.contentWindow && frame.contentWindow.document));
-        if (doc && doc.body) {
-            doc.body.spellcheck = true;
-            doc.body.focus();
-        }
-        alert(tr('Your browser checks the spelling while you type: misspelled words are underlined.'));
     };
 }

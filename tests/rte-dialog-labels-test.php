@@ -13,9 +13,8 @@
 
 /*
  * Script editor dialogs: the Insert Link, Insert Table and Special Characters
- * windows, the image and link prompts, the blocked pop-up alert and the Spell
- * Check button of the rich text editor were in English (and Spell Check only
- * showed an ieSpell error outside Internet Explorer). Run with PHP 8.4:
+ * windows, the image and link prompts and the blocked pop-up alert of the rich
+ * text editor were in English. Run with PHP 8.4:
  *
  *   php tests/rte-dialog-labels-test.php
  *
@@ -23,9 +22,8 @@
  *   - richtext/rte_labels.php lists every English text of the dialogs;
  *   - es.lang translates each of them;
  *   - rte_labels.js keeps the labels for the dialogs (window.rteLabels) and
- *     replaces addImage, dlgInsertLink, dlgInsertTable, dlgInsertSpecialChar
- *     and checkspell with translated versions; checkspell no longer loads
- *     ieSpell;
+ *     replaces addImage, dlgInsertLink, dlgInsertTable and
+ *     dlgInsertSpecialChar with translated versions;
  *   - rte_dialog_labels.js exists, is the same in the three modules and reads
  *     the labels from the editor window;
  *   - insert_link.htm, insert_table.htm and insert_special_char.htm load
@@ -54,7 +52,6 @@ $expected = array(
     // editor window
     'Enter Image URL:', 'Enter URL',
     'Your browser blocked the editor window. Allow pop-up windows for this site and try again.',
-    'Your browser checks the spelling while you type: misspelled words are underlined.',
 );
 
 // Visible English texts of a dialog: title, text nodes, button values and
@@ -96,12 +93,9 @@ foreach (array('campaign_in', 'campaign_out', 'queues') as $m) {
 
     $js = is_file("$rt/rte_labels.js") ? file_get_contents("$rt/rte_labels.js") : '';
     check("$m: rte_labels.js keeps the labels for the dialogs", strpos($js, 'window.rteLabels') !== FALSE);
-    foreach (array('addImage', 'dlgInsertLink', 'dlgInsertTable', 'dlgInsertSpecialChar', 'checkspell') as $f) {
+    foreach (array('addImage', 'dlgInsertLink', 'dlgInsertTable', 'dlgInsertSpecialChar') as $f) {
         check("$m: rte_labels.js replaces $f()", preg_match('/window\.'.$f.'\s*=\s*function/', $js) === 1);
     }
-    check("$m: rte_labels.js does not load ieSpell",
-        strpos($js, 'ActiveXObject') === FALSE && stripos($js, 'iespell.com') === FALSE);
-    check("$m: checkspell() turns on the browser spell check", strpos($js, '.spellcheck = true') !== FALSE);
     foreach (array('Enter Image URL:', 'Enter URL') as $l) {
         check("$m: rte_labels.js translates the prompt '$l'", strpos($js, "tr('$l')") !== FALSE);
     }
