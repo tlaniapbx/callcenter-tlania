@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-12.
+ * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-16.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -726,6 +726,9 @@ function manejarSesionActiva_HTML($module_name, $smarty, $sDirLocalPlantillas, $
         'LBL_SHIFT_FROM'                =>  _tr('From'),
         'LBL_SHIFT_TO'                  =>  _tr('To'),
         'BTN_SHIFT_APPLY'               =>  _tr('Apply'),
+        'LBL_SHIFT_STAT_LOGIN'          =>  _tr('Total Login Time'),
+        'LBL_SHIFT_STAT_BREAK'          =>  _tr('Total Break Time'),
+        'LBL_SHIFT_STAT_HOLD'           =>  _tr('Total Hold Time'),
         'SHIFT_HOURS_OPTIONS'           =>  $sShiftHoursOptions,
         'FRAMEWORK_TIENE_TITULO_MODULO' => existeSoporteTituloFramework(),
         'icon'                          => 'modules/'.$module_name.'/images/call_center.png',
