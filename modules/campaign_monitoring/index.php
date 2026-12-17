@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-11.
+ * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-17.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -97,6 +97,12 @@ function manejarMonitoreo_HTML($module_name, $smarty, $sDirLocalPlantillas)
         'title'                         =>  _tr('Campaign Monitoring'),
         'icon'                          => '/images/list.png',
         'ETIQUETA_CAMPANIA'             =>  _tr('Campaign'),
+        'ETIQUETA_SECCION_CONFIGURACION'=>  _tr('Campaign Configuration'),
+        'ETIQUETA_SECCION_FECHAS'       =>  _tr('Dates and Times'),
+        'ETIQUETA_SECCION_CONTADORES'   =>  _tr('Campaign Counters'),
+        'ETIQUETA_SECCION_DURACION'     =>  _tr('Call Duration Statistics'),
+        'ETIQUETA_SECCION_SALIENTES'    =>  _tr('Outgoing Call Details'),
+        'ETIQUETA_SECCION_ENTRANTES'    =>  _tr('Incoming Call Details'),
         'ETIQUETA_FECHA_INICIO'         =>  _tr('Start date'),
         'ETIQUETA_FECHA_FINAL'          =>  _tr('End date'),
         'ETIQUETA_HORARIO'              =>  _tr('Schedule'),

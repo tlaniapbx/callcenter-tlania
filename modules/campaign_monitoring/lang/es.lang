@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-12, last modification 2026-12-12.
+ * Modified for Tlania: first modification 2026-12-12, last modification 2026-12-17.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -145,5 +145,11 @@ $arrLangModule=array(
 'Invalid campaign type' => 'Tipo de campaña no válido',
 'Invalid campaign ID' => 'ID de campaña no válido',
 'dialing' => 'Marcando',
+    "Campaign Configuration" => "Configuración de la campaña",
+    "Dates and Times" => "Fechas y horario",
+    "Campaign Counters" => "Contadores de la campaña",
+    "Call Duration Statistics" => "Duración de las llamadas",
+    "Outgoing Call Details" => "Llamadas salientes",
+    "Incoming Call Details" => "Llamadas entrantes",
 );
 ?>
