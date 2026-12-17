@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-11.
+ * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-17.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -207,18 +207,18 @@ NO_QUEUE_END;
             $tempTiempos['total_llamadas'] - $tempTiempos['monitoreadas'],
             _tr('Unmonitored'));
         $arrData = array(
-            array($b[0].strtoupper(_tr('Agent name')).$b[1], $r['name'],"",""),
-            array($b[0].strtoupper(_tr('Conecction Data')).$b[1],"","",""),
+            array($b[0].mb_strtoupper(_tr('Agent name'), 'UTF-8').$b[1], $r['name'],"",""),
+            array($b[0].mb_strtoupper(_tr('Conecction Data'), 'UTF-8').$b[1],"","",""),
             array(_tr('First Conecction'), $r['primera_conexion'],"",""),
             array(_tr('Last Conecction'), $r['ultima_conexion'],"",""),
             array(_tr('Time Conecction'), formatoSegundos($r['tiempo_conexion']),"",""),
             array(_tr('Count Conecction'), $r['conteo_conexion'],"",""),
-            array($b[0].strtoupper(_tr('Calls Entry')).$b[1],"","",""),
+            array($b[0].mb_strtoupper(_tr('Calls Entry'), 'UTF-8').$b[1],"","",""),
             array(_tr('Count Calls Entry'), $sFormatoMonitoreadas,"",""),
             array(_tr('Calls/h'), number_format($tempTiempos['llamadas_por_hora'], 2),"",""),
             array(_tr('Time Call Entry'), formatoSegundos($tempTiempos['duracion_llamadas']),"",""),
             array(_tr('Average Calls Entry'), $tempTiempos['promedio_duracion']."    ("._tr('Monitored only').')',"",""),
-            array($b[0].strtoupper(_tr('Reason No Ready')).$b[1],"","",""),
+            array($b[0].mb_strtoupper(_tr('Reason No Ready'), 'UTF-8').$b[1],"","",""),
             array($ub[0].(_tr('Break')).$ub[1], $ub[0].(_tr('Count')).$ub[1], $ub[0].(_tr('Hour')).$ub[1], $ub[0].(_tr('Porcent compare whit time not ready')).$ub[1]),
         );
 

@@ -99,7 +99,8 @@ jobs:
             tests/rte-toolbar-labels-test.php \
             tests/rte-dialog-labels-test.php \
             tests/queues-list-name-test.php \
-            tests/agent-offline-label-test.php; do
+            tests/agent-offline-label-test.php \
+            tests/uppercase-labels-utf8-test.php; do
             echo "=== $t ==="
             php8.4 "$t"
           done
