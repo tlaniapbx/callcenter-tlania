@@ -5,7 +5,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-12, last modification 2026-12-12.
+ * Modified for Tlania: first modification 2026-12-12, last modification 2026-12-16.
  *
  * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
  * SPDX-License-Identifier: GPL-2.0-only
@@ -1125,7 +1125,7 @@ function manejarRespuestaStatus(respuesta)
 			$('#btn_togglebreak')
 				.removeClass('issabel-callcenter-boton-break')
 				.addClass('issabel-callcenter-boton-unbreak')
-				.children('span').text(respuesta[i].txt_btn_break);
+				.button('option', 'label', respuesta[i].txt_btn_break);
 			break;
 		case 'breakexit':
 			// El agente ha salido del break
@@ -1133,7 +1133,7 @@ function manejarRespuestaStatus(respuesta)
 			$('#btn_togglebreak')
 				.removeClass('issabel-callcenter-boton-unbreak')
 				.addClass('issabel-callcenter-boton-break')
-				.children('span').text(respuesta[i].txt_btn_break);
+				.button('option', 'label', respuesta[i].txt_btn_break);
 			break;
 		case 'holdenter':
 			estadoCliente.onhold = true;
