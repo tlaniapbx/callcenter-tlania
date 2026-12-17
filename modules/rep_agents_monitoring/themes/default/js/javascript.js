@@ -5,7 +5,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-12, last modification 2026-12-12.
+ * Modified for Tlania: first modification 2026-12-12, last modification 2026-12-17.
  *
  * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
  * SPDX-License-Identifier: GPL-2.0-only
@@ -396,24 +396,24 @@ function manejarRespuestaStatus(respuesta)
 				statuslabel.empty();
 				switch (respuesta[k]['status']) {
 				case 'offline':
-					statuslabel.text('LOGOUT'); // TODO: i18n
+					statuslabel.text(agent_status_labels.LOGOUT);
 					break;
 				case 'online':
-					statuslabel.append('<img src="modules/'+module_name+'/images/ready.png" border="0" alt="'+'READY'+'"/>');
+					statuslabel.append($('<img src="modules/'+module_name+'/images/ready.png" border="0"/>').attr('alt', agent_status_labels.READY));
 					break;
 				case 'ringing':
-					statuslabel.append('<img src="modules/'+module_name+'/images/agent-ringing.gif" border="0" alt="'+'RINGING'+'"/>');
+					statuslabel.append($('<img src="modules/'+module_name+'/images/agent-ringing.gif" border="0"/>').attr('alt', agent_status_labels.RINGING));
 					break;
 				case 'oncall':
 					if (respuesta[k]['onhold'])
-						statuslabel.append('<img src="modules/'+module_name+'/images/hold.png" border="0" alt="'+'HOLD'+'"/>');
+						statuslabel.append($('<img src="modules/'+module_name+'/images/hold.png" border="0"/>').attr('alt', agent_status_labels.HOLD));
 					else
-						statuslabel.append('<img src="modules/'+module_name+'/images/call.png" border="0" alt="'+'CALL'+'"/>');
+						statuslabel.append($('<img src="modules/'+module_name+'/images/call.png" border="0"/>').attr('alt', agent_status_labels.CALL));
 					break;
 				case 'paused':
-					statuslabel.append('<img src="modules/'+module_name+'/images/break.png" border="0" alt="'+'BREAK'+'"/>');
+					statuslabel.append($('<img src="modules/'+module_name+'/images/break.png" border="0"/>').attr('alt', agent_status_labels.BREAK));
 					if (respuesta[k]['onhold']) {
-						statuslabel.append('<img src="modules/'+module_name+'/images/hold.png" border="0" alt="'+'HOLD'+'"/>');
+						statuslabel.append($('<img src="modules/'+module_name+'/images/hold.png" border="0"/>').attr('alt', agent_status_labels.HOLD));
 					} else if (typeof respuesta[k].pausename == 'string') {
 						statuslabel.append($('<span></span>').text(respuesta[k].pausename));
 					}

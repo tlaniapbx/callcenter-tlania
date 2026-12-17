@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-11.
+ * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-17.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -320,8 +320,19 @@ function manejarMonitoreo_HTML($module_name, $smarty, $sDirLocalPlantillas, $oPa
     $INITIAL_SHIFT_START = strtotime($shiftRange['start']);
     $INITIAL_SHIFT_END = strtotime($shiftRange['end']);
     $INITIAL_SHIFT_LABEL = $json->encode(shiftRangeLabel($shiftRange));
+    // Textos de estado para javascript.js, ya traducidos (Tlania PBX)
+    // EN: status labels for javascript.js, already translated
+    $AGENT_STATUS_LABELS = $json->encode(array(
+        'LOGOUT'    =>  _tr('LOGOUT'),
+        'READY'     =>  _tr('READY'),
+        'RINGING'   =>  _tr('RINGING'),
+        'CALL'      =>  _tr('CALL'),
+        'HOLD'      =>  _tr('HOLD'),
+        'BREAK'     =>  _tr('BREAK'),
+    ));
     $sJsonInitialize = <<<JSON_INITIALIZE
 <script type="text/javascript">
+var agent_status_labels = $AGENT_STATUS_LABELS;
 $(function() {
     initialize_client_state($INITIAL_CLIENT_STATE, '$estadoHash', $INITIAL_SHIFT_START, $INITIAL_SHIFT_END, $shiftFrom, $shiftTo, $INITIAL_SHIFT_LABEL);
 });
