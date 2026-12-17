@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-11.
+ * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-16.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -139,7 +139,6 @@ class paloSantoUploadFile
     	} else {
     		$iNumLinea = 0;
     		$listaNumeros = array();
-    		$clavesColumnas = array();
     		while ($tupla = fgetcsv($hArchivo, 2048, ",", '"', "\\")) {
     			$iNumLinea++;
     			foreach ($tupla as $k => $v) $tupla[$k] = mb_convert_encoding((string)$tupla[$k], "UTF-8", $sEncoding);
@@ -152,10 +151,11 @@ class paloSantoUploadFile
     				// EN: Line starting with hash mark
     			} elseif (!preg_match('/^[0-9#*]+$/', $tupla[0])) {
                     if ($iNumLinea == 1) {
-                        // Podría ser una cabecera de nombres de columnas
-                        // EN: Could be a column name header
-                        array_shift($tupla);
-                        $clavesColumnas = $tupla;
+                        // Cabecera de nombres de columnas, como la que muestra la pantalla
+                        // ("Teléfono","Cédula/RFC","Nombre","Apellido"): se omite, porque
+                        // las columnas se leen por su posición.
+                        // EN: Column name header, like the one the screen shows: skipped,
+                        // because the columns are read by position.
                     } else {
                         // Teléfono no es numérico
                         // EN: Phone is not numeric
@@ -171,7 +171,7 @@ class paloSantoUploadFile
                     );
                     for ($i = 0; $i < count($tupla); $i++) {
                     	$tuplaLista['ATRIBUTOS'][$i + 1] = array(
-                            'CLAVE' =>  ($i < count($clavesColumnas) && $clavesColumnas[$i] != '') ? $clavesColumnas[$i] : ($i + 1),
+                            'CLAVE' =>  $i + 1,
                             'VALOR' =>  $tupla[$i],
                         );
                     }
@@ -279,9 +279,11 @@ class paloSantoUploadFile
                     }
                 }
 
-    	        // Validar que la CÉDULA sea una cadena numérica
-    	        // EN: Validate that CÉDULA is a numeric string
-    	        if (!preg_match('/^\d+$/', (string)$sCedula)) {
+    	        // Validar la identificación: cédula numérica o RFC (letras, Ñ, & y dígitos),
+    	        // de hasta 15 caracteres como contact.cedula_ruc.
+    	        // EN: Validate the identification: numeric ID or RFC (letters, Ñ, & and
+    	        // digits), up to the 15 characters of contact.cedula_ruc.
+    	        if (!preg_match('/^[0-9A-Za-zÑñ&]{1,15}$/u', (string)$sCedula)) {
     	            $this->errMsg = _tr('Line').' '.$tuplaNumero['POSICION'].' - '._tr('Invalid Cedula/RUC').': '.$sCedula;
     	            $bValido = FALSE;
                     break;
@@ -300,7 +302,11 @@ class paloSantoUploadFile
     	    
     	    if ($bValido) {
         	    $sOrigen = 'file'; // Fuente de los datos insertados // EN: Source of inserted data
-        	    $sPeticionSQL_Cedula = 'SELECT id FROM contact WHERE cedula_ruc = ?';
+        	    // paloDB enlaza una cadena numérica como entero: CAST evita que MySQL convierta
+        	    // a número cada cédula guardada, lo que falla con un RFC que tiene letras.
+        	    // EN: paloDB binds a numeric string as an integer: CAST keeps MySQL from turning
+        	    // every stored identification into a number, which fails on an RFC with letters.
+        	    $sPeticionSQL_Cedula = 'SELECT id FROM contact WHERE cedula_ruc = CAST(? AS CHAR)';
     	    
                 // Insertar cada uno de los valores ya validados
                 // EN: Insert each of the validated values
@@ -327,7 +333,7 @@ class paloSantoUploadFile
                     } else {
                         $sql =
                             'UPDATE contact SET name = ?, apellido = ?, telefono = ?, origen = ? '.
-                            'WHERE cedula_ruc = ?';
+                            'WHERE cedula_ruc = CAST(? AS CHAR)';
                         $this->_numActualizaciones++;
                     }
                     $params = array($sNombre, $sApellido, $tuplaNumero['NUMERO'], $sOrigen, $sCedula);

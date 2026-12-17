@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-11.
+ * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-16.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -91,6 +91,7 @@ function _moduleContent(&$smarty,$module_name)
                 $smarty->assign("mb_message", _tr('Error while loading file').': '.$oCarga->errMsg);
             } else {
                 $r = $oCarga->obtenerContadores();
+                $smarty->assign("mb_type", "success");
                 $smarty->assign("mb_title", _tr('Result'));
                 $smarty->assign("mb_message", 
                     _tr('Inserted records').': '.$r[0].'<br/>'.
