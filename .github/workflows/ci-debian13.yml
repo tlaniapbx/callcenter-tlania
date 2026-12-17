@@ -81,7 +81,8 @@ jobs:
             tests/callcenter-config-dialer-test.php \
             tests/callcenter-config-form-test.php \
             tests/lang-es-status-singular-test.php \
-            tests/campaign-new-messages-test.php; do
+            tests/campaign-new-messages-test.php \
+            tests/campaign-external-url-link-test.php; do
             echo "=== $t ==="
             php8.4 "$t"
           done

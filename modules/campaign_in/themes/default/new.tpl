@@ -99,20 +99,17 @@ var rte_script = new richTextEditor('rte_script');
 	  </tr>
       <tr  height='30'>
         <td align='right'>{$external_url.LABEL}:<br><br>
-        <a href="?menu=external_url">
+        <a href="?menu=external_url"><b>{$label_manage_external_url}</b></a><br><hr>
         </td>
         <td valign="top" colspan='2'>{$external_url.INPUT}{if $label_manage_external_url}&nbsp;{/if}</td>
       </tr>
       <tr  height='30'>
-        <td align='right'>{$external_url2.LABEL}:<br><br>
-        <a href="?menu=external_url2">
+        <td align='right'>{$external_url2.LABEL}:
         </td>
         <td valign="top" colspan='2'>{$external_url2.INPUT}{if $label_manage_external_url}&nbsp;{/if}</td>
       </tr>
       <tr  height='30'>
-        <td align='right'>{$external_url3.LABEL}:<br><br>
-        <a href="?menu=external_url3">
-        <b>{$label_manage_external_url}</b></a><br><hr>
+        <td align='right'>{$external_url3.LABEL}:
         </td>
         <td valign="top" colspan='2'>{$external_url3.INPUT}{if $label_manage_external_url}&nbsp;{/if}</td>
       </tr>
