@@ -1,12 +1,6 @@
-{if $no_queues}
-<p><b>No incoming queues have been defined</b></p>
-<p>For an incoming campaign to be created, it is necessary to configure at least one incoming queue. You can add queues <a href="?menu=pbxconfig&amp;display=queues">here</a> and configure them as incoming queues <a href="?menu=queues">here</a>.</p>
-{elseif $no_incoming_queues }
-<p><b>No remaining queues for incoming campaings</b></p>
-<p>No queues are currently reserved for incoming campaigns. For an incoming campaign to be created, it is necessary to have at least one reserved queue. You can add queues <a href="?menu=pbxconfig&amp;display=queues">here</a> and configure them as incoming queues <a href="?menu=queues">here</a>.</p>
-{elseif $no_forms }
-<p><b>No active forms available</b></p>
-<p>For an incoming campaign to be created, it is necessary to have at least one active form. You can add forms <a href="?menu=form_designer">here</a>.</p>
+{if $no_queues || $no_incoming_queues || $no_forms}
+<p><b>{$no_campaign_title}</b></p>
+<p>{$no_campaign_text}</p>
 {else}
 <script language="JavaScript" type="text/javascript" src="{$relative_dir_rich_text}/richtext/html2xhtml.js"></script>
 <script language="JavaScript" type="text/javascript" src="{$relative_dir_rich_text}/richtext/richtext_compressed.js"></script>
@@ -105,20 +99,17 @@ var rte_script = new richTextEditor('rte_script');
 	  </tr>
       <tr  height='30'>
         <td align='right'>{$external_url.LABEL}:<br><br>
-        <a href="?menu=external_url">
+        <a href="?menu=external_url"><b>{$label_manage_external_url}</b></a><br><hr>
         </td>
         <td valign="top" colspan='2'>{$external_url.INPUT}{if $label_manage_external_url}&nbsp;{/if}</td>
       </tr>
       <tr  height='30'>
-        <td align='right'>{$external_url2.LABEL}:<br><br>
-        <a href="?menu=external_url2">
+        <td align='right'>{$external_url2.LABEL}:
         </td>
         <td valign="top" colspan='2'>{$external_url2.INPUT}{if $label_manage_external_url}&nbsp;{/if}</td>
       </tr>
       <tr  height='30'>
-        <td align='right'>{$external_url3.LABEL}:<br><br>
-        <a href="?menu=external_url3">
-        <b>{$label_manage_external_url}</b></a><br><hr>
+        <td align='right'>{$external_url3.LABEL}:
         </td>
         <td valign="top" colspan='2'>{$external_url3.INPUT}{if $label_manage_external_url}&nbsp;{/if}</td>
       </tr>
