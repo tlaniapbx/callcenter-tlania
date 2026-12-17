@@ -63,9 +63,11 @@ PHP
 class paloSantoGrid {
     public static $nullOnSpreadsheet = FALSE;
     public $filterHtml = '';
+    public $nameFileExport = '';
     public function __construct(&$smarty) {}
     public function showFilter($html) { $this->filterHtml = $html; }
     public function enableExport() {}
+    public function setNameFile_Export($s) { $this->nameFileExport = $s; }
     public function isExportAction() {
         return (isset($_GET['exportcsv']) && $_GET['exportcsv'] == 'yes')
             || (isset($_GET['exportspreadsheet']) && $_GET['exportspreadsheet'] == 'yes')

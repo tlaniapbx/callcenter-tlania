@@ -246,6 +246,8 @@ function listHistogram($pDB, $smarty, $module_name, $local_templates_dir)
             $_POST)
     );
     $oGrid->enableExport();
+    // Sin nombre, la grilla descarga «Report-<fecha>». (Tlania PBX)
+    $oGrid->setNameFile_Export(_tr('Graphic Calls per hour'));
     if (isset($_GET['exportcsv']) && $_GET['exportcsv'] == 'yes') {
         $fechaActual = date("Y-m-d");
         if (!headers_sent()) {

@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-11.
+ * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-17.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -235,6 +235,8 @@ function listHistogram($pDB, $smarty, $module_name, $local_templates_dir)
             $_POST)
     );
     $oGrid->enableExport();
+    // Sin nombre, la grilla descarga «Report-<fecha>». (Tlania PBX)
+    $oGrid->setNameFile_Export(_tr('Calls per hour'));
     if (isset($_GET['exportcsv']) && $_GET['exportcsv'] == 'yes') {
         $fechaActual = date("Y-m-d");
         header("Cache-Control: private");

@@ -31,7 +31,9 @@
  *     for the bar of a single agent and loads the local Chart.js of
  *     tlania-framework, not a CDN (the PBX may have no Internet);
  *   - Login Logout: es.lang translates the "ONLINE" state;
- *   - no Call Center module loads a script from cdn.jsdelivr.net.
+ *   - no Call Center module loads a script from cdn.jsdelivr.net;
+ *   - Calls per Hour and its chart name their downloads after the report
+ *     (setNameFile_Export) instead of the framework default "Report".
  * Exit code 0 when every check passes, 1 otherwise.
  */
 error_reporting(E_ALL);
@@ -127,6 +129,13 @@ foreach ($it as $f) {
     if (strpos(file_get_contents($f->getPathname()), 'cdn.jsdelivr.net') !== FALSE) $aCdn[] = substr($f->getPathname(), strlen($sMod) + 1);
 }
 check('no module loads a script from cdn.jsdelivr.net', count($aCdn) == 0, implode(', ', $aCdn));
+
+// Export file names
+foreach (array('calls_per_hour' => 'Calls per hour', 'graphic_calls' => 'Graphic Calls per hour') as $sM => $sEn) {
+    $sSrc = file_get_contents("$sMod/$sM/index.php");
+    check("$sM names its downloads with _tr('$sEn')",
+        strpos($sSrc, "\$oGrid->setNameFile_Export(_tr('$sEn'));") !== FALSE);
+}
 
 echo $failures === 0 ? "OK\n" : "$failures FAILED\n";
 exit($failures === 0 ? 0 : 1);
