@@ -40,6 +40,12 @@
 </td>
 </tr>
 <tr>
+    <td>Dump related Asterisk events</td><td>This option adds to the dialer log the variable change events (VarSet) that Asterisk sends during calls. This option works only if "Enable dialer debug" is enabled.</td>
+</tr>
+<tr>
+    <td>Agent inactivity timeout</td><td>Minutes an agent may spend without calls and without a break before the dialer logs the agent out. The value is read when the agent logs in through the Agent Console; a change applies from the next login. The default is 15.</td>
+</tr>
+<tr>
     <td>Enable predicted dialer behavior</td><td>If this option is disabled, the dialer will place the calls just according to the number of free agents, and the options "Short Call Threshold", "Answering delay" and "Service percent" will be ignored.</td>
 </tr>
 </table>

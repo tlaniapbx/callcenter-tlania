@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-11.
+ * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-16.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -100,7 +100,6 @@ function form_Configuration(&$oDB, $smarty, $module_name, $local_templates_dir)
         'asterisk.asthost' => 'asterisk_asthost',
         'asterisk.astuser' => 'asterisk_astuser',
         'asterisk.astpass' => 'asterisk_astpass_1',
-        'asterisk.duracion_sesion' => 'asterisk_duracion_sesion',
         'dialer.llamada_corta' => 'dialer_llamada_corta',
         'dialer.tiempo_contestar' => 'dialer_tiempo_contestar',
         'dialer.debug' => 'dialer_debug',
@@ -111,14 +110,12 @@ function form_Configuration(&$oDB, $smarty, $module_name, $local_templates_dir)
         'dialer.predictivo' => 'dialer_predictivo',
         'dialer.timeout_originate' => 'dialer_timeout_originate',
         'dialer.timeout_inactivity' => 'dialer_timeout_inactivity',
-       'dialer.forzar_sobrecolocar' => 'dialer_forzar_sobrecolocar',
     );
     $valoresForm = array(
         'asterisk_asthost' => '127.0.0.1',
         'asterisk_astuser' => '',
         'asterisk_astpass_1' => '',
         'asterisk_astpass_2' => '',
-        'asterisk_duracion_sesion' => '0',
         'dialer_llamada_corta' => '10',
         'dialer_tiempo_contestar' => '8',
         'dialer_debug' => 'off',
@@ -129,7 +126,6 @@ function form_Configuration(&$oDB, $smarty, $module_name, $local_templates_dir)
         'dialer_predictivo' => 'on',
         'dialer_timeout_originate' => '0',
         'dialer_timeout_inactivity' => '15',
-        'dialer_forzar_sobrecolocar' => '0',
     );
     foreach ($camposConocidos as $dbfield => $formfield) {
         if (isset($listaConf[$dbfield])) {
@@ -300,15 +296,6 @@ function createFieldForm()
             'INPUT_EXTRA_PARAM'         =>  '',
             'VALIDATION_EXTRA_PARAM'    =>  '',
         ),
-        'asterisk_duracion_sesion'  =>  array(
-            'LABEL'                     =>  _tr('AMI Session Duration'),
-            'REQUIRED'                  =>  'yes',
-            'INPUT_TYPE'                =>  'TEXT',
-            'VALIDATION_TYPE'           =>  'numeric',
-            'INPUT_EXTRA_PARAM'         =>  '',
-            //'VALIDATION_EXTRA_PARAM'    =>  '^[[:digit:]]+$',
-            'VALIDATION_EXTRA_PARAM'    =>  '',            
-        ),
         'dialer_llamada_corta'  =>  array(
             'LABEL'                     =>  _tr('Short Call Threshold'),
             'REQUIRED'                  =>  'yes',
@@ -383,14 +370,6 @@ function createFieldForm()
         ),
         'dialer_timeout_inactivity'=> array(
             'LABEL'                     =>  _tr('Agent inactivity timeout'),
-            'REQUIRED'                  =>  'yes',
-            'INPUT_TYPE'                =>  'TEXT',
-            'VALIDATION_TYPE'           =>  'ereg',
-            'INPUT_EXTRA_PARAM'         =>  '',
-            'VALIDATION_EXTRA_PARAM'    =>  '^[[:digit:]]+$',
-        ),
-      'dialer_forzar_sobrecolocar'=> array(
-            'LABEL'                     =>  _tr('Force more calls per agent'),
             'REQUIRED'                  =>  'yes',
             'INPUT_TYPE'                =>  'TEXT',
             'VALIDATION_TYPE'           =>  'ereg',
