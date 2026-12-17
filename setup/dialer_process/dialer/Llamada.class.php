@@ -909,6 +909,14 @@ class Llamada
             }
         }
 
+        /* La troncal se guarda también aquí: una llamada agendada para un
+         * agente no entra a la cola, y era solo al entrar a la cola cuando se
+         * escribía calls.trunk. (Tlania PBX)
+         * EN: the trunk is also saved here: a call scheduled for an agent
+         * never joins the queue, and calls.trunk was written only there. */
+        if ($sStatus != 'Failure' && $this->tipo_llamada == 'outgoing' && !is_null($this->trunk))
+            $paramActualizar['trunk'] = $this->trunk;
+
         // Actualizar asíncronamente las propiedades de la llamada
         $this->_tuberia->msg_SQLWorkerProcess_sqlupdatecalls($paramActualizar);
 
@@ -944,8 +952,10 @@ class Llamada
 
                 'status'                =>  $this->status,
                 'datetime_entry_queue'  =>  self::_fechaSQL($this->timestamp_enterqueue),
-                'trunk'                 =>  $this->trunk,
             );
+            // Una troncal aún desconocida no debe borrar la ya guardada (Tlania PBX)
+            // EN: a trunk not known yet must not overwrite the one already saved
+            if (!is_null($this->trunk)) $paramActualizar['trunk'] = $this->trunk;
             $this->_tuberia->msg_SQLWorkerProcess_sqlupdatecalls($paramActualizar);
 
             // Notificar el progreso de la llamada

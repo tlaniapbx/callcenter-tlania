@@ -91,7 +91,8 @@ jobs:
             tests/callback-login-no-queue-test.php \
             tests/originate-rejected-status-test.php \
             tests/reports-i18n-test.php \
-            tests/agent-console-schedule-dialog-test.php; do
+            tests/agent-console-schedule-dialog-test.php \
+            tests/outgoing-trunk-saved-test.php; do
             echo "=== $t ==="
             php8.4 "$t"
           done
