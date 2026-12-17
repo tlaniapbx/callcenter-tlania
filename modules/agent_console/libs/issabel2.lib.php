@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-11.
+ * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-17.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -389,6 +389,45 @@ function printflush($s) {
         ob_end_flush();
     }
     flush();
+}
+}
+
+/**
+ * Tiempo máximo de vida de un flujo SSE, en segundos. Detrás de NAT o de una
+ * VPN, el cierre de una pestaña puede no llegar nunca a Apache y el proceso de
+ * PHP-FPM seguía en el bucle unos 20 minutos; con pocos monitores abiertos y
+ * cerrados se ocupaban todos los procesos. Al cumplirse, el servidor avisa con
+ * {"sse_reconnect":true} y el navegador abre un flujo nuevo. (Tlania PBX)
+ * EN: maximum lifetime of an SSE stream, in seconds. Behind NAT or a VPN a
+ * closed tab may never reach Apache and the PHP-FPM worker stayed in the loop
+ * for about 20 minutes; a few monitors opened and closed took every worker.
+ * When it is reached the server sends {"sse_reconnect":true} and the browser
+ * opens a new stream.
+ */
+if (!defined('SSE_MAX_LIFETIME')) define('SSE_MAX_LIFETIME', 300);
+
+/**
+ * Whether an SSE stream started at $iInicio has reached SSE_MAX_LIFETIME
+ * @param bool $bSSE True for SSE mode (long polling is never limited)
+ * @param int $iInicio Start of the stream (time())
+ * @param int|null $iAhora Current time, time() when NULL
+ * @return bool
+ */
+if (!function_exists('sseTiempoAgotado')) {
+function sseTiempoAgotado($bSSE, $iInicio, $iAhora = NULL) {
+    if (!$bSSE) return FALSE;
+    if (is_null($iAhora)) $iAhora = time();
+    return ($iAhora - $iInicio) >= SSE_MAX_LIFETIME;
+}
+}
+
+/**
+ * Tell the browser to open a new SSE stream (SSE mode only)
+ * @param bool $bSSE True for SSE mode
+ */
+if (!function_exists('sseCerrarParaReconectar')) {
+function sseCerrarParaReconectar($bSSE) {
+    if ($bSSE) jsonflush(TRUE, array('sse_reconnect' => TRUE));
 }
 }
 

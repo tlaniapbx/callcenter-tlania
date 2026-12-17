@@ -93,7 +93,8 @@ jobs:
             tests/reports-i18n-test.php \
             tests/agent-console-schedule-dialog-test.php \
             tests/outgoing-trunk-saved-test.php \
-            tests/agents-monitoring-status-labels-test.php; do
+            tests/agents-monitoring-status-labels-test.php \
+            tests/sse-max-lifetime-test.php; do
             echo "=== $t ==="
             php8.4 "$t"
           done

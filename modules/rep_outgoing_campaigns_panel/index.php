@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-11.
+ * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-17.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -325,6 +325,7 @@ function manejarMonitoreo_checkStatusPanel($module_name, $smarty, $sDirLocalPlan
     // Mode: Long-Polling or Server-sent Events
     $bSSE = detectSSEMode();
     initSSE($bSSE);
+    $iInicioSSE = time();
 
     // Verify correct hash
     if (!is_null($estadoHash) && isset($_SESSION[$module_name]['estadoClienteHash'])
@@ -422,7 +423,12 @@ function manejarMonitoreo_checkStatusPanel($module_name, $smarty, $sDirLocalPlan
         $estadoClienteHash = $estadoActualHash;
         $respuesta = array();
 
-    } while ($bSSE && connection_status() == CONNECTION_NORMAL);
+    } while ($bSSE && connection_status() == CONNECTION_NORMAL
+        && !sseTiempoAgotado($bSSE, $iInicioSSE));
+    // Flujo SSE vencido: el navegador abre uno nuevo (Tlania PBX)
+    // EN: SSE stream expired: the browser opens a new one
+    if (connection_status() == CONNECTION_NORMAL && sseTiempoAgotado($bSSE, $iInicioSSE))
+        sseCerrarParaReconectar($bSSE);
 
     $oPaloConsola->desconectarTodo();
 }

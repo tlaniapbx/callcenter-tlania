@@ -5,7 +5,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-12, last modification 2026-12-12.
+ * Modified for Tlania: first modification 2026-12-12, last modification 2026-12-17.
  *
  * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
  * SPDX-License-Identifier: GPL-2.0-only
@@ -64,7 +64,15 @@ function do_checkstatus()
 		params['serverevents'] = true;
 		evtSource = new EventSource('index.php?' + $.param(params));
 		evtSource.onmessage = function(event) {
-			manejarRespuestaStatus($.parseJSON(event.data));
+			var r = $.parseJSON(event.data);
+			// El servidor cerró un flujo vencido: abrir uno nuevo (Tlania PBX)
+			// EN: the server closed an expired stream: open a new one
+			if (r.sse_reconnect) {
+				event.target.close();
+				setTimeout(do_checkstatus, 100);
+				return;
+			}
+			manejarRespuestaStatus(r);
 		}
 		evtSource.onerror = function(event) {
 			/* NO QUIERO REINTENTOS EN CASO DE ERROR: para cuando se

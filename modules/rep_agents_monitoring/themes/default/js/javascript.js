@@ -333,7 +333,15 @@ function do_checkstatus()
     params['serverevents'] = true;
     evtSource = new EventSource('index.php?' + $.param(params));
     evtSource.onmessage = function(event) {
-      manejarRespuestaStatus($.parseJSON(event.data));
+      var r = $.parseJSON(event.data);
+      // El servidor cerró un flujo vencido: abrir uno nuevo (Tlania PBX)
+      // EN: the server closed an expired stream: open a new one
+      if (r.sse_reconnect) {
+      	event.target.close();
+      	setTimeout(do_checkstatus, 100);
+      	return;
+      }
+      manejarRespuestaStatus(r);
     };
     evtSource.onerror = function(event) {
       event.target.close();
