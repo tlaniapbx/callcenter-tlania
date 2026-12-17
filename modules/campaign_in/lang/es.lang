@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-12, last modification 2026-12-16.
+ * Modified for Tlania: first modification 2026-12-12, last modification 2026-12-17.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -154,5 +154,49 @@ $arrLangModule = array(
     "No active forms available" => "No hay formularios activos",
     "For a campaign to be created, you need at least one active form. Create it in %s." => "Para crear una campaña necesita al menos un formulario activo. Créelo en %s.",
     "No Data Found" => "No se encontraron datos",
+    // Barra del editor de guion (rte_labels.php)
+    // EN: Script editor toolbar (rte_labels.php)
+    "Add Image" => "Insertar imagen",
+    "Align Left" => "Alinear a la izquierda",
+    "Align Right" => "Alinear a la derecha",
+    "Background Color" => "Color de fondo",
+    "Bold" => "Negrita",
+    "Center" => "Centrar",
+    "Copy" => "Copiar",
+    "Cut" => "Cortar",
+    "Decrease Font Size" => "Reducir el tamaño de letra",
+    "Horizontal Rule" => "Línea horizontal",
+    "Increase Font Size" => "Aumentar el tamaño de letra",
+    "Indent" => "Aumentar sangría",
+    "Insert Link" => "Insertar enlace",
+    "Insert Special Character" => "Insertar carácter especial",
+    "Insert Table" => "Insertar tabla",
+    "Italic" => "Cursiva",
+    "Justify Full" => "Justificar",
+    "Ordered List" => "Lista numerada",
+    "Outdent" => "Reducir sangría",
+    "Paste" => "Pegar",
+    "Redo" => "Rehacer",
+    "Remove Formatting" => "Quitar formato",
+    "Remove Link" => "Quitar enlace",
+    "Spell Check" => "Revisar ortografía",
+    "Strikethrough" => "Tachado",
+    "Subscript" => "Subíndice",
+    "Superscript" => "Superíndice",
+    "Text Color" => "Color del texto",
+    "Underline" => "Subrayado",
+    "Undo" => "Deshacer",
+    "Unordered List" => "Lista con viñetas",
+    "[Style]" => "[Estilo]",
+    "[Font]" => "[Fuente]",
+    "[Size]" => "[Tamaño]",
+    "Paragraph" => "Párrafo",
+    "Heading 1" => "Título 1",
+    "Heading 2" => "Título 2",
+    "Heading 3" => "Título 3",
+    "Heading 4" => "Título 4",
+    "Heading 5" => "Título 5",
+    "Heading 6" => "Título 6",
+    "Formatted" => "Preformateado",
 );
 ?>

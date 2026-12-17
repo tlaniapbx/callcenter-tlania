@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-16.
+ * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-17.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -68,6 +68,15 @@ function _moduleContent(&$smarty, $module_name)
     $local_templates_dir = "$base_dir/modules/$module_name/".$templates_dir.'/'.$arrConf['theme'];
     $relative_dir_rich_text = "modules/$module_name/".$templates_dir.'/'.$arrConf['theme'];
     $smarty->assign("relative_dir_rich_text", $relative_dir_rich_text);
+
+    // Textos de la barra del editor de guion, traducidos para rte_labels.js
+    // EN: Script editor toolbar texts, translated for rte_labels.js
+    $arrRteLabels = array();
+    foreach (include $base_dir.'/'.$relative_dir_rich_text.'/richtext/rte_labels.php' as $sRteLabel) {
+        $arrRteLabels[$sRteLabel] = _tr($sRteLabel);
+    }
+    $smarty->assign('RTE_LABELS', json_encode($arrRteLabels,
+        JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE));
 
     // Conexión a la base de datos CallCenter
     // EN: CallCenter database connection

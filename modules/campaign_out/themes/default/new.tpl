@@ -4,6 +4,7 @@
 {else}
 <script language="JavaScript" type="text/javascript" src="{$relative_dir_rich_text}/richtext/html2xhtml.js"></script>
 <script language="JavaScript" type="text/javascript" src="{$relative_dir_rich_text}/richtext/richtext_compressed.js"></script>
+<script language="JavaScript" type="text/javascript" src="{$relative_dir_rich_text}/richtext/rte_labels.js"></script>
 <script language="JavaScript" type="text/javascript">
 //Usage: initRTE(imagesPath, includesPath, cssFile, genXHTML, encHTML)
 initRTE("./{$relative_dir_rich_text}/richtext/images/", "./{$relative_dir_rich_text}/richtext/", "", true);
@@ -143,6 +144,7 @@ var rte_script = new richTextEditor('rte_script');
                    rte_script.html ="{$rte_script}";
                    rte_script.toggleSrc = false;
                    rte_script.build();
+                   rteTranslateToolbar('rte_script', {$RTE_LABELS});
                </script>
             {else}
                 {$script.INPUT}
