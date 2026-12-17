@@ -24,6 +24,10 @@ function rteTranslateToolbar(rteID, labels)
     var tr = function (s) {
         return Object.prototype.hasOwnProperty.call(labels, s) ? labels[s] : s;
     };
+    // Las ventanas del editor (rte_dialog_labels.js) leen aquí sus textos.
+    // EN: The editor windows (rte_dialog_labels.js) read their texts here.
+    window.rteLabels = labels;
+    rteTranslateDialogs(rteID, tr);
     ['toolbar1_', 'toolbar2_'].forEach(function (prefix) {
         var bar = document.getElementById(prefix + rteID);
         if (!bar) return;
@@ -63,4 +67,53 @@ function rteTranslateToolbar(rteID, labels)
             if (s.options[k].value === lists[p][0]) s.options[k].text = tr(lists[p][1]);
         }
     }
+}
+
+/*
+ * Reemplaza las funciones del editor que preguntan o avisan con textos en
+ * inglés fijos en richtext_compressed.js. Hacen lo mismo que las originales,
+ * con los textos traducidos.
+ * EN: Replaces the editor functions that prompt or alert with English texts
+ * EN: hard-coded in richtext_compressed.js. They behave like the originals,
+ * EN: with the texts translated.
+ */
+function rteTranslateDialogs(rteID, tr)
+{
+    var blocked = 'Your browser blocked the editor window. Allow pop-up windows for this site and try again.';
+    // page puede ser una función: así lee selectionText después de setRange().
+    // EN: page may be a function, so it reads selectionText after setRange().
+    var openDialog = function (rte, page, name, width, height) {
+        setRange(rte);
+        currentRTE = rte;
+        if (typeof page === 'function') page = page();
+        var win = popUpWin(includesPath + page, name, width, height, '');
+        if (win) {
+            setTimeout(function () { win.focus(); }, 100);
+        } else {
+            alert(tr(blocked));
+        }
+        return win;
+    };
+
+    window.addImage = function (rte) {
+        var imagePath = prompt(tr('Enter Image URL:'), 'http://');
+        if (imagePath !== null && imagePath !== '') {
+            rteCommand(rte, 'InsertImage', imagePath);
+        }
+    };
+    window.dlgInsertLink = function (rte) {
+        if (cmdInsertHTMLEnabled) {
+            openDialog(rte, function () { return 'insert_link.htm?selectionText=' + selectionText; },
+                'InsertLink', 480, 200);
+        } else {
+            var url = prompt(tr('Enter URL'), 'http://');
+            if (url !== null && url !== '') rteCommand(rte, 'createlink', url);
+        }
+    };
+    window.dlgInsertTable = function (rte) {
+        openDialog(rte, 'insert_table.htm', 'InsertTable', 420, 200);
+    };
+    window.dlgInsertSpecialChar = function (rte) {
+        openDialog(rte, 'insert_special_char.htm', 'InsertSpecialChar', 360, 250);
+    };
 }
