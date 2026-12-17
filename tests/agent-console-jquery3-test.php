@@ -27,8 +27,13 @@
  *   - .selector is never read without a fallback (".selector.split(" and
  *     similar direct uses);
  *   - none of the other APIs removed in jQuery 3 is used.
- * And in javascript.js: .layout() runs before the click handlers are bound,
- * which is why the first check matters.
+ * And in javascript.js:
+ *   - .layout() runs before the click handlers are bound, which is why the
+ *     first check matters;
+ *   - button labels are not changed through a child <span>: since jQuery UI
+ *     1.12 a button has no such span (the web interface loads 1.14.2), so
+ *     the Break button kept saying "Start break" during a break. Labels
+ *     change with .button('option', 'label', ...).
  * Exit code 0 when every check passes, 1 otherwise.
  */
 $failures = 0;
@@ -70,6 +75,11 @@ $iLayout = strpos($sConsola, ".layout(");
 $iHold = strpos($sConsola, "$('#btn_hold').click(do_hold)");
 check('javascript.js calls .layout() before binding the Hold button',
     $iLayout !== FALSE && $iHold !== FALSE && $iLayout < $iHold);
+
+$iSpan = preg_match_all("/\\.children\\(\\s*'span'\\s*\\)\\.text\\(/", $sConsola);
+check("javascript.js does not set a button label through a child span", $iSpan === 0, $iSpan);
+check("javascript.js sets the Break button label with .button('option', 'label')",
+    substr_count($sConsola, "button('option', 'label', respuesta[i].txt_btn_break)") === 2);
 
 echo $failures === 0 ? "OK\n" : "$failures FAILED\n";
 exit($failures === 0 ? 0 : 1);
