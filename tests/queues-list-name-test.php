@@ -23,7 +23,9 @@
  *     "number description" text that paloQueue::getQueue() returns;
  *   - a queue that getQueue() does not return keeps its bare number;
  *   - listarColas() reads the queues with getQueue(), shows the label from
- *     etiquetasColas() and escapes it.
+ *     etiquetasColas() and escapes it;
+ *   - listarColas() passes paloQueue a variable (its constructor takes the
+ *     connection by reference).
  * Exit code 0 when every check passes, 1 otherwise.
  */
 error_reporting(E_ALL);
@@ -58,6 +60,11 @@ check('listarColas() labels each queue with etiquetasColas()', strpos($body, 'pa
 check('listarColas() falls back to the bare number',
     preg_match('/\$arrEtiquetas\[\$tuplaQueue\[\'queue\'\]\]\s*\?\?\s*\$tuplaQueue\[\'queue\'\]/', $body) === 1);
 check('listarColas() escapes the label', strpos($body, "htmlentities(\$arrEtiquetas[") !== FALSE);
+// paloQueue::__construct(&$pDB) takes the connection by reference: passing
+// "new paloDB(...)" directly logs "Only variables should be passed by
+// reference" on every visit to the queue list.
+check('listarColas() passes a variable to paloQueue, not a temporary object',
+    strpos($body, 'new paloQueue(') !== FALSE && preg_match('/new paloQueue\(\s*new\s/', $body) === 0);
 
 echo $failures === 0 ? "OK\n" : "$failures FAILED\n";
 exit($failures === 0 ? 0 : 1);
