@@ -138,7 +138,7 @@ function manejarMonitoreo_HTML($module_name, $smarty, $sDirLocalPlantillas, $oPa
         }
         $arrData[] = $tupla;
     }
-    $tupla = array('<b>'.strtoupper(_tr('Total')).'</b>');
+    $tupla = array('<b>'.mb_strtoupper(_tr('Total'), 'UTF-8').'</b>');
     foreach ($keylist as $k) $tupla[] = '<b><span style="'.manejarMonitoreo_HTML_estiloestado($k).'" id="total-'.$k.'">'.(isset($tuplaTotal[$k]) ? $tuplaTotal[$k] : '').'</span></b>';
     $arrData[] = $tupla;
 
