@@ -151,7 +151,10 @@ function listarColas($pDB, $smarty, $module_name, $local_templates_dir)
     // Número y nombre de cada cola, como en el formulario ("500 Atención")
     // EN: Number and name of each queue, as in the form ("500 Atención")
     require_once "libs/paloSantoQueue.class.php";
-    $oQueue = new paloQueue(new paloDB(generarDSNSistema('asteriskuser', 'asterisk')));
+    // paloQueue recibe la conexión por referencia: va en una variable.
+    // EN: paloQueue takes the connection by reference: pass a variable.
+    $oDBAsterisk = new paloDB(generarDSNSistema('asteriskuser', 'asterisk'));
+    $oQueue = new paloQueue($oDBAsterisk);
     $arrEtiquetas = paloSantoColaEntrante::etiquetasColas($oQueue->getQueue());
 
     $arrData = array();
