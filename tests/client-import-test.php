@@ -33,6 +33,8 @@
  *     paloDB binds a numeric string such as "1003" as an integer, and
  *     "cedula_ruc = 1003" makes MySQL convert every row to a number, which fails
  *     ("Truncated incorrect DECIMAL value") once an RFC with letters is stored.
+ *   - index.php shows the import result as a success notice ($mb_type =
+ *     'success'), not with the red error style of the theme.
  * Exit code 0 when every check passes, 1 otherwise.
  */
 $GLOBALS['failures'] = 0;
@@ -125,5 +127,11 @@ foreach ($aPorCedula as $q) {
     check('query compares cedula_ruc as text: '.preg_replace('/\s+/', ' ', $q),
         preg_match('/cedula_ruc\s*=\s*CAST\(\?\s+AS\s+CHAR\)/i', $q) === 1);
 }
+
+$sIndex = file_get_contents(dirname(__DIR__).'/modules/client/index.php');
+$iRes = strpos($sIndex, "_tr('Result')");
+check('the import result is shown as a success notice',
+    $iRes !== FALSE && preg_match('/assign\(\s*"mb_type"\s*,\s*"success"\s*\)|assign\(\s*\'mb_type\'\s*,\s*\'success\'\s*\)/',
+        substr($sIndex, max(0, $iRes - 200), 400)) === 1);
 
 exit($GLOBALS['failures'] > 0 ? 1 : 0);
