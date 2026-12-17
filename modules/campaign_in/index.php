@@ -484,6 +484,9 @@ function formEditCampaign($pDB, $smarty, $module_name, $local_templates_dir, $id
                             header("Location: ?menu=$module_name");
                         } else {
                             $pDB->genQuery("ROLLBACK");
+                            // La campaña nueva se deshizo: la pantalla sigue siendo «Nueva campaña».
+                            // EN: The new campaign was rolled back: the page stays "New Campaign".
+                            if ($bDoCreate) $id_campaign = NULL;
                             $smarty->assign("mb_title", _tr('Validation Error'));
                             $smarty->assign("mb_message", $oCamp->errMsg);
                         }

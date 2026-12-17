@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-11.
+ * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-16.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -328,6 +328,9 @@ SQL_CAMPANIAS;
             $this->errMsg = _tr('(internal) invalid form list, expected array');
     		return FALSE;
     	}
+        // El formulario envía la lista separada por comas: sin selección, explode() da array('').
+        // EN: The form sends a comma list: with nothing chosen, explode() gives array('').
+        $formularios = $this->_quitarFormulariosVacios($formularios);
         if (count($formularios) <= 0) {
             $this->errMsg = _tr('No forms selected');
         	return FALSE;
@@ -346,6 +349,12 @@ SQL_CAMPANIAS;
 
     function updateCampaignForm($id_campania,$formularios)
     {
+        // Sin formularios no se borran los que ya tiene la campaña.
+        // EN: Without forms, the forms the campaign already has are not deleted.
+        if (is_array($formularios) && count($this->_quitarFormulariosVacios($formularios)) <= 0) {
+            $this->errMsg = _tr('No forms selected');
+            return FALSE;
+        }
     	if (!$this->_DB->genQuery(
                 'DELETE FROM campaign_form_entry WHERE id_campaign = ?',
                 array($id_campania))) {
@@ -353,6 +362,11 @@ SQL_CAMPANIAS;
             return FALSE;
     	}
         return $this->addCampaignForm($id_campania, $formularios);
+    }
+
+    private function _quitarFormulariosVacios(array $formularios)
+    {
+        return array_values(array_filter(array_map('trim', $formularios), function ($s) { return $s !== ''; }));
     }
 
     function obtenerCampaignForm($id_campania)
