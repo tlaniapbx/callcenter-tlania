@@ -98,7 +98,8 @@ jobs:
             tests/monitor-error-stays-visible-test.php \
             tests/rte-toolbar-labels-test.php \
             tests/rte-dialog-labels-test.php \
-            tests/queues-list-name-test.php; do
+            tests/queues-list-name-test.php \
+            tests/agent-offline-label-test.php; do
             echo "=== $t ==="
             php8.4 "$t"
           done

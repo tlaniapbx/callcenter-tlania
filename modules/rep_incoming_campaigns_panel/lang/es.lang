@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-12, last modification 2026-12-12.
+ * Modified for Tlania: first modification 2026-12-12, last modification 2026-12-17.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -102,7 +102,7 @@ $arrLangModule=array(
 'Ringing'   =>  'Timbrando',
 'OnQueue'   =>  'En cola',
 'online'    =>  'Libre',
-'offline'   =>  'No logon',
+'offline'   =>  'Sin sesión',
 'oncall'    =>  'Ocupado',
 'paused'    =>  'En descanso',
 'LOG_FMT_PLACING'
