@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-12.
+ * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-16.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -49,6 +49,12 @@ class ECCPConn
     private $_compat = NULL; // AsteriskCompat instance for version-aware behavior
     private $_db;
     private $_tuberia;
+
+    /* Motivo del último fallo de _loginAgente() que se debe informar tal
+     * cual al cliente: array(código, mensaje), o NULL.
+     * EN: Reason of the last _loginAgente() failure to be reported as such
+     * to the client: array(code, message), or NULL. */
+    private $_loginAgenteFallo = NULL;
 
     /* Lista de atributos de funciones (decorator). Actualmente se usa para
      * abstraer la autenticación sin tener que repetirla para cada función
@@ -1521,10 +1527,12 @@ class ECCPConn
         } else {
             // No hay canal de login. Se inicia login a través de Originate
             $r = $this->_loginAgente($listaExtensiones[$sExtension], $sAgente, $infoSeguimiento['name'], $iTimeout);
-            return $r
-                ? $this->Response_LoginAgentResponse('logging')
-                : $this->Response_LoginAgentResponse('logged-out', 500,
-                    'Failed to start login process on Asterisk');
+            if ($r) return $this->Response_LoginAgentResponse('logging');
+            if (!is_null($this->_loginAgenteFallo))
+                return $this->Response_LoginAgentResponse('logged-out',
+                    $this->_loginAgenteFallo[0], $this->_loginAgenteFallo[1]);
+            return $this->Response_LoginAgentResponse('logged-out', 500,
+                'Failed to start login process on Asterisk');
         }
     }
 
@@ -1657,6 +1665,7 @@ class ECCPConn
     private function _loginAgente($sExtension, $sAgente, $name, $iTimeout)
     {
         $r = NULL;
+        $this->_loginAgenteFallo = NULL;
         $agentFields = $this->_parseAgent($sAgente);
         if ($agentFields['type'] == 'Agent') {
             $this->_tuberia->AMIEventProcess_agregarIntentoLoginAgente($sAgente, $sExtension, $iTimeout);
@@ -1706,10 +1715,12 @@ class ECCPConn
             if (count($listaColas[$sAgente][1]) <= 0) {
                 // Este agente no tiene colas asociadas
                 $this->_log->output('WARN: agente dinámico '.$sAgente.' no es miembro dinámico de ninguna cola, no se puede realizar login. | EN: dynamic agent '.$sAgente.' is not dynamic member of any queue, cannot login.');
-                $r = array(
-                    'Response'  =>  'Error',
-                    'Message'   =>  'Extension not a dynamic member of any queue.',
-                );
+                /* Antes se seguía hasta "return TRUE" y la consola esperaba
+                 * para siempre un login que nunca empezó. (Tlania PBX)
+                 * EN: This used to fall through to "return TRUE", so the
+                 * console waited forever for a login that never started. */
+                $this->_loginAgenteFallo = array(412, 'Extension is not a dynamic member of any queue');
+                return FALSE;
             } else {
                 $this->_tuberia->AMIEventProcess_agregarIntentoLoginAgente($sAgente, $sExtension, $iTimeout);
 

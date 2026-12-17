@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-11.
+ * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-16.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -334,7 +334,7 @@ class PaloSantoConsola
         if($recordset[0]['cont']==1){
             return true;
         }else{
-            $this->errMsg = "Wrong password.";
+            $this->errMsg = _tr('Invalid agent password');
             return false;
         }
     }
@@ -363,7 +363,7 @@ class PaloSantoConsola
         if($recordset[0]['cont'] == 1){
             return true;
         } else {
-            $this->errMsg = "Wrong password.";
+            $this->errMsg = _tr('Invalid agent password');
             return false;
         }
     }
@@ -487,8 +487,12 @@ class PaloSantoConsola
         try {
             $oECCP = $this->_obtenerConexion('ECCP');
             $loginResponse = $oECCP->loginagent($sNumero, NULL, $iTimeoutMin * 60);
-            if (isset($loginResponse->failure))
-                $this->errMsg = '(internal) loginagent: '.$this->_formatoErrorECCP($loginResponse);
+            if (isset($loginResponse->failure)) {
+                // 412: the callback extension is in no queue as a dynamic member (Tlania PBX)
+                $this->errMsg = ((int)$loginResponse->failure->code == 412)
+                    ? _tr('Extension is not a dynamic member of any queue')
+                    : '(internal) loginagent: '.$this->_formatoErrorECCP($loginResponse);
+            }
             return ($loginResponse->status == 'logged-in' || $loginResponse->status == 'logging');
         } catch (Exception $e) {
             $this->errMsg = '(internal) loginagent: '.$e->getMessage();
