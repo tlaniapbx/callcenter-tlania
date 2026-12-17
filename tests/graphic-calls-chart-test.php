@@ -160,7 +160,8 @@ $html = buildGraphicCallsChartHtml(
 );
 checkTrue('wraps canvas in <div class="chart-container">', strpos($html, '<div class="chart-container">') !== FALSE);
 checkTrue('renders <canvas element', strpos($html, '<canvas') !== FALSE);
-checkTrue('includes Chart.js CDN script', strpos($html, 'https://cdn.jsdelivr.net/npm/chart.js') !== FALSE);
+checkTrue('includes the local Chart.js of tlania-framework', strpos($html, '/libs/js/chart.js/chart.umd.min.js') !== FALSE);
+checkTrue('does not load Chart.js from a CDN', strpos($html, 'cdn.jsdelivr.net') === FALSE);
 checkTrue("guards Chart init with typeof Chart !== 'undefined'", strpos($html, "typeof Chart !== 'undefined'") !== FALSE);
 checkTrue('uses Tlania --tl-* CSS tokens with fallbacks',
     strpos($html, '--tl-surface') !== FALSE && strpos($html, '--tl-outline') !== FALSE && strpos($html, '--tl-radius-lg') !== FALSE);
