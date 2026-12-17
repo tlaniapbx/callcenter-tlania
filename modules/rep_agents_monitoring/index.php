@@ -858,6 +858,7 @@ function manejarMonitoreo_checkStatus($module_name, $smarty, $sDirLocalPlantilla
     // Modo a funcionar: Long-Polling, o Server-sent Events
     $bSSE = detectSSEMode();
     initSSE($bSSE);
+    $iInicioSSE = time();
 
     // Verificar hash correcto
     if (!is_null($estadoHash) && $estadoHash != (isset($_SESSION[$module_name]['estadoClienteHash']) ? $_SESSION[$module_name]['estadoClienteHash'] : NULL)) {
@@ -1317,7 +1318,12 @@ function manejarMonitoreo_checkStatus($module_name, $smarty, $sDirLocalPlantilla
 
         $respuesta = array();
 
-    } while ($bSSE && connection_status() == CONNECTION_NORMAL);
+    } while ($bSSE && connection_status() == CONNECTION_NORMAL
+        && !sseTiempoAgotado($bSSE, $iInicioSSE));
+    // Flujo SSE vencido: el navegador abre uno nuevo (Tlania PBX)
+    // EN: SSE stream expired: the browser opens a new one
+    if (connection_status() == CONNECTION_NORMAL && sseTiempoAgotado($bSSE, $iInicioSSE))
+        sseCerrarParaReconectar($bSSE);
     $oPaloConsola->desconectarTodo();
 }
 
