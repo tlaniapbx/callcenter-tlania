@@ -205,7 +205,7 @@ function listCampaign($pDB, $smarty, $module_name, $local_templates_dir)
                 $campaign['datetime_init'].' - '.$campaign['datetime_end'],
                 $campaign['daytime_init'].' - '.$campaign['daytime_end'],
                 ($campaign['retries'] != "") ? $campaign['retries'] : "&nbsp;",
-                is_null($campaign['trunk']) ? '(Dialplan)' : $campaign['trunk'],
+                is_null($campaign['trunk']) ? '('._tr('By Dialplan').')' : $campaign['trunk'],
                 $campaign['queue'],
                 ($campaign['total_calls'] != "") ? $campaign['total_calls'] : "0",
                 ($campaign['pending_calls'] != "") ? $campaign['pending_calls'] : "0",
@@ -945,7 +945,7 @@ function displayCampaignCSV($pDB, $smarty, $module_name, $local_templates_dir)
         header("Content-disposition: attachment; filename=\"".$arrCampaign[0]['name'].".csv\"");
 
         if (count($datosCampania['BASE']['DATA']) <= 0) {
-            $sDatosCSV = "No Data Found\r\n";
+            $sDatosCSV = _tr('No Data Found')."\r\n";
         } else {
             // Cabeceras del archivo CSV. Se omite la primera etiqueta 'id_call'
             $lineaCSV = array();

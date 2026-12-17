@@ -153,5 +153,6 @@ $arrLangModule = array(
     "No queue is reserved for incoming campaigns. Reserve one in %s; to create a new queue use %s." => "Ninguna cola está reservada para campañas entrantes. Reserve una en %s; para crear una cola nueva use %s.",
     "No active forms available" => "No hay formularios activos",
     "For a campaign to be created, you need at least one active form. Create it in %s." => "Para crear una campaña necesita al menos un formulario activo. Créelo en %s.",
+    "No Data Found" => "No se encontraron datos",
 );
 ?>

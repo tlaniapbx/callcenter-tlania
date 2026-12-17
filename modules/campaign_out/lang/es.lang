@@ -166,5 +166,6 @@ $arrLangModule = array(
     "For an outgoing campaign to be created, you need at least one queue. Create it in %s." => "Para crear una campaña saliente necesita al menos una cola. Créela en %s.",
     "No free queues for outgoing campaigns" => "No hay colas libres para campañas salientes",
     "All queues are reserved for incoming campaigns. For an outgoing campaign to be created, you need at least one free queue. Create it in %s." => "Todas las colas están reservadas para campañas entrantes. Para crear una campaña saliente necesita al menos una cola libre. Créela en %s.",
+    "No Data Found" => "No se encontraron datos",
 );
 ?>
