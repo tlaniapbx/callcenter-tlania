@@ -25,7 +25,13 @@
  *   - Agent Journey: the call status shown after an outgoing number
  *     ("5550007001 (Success)") and the "Unknown" caller of an incoming call
  *     are translated by paloSantoAgentJourney::traducirDetalle(); other
- *     events keep their detail as is.
+ *     events keep their detail as is;
+ *   - Calls per Agent: the type column ("Inbound"/"Outbound"), the chart
+ *     titles and the chart legend go through _tr(); the chart leaves room
+ *     for the bar of a single agent and loads the local Chart.js of
+ *     tlania-framework, not a CDN (the PBX may have no Internet);
+ *   - Login Logout: es.lang translates the "ONLINE" state;
+ *   - no Call Center module loads a script from cdn.jsdelivr.net.
  * Exit code 0 when every check passes, 1 otherwise.
  */
 error_reporting(E_ALL);
@@ -91,6 +97,36 @@ if ($bMetodo) {
 $sAj = file_get_contents("$sMod/agent_journey/index.php");
 check('agent_journey index.php shows the translated detail',
     strpos($sAj, "paloSantoAgentJourney::traducirDetalle(\$tupla['event_type'], \$tupla['event_detail'])") !== FALSE);
+
+// Calls per Agent
+$sCpa = file_get_contents("$sMod/calls_per_agent/index.php");
+$arrLangModule = array();
+include "$sMod/calls_per_agent/lang/es.lang";
+check('calls_per_agent shows the type through _tr()', substr_count($sCpa, "_tr(\$cdr['type'])") == 3);
+foreach (array('Inbound', 'Outbound', 'Inbound Campaigns', 'Outbound Campaigns', 'Calls answered') as $sEn) {
+    check("calls_per_agent es.lang translates \"$sEn\"", isset($arrLangModule[$sEn]) && $arrLangModule[$sEn] != $sEn);
+}
+check('calls_per_agent chart titles go through _tr()',
+    strpos($sCpa, "_tr('Inbound Campaigns')") !== FALSE && strpos($sCpa, "_tr('Outbound Campaigns')") !== FALSE
+    && strpos($sCpa, '>Inbound Campaigns<') === FALSE);
+check('calls_per_agent chart legend goes through _tr()', strpos($sCpa, "label: 'Calls Answered'") === FALSE
+    && strpos($sCpa, "json_encode(_tr('Calls answered'))") !== FALSE);
+check('calls_per_agent chart height leaves room for one bar', strpos($sCpa, '$height = 80 + count($accumulatedAnswers) * 40;') !== FALSE);
+check('calls_per_agent loads the local Chart.js', strpos($sCpa, "/libs/js/chart.js/chart.umd.min.js") !== FALSE);
+
+// Login Logout
+$arrLangModule = array();
+include "$sMod/login_logout/lang/es.lang";
+check('login_logout es.lang translates "ONLINE"', isset($arrLangModule['ONLINE']) && $arrLangModule['ONLINE'] != 'ONLINE');
+
+// No CDN scripts
+$aCdn = array();
+$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($sMod, FilesystemIterator::SKIP_DOTS));
+foreach ($it as $f) {
+    if (!preg_match('/\.(php|tpl|js)$/', $f->getFilename())) continue;
+    if (strpos(file_get_contents($f->getPathname()), 'cdn.jsdelivr.net') !== FALSE) $aCdn[] = substr($f->getPathname(), strlen($sMod) + 1);
+}
+check('no module loads a script from cdn.jsdelivr.net', count($aCdn) == 0, implode(', ', $aCdn));
 
 echo $failures === 0 ? "OK\n" : "$failures FAILED\n";
 exit($failures === 0 ? 0 : 1);

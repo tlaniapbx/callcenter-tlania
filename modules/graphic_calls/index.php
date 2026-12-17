@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-12.
+ * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-17.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -439,7 +439,7 @@ function buildGraphicCallsChartHtml($datasets, $options = array())
     if ($sPayloadJson === FALSE) $sPayloadJson = '{}';
 
     $sCdnTag = $bIncludeCdn
-        ? "<script src=\"https://cdn.jsdelivr.net/npm/chart.js\"></script>\n"
+        ? "<script src=\"/libs/js/chart.js/chart.umd.min.js\"></script>\n"
         : '';
 
     return "\n"

@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-12.
+ * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-17.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -166,7 +166,7 @@ function _moduleContent(&$smarty, $module_name)
         $arrData[] = array(
             $cdr['agent_number'],
             htmlspecialchars((string)$cdr['agent_name'], ENT_COMPAT, 'UTF-8'),
-            $cdr['type'],
+            _tr($cdr['type']),
             $cdr['queue'],
             $cdr['num_answered'],
             formatoSegundos($cdr['sum_duration']),
@@ -179,7 +179,7 @@ function _moduleContent(&$smarty, $module_name)
         $arrDataInbound[] = array(
             $cdr['agent_number'],
             htmlspecialchars((string)$cdr['agent_name'], ENT_COMPAT, 'UTF-8'),
-            $cdr['type'],
+            _tr($cdr['type']),
             $cdr['queue'],
             $cdr['num_answered'],
             formatoSegundos($cdr['sum_duration']),
@@ -192,7 +192,7 @@ function _moduleContent(&$smarty, $module_name)
         $arrDataOutbound[] = array(
             $cdr['agent_number'],
             htmlspecialchars((string)$cdr['agent_name'], ENT_COMPAT, 'UTF-8'),
-            $cdr['type'],
+            _tr($cdr['type']),
             $cdr['queue'],
             $cdr['num_answered'],
             formatoSegundos($cdr['sum_duration']),
@@ -241,7 +241,7 @@ function _moduleContent(&$smarty, $module_name)
     if ($inbound) {
         $inboundGraph = callsGraphics($arrDataInbound, "inbound");
         $table .= "<div style='text-align: center; padding: 20px; border: solid; border-radius: 10px;'>";
-        $table .= "<h2 style='color: #333;'>Inbound Campaigns</h2>";
+        $table .= "<h2 style='color: #333;'>"._tr('Inbound Campaigns')."</h2>";
         $table .= $inboundGraph;
         $table .= "</div>";
         $table .= "<br>";
@@ -249,7 +249,7 @@ function _moduleContent(&$smarty, $module_name)
     if ($outbound){
         $outboundGraph = callsGraphics($arrDataOutbound, "outbound");
         $table .= "<div style='text-align: center; padding: 20px; border: solid; border-radius: 10px;'>";
-        $table .= "<h2 style='color: #333;'>Outbound Campaigns</h2>";
+        $table .= "<h2 style='color: #333;'>"._tr('Outbound Campaigns')."</h2>";
         $table .= $outboundGraph;
         $table .= "</div>";
         $table .= "<br>";
@@ -283,13 +283,9 @@ function callsGraphics($callsInfo, $type){
         }
     }
 
-    if ($count <= 4){
-        $height = $count * 50;
-    } else if ($count <= 10){
-        $height = $count * 60;
-    } else {
-        $height = $count * 70;
-    }
+    /* Legend and axis take about 80 px: with "$count * 50" a single agent
+     * left no room for the bar. (Tlania PBX) */
+    $height = 80 + count($accumulatedAnswers) * 40;
 
     // Convertir el array asociativo a los arreglos necesarios para Chart.js
     foreach ($accumulatedAnswers as $label => $answered) {
@@ -324,7 +320,7 @@ if (!function_exists('array_column')) {
 }
 
 $chartScript = "
-<script src='https://cdn.jsdelivr.net/npm/chart.js'></script>
+<script src='/libs/js/chart.js/chart.umd.min.js'></script>
     <canvas id='chart-container-".$type."' style='width: 100%; height: ".$height."px;'></canvas>
     <script>
         var totalCalls = " . $totalCalls . "; // Obtén el valor total de llamadas
@@ -334,7 +330,7 @@ $chartScript = "
         data: {
             labels: " . json_encode($chartData['labels']) . ",
             datasets: [{
-                label: 'Calls Answered',
+                label: " . json_encode(_tr('Calls answered')) . ",
                 data: " . json_encode(array_column($chartData['numAnswered'], 'value')) . ",
                 backgroundColor: " . json_encode(array_column($chartData['numAnswered'], 'color')) . ",
                 borderColor: 'rgba(0,0,0)',
@@ -362,17 +358,17 @@ $chartScript = "
 
 function getColorBasedOnPercentage($percentage) {
     if ($percentage >= 0 && $percentage < 10) {
-        return 'rgba(255, 0, 0, 0.2)'; // Rojo
+        return 'rgba(255, 0, 0, 0.6)'; // Rojo
     } elseif ($percentage >= 10 && $percentage < 25) {
-        return 'rgba(255, 165, 0, 0.2)'; // Naranjo
+        return 'rgba(255, 165, 0, 0.6)'; // Naranjo
     } elseif ($percentage >= 25 && $percentage < 40) {
-        return 'rgba(255, 255, 0, 0.2)'; // Amarillo
+        return 'rgba(255, 205, 0, 0.6)'; // Amarillo
     } elseif ($percentage >= 40 && $percentage < 60) {
-        return 'rgba(173, 255, 47, 0.2)'; // Verde Amarillo
+        return 'rgba(124, 200, 40, 0.6)'; // Verde Amarillo
     } elseif ($percentage >= 60 && $percentage <= 100) {
-        return 'rgba(0, 128, 0, 0.2)'; // Verde
+        return 'rgba(0, 128, 0, 0.6)'; // Verde
     } else {
-        return 'rgba(0, 0, 0, 0.2)'; // Por defecto, negro
+        return 'rgba(0, 0, 0, 0.6)'; // Por defecto, negro
     }
 }
 
