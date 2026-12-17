@@ -166,9 +166,9 @@ panel rep_incoming_campaigns_panel getIncomingPanelData
 panel rep_outgoing_campaigns_panel getOutgoingPanelData
 
 CC=menu=callcenter_config
-CFG=(-d asterisk_asthost=127.0.0.1 -d asterisk_duracion_sesion=0 -d dialer_llamada_corta=10
+CFG=(-d asterisk_asthost=127.0.0.1 -d dialer_llamada_corta=10
      -d dialer_tiempo_contestar=8 -d dialer_qos=97 -d dialer_timeout_originate=0
-     -d dialer_timeout_inactivity=15 -d dialer_forzar_sobrecolocar=0 -d dialer_predictivo=on)
+     -d dialer_timeout_inactivity=15 -d dialer_predictivo=on)
 req "cc page"                  "$CC"
 req "cc action show"           "$CC&action=show"
 req "cc empty POST"            "$CC" -d x=1

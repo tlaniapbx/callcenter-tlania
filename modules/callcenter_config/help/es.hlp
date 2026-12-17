@@ -40,6 +40,12 @@
 </td>
 </tr>
 <tr>
+    <td>Registrar los eventos de Asterisk relacionados</td><td>Esta opción agrega al log del dialer los eventos de cambio de variables (VarSet) que Asterisk envía durante las llamadas. Esta opción funciona solamente si está activo el DEBUG de marcador.</td>
+</tr>
+<tr>
+    <td>Tiempo máximo de inactividad del agente</td><td>Minutos que un agente puede pasar sin llamadas y sin pausa antes de que el dialer cierre su sesión. El valor se toma cuando el agente inicia sesión en la Consola de Agente; un cambio aplica a partir de su siguiente inicio de sesión. Por omisión es 15.</td>
+</tr>
+<tr>
     <td>Activar comportamiento predictivo del marcado</td><td>Si esta opción está deshabilitada el dialer colocará las llamadas de acuerdo al número de agentes libres y las opciones "Umbral de Llamada Corta", "Retraso hasta contestación" y "Porcentaje de servicio" serán ignoradas.</td>
 </tr>
 </table>
