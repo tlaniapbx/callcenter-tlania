@@ -85,9 +85,9 @@
             <span id="shiftRangeIndicator"></span>
         </div>
         <div id="issabel-callcenter-shift-stats">
-            <span id="shift-stat-login" class="shift-stat-box shift-stat-login" title="Total Login Time">{$SHIFT_LOGIN_TIME}</span>
-            <span id="shift-stat-break" class="shift-stat-box shift-stat-break" title="Total Break Time">{$SHIFT_BREAK_TIME}</span>
-            <span id="shift-stat-hold" class="shift-stat-box shift-stat-hold" title="Total Hold Time">{$SHIFT_HOLD_TIME}</span>
+            <span id="shift-stat-login" class="shift-stat-box shift-stat-login" title="{$LBL_SHIFT_STAT_LOGIN}">{$SHIFT_LOGIN_TIME}</span>
+            <span id="shift-stat-break" class="shift-stat-box shift-stat-break" title="{$LBL_SHIFT_STAT_BREAK}">{$SHIFT_BREAK_TIME}</span>
+            <span id="shift-stat-hold" class="shift-stat-box shift-stat-hold" title="{$LBL_SHIFT_STAT_HOLD}">{$SHIFT_HOLD_TIME}</span>
         </div>
     </div>
     <div id="issabel-callcenter-wrap">

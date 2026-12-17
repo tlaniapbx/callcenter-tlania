@@ -279,7 +279,7 @@ $(document).ready(function() {
     }
 
     if ($('#issabel-callcenter-llamada-paneles').length > 0) {
-        $('#issabel-callcenter-llamada-paneles').layout({fxName: 'none', west: { size: 300 }});
+        $('#issabel-callcenter-llamada-paneles').layout({fxName: 'none', west: { size: 380 }});
         $('#issabel-callcenter-llamada-paneles-izq').layout({fxName: 'none', south: { size: 250 }});
     }
 

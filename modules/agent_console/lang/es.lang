@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-12, last modification 2026-12-12.
+ * Modified for Tlania: first modification 2026-12-12, last modification 2026-12-16.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -160,6 +160,9 @@ $arrLangModule = array(
     "From" => "Desde",
     "To" => "Hasta",
     "Apply" => "Aplicar",
+    "Total Login Time" => "Tiempo total en sesión",
+    "Total Break Time" => "Tiempo total en pausa",
+    "Total Hold Time" => "Tiempo total en espera",
     "VTiger CRM" => "VTiger CRM",
     "Complete transfer" => "Completar transferencia",
     "Cancel transfer" => "Cancelar transferencia",
