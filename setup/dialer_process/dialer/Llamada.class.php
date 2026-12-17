@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-12.
+ * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-17.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -712,6 +712,27 @@ class Llamada
              * the progress notice would carry a NULL status that
              * call_progress_log rejects. */
             if (is_null($this->status) || $this->status == 'Placing') $this->status = 'Failure';
+
+            /* Guardar el fallo también en calls: antes solo iba a
+             * call_progress_log, la fila quedaba en "Placing" hasta la
+             * limpieza de huérfanas (5 min) y la campaña no marcaba a nadie
+             * más en ese tiempo. (Tlania PBX)
+             * EN: Also store the failure in calls: it used to reach only
+             * call_progress_log, the row stayed in "Placing" until the orphan
+             * cleanup (5 min) and the campaign dialled nobody else meanwhile. */
+            if ($this->tipo_llamada == 'outgoing' && !is_null($this->id_llamada)) {
+                // calls.failure_cause_txt es varchar(32) / is varchar(32)
+                $this->_failure_cause_txt = substr(
+                    (isset($r['Message']) && $r['Message'] != '') ? $r['Message'] : 'Originate rejected', 0, 32);
+                $this->_tuberia->msg_SQLWorkerProcess_sqlupdatecalls(array(
+                    'tipo_llamada'      =>  $this->tipo_llamada,
+                    'id_campaign'       =>  $this->campania->id,
+                    'id'                =>  $this->id_llamada,
+                    'status'            =>  $this->status,
+                    'failure_cause'     =>  0,
+                    'failure_cause_txt' =>  $this->_failure_cause_txt,
+                ));
+            }
 
             // Notificar el progreso de la llamada
             $paramProgreso = array(
