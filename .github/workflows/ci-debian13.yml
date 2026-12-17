@@ -94,7 +94,8 @@ jobs:
             tests/agent-console-schedule-dialog-test.php \
             tests/outgoing-trunk-saved-test.php \
             tests/agents-monitoring-status-labels-test.php \
-            tests/sse-max-lifetime-test.php; do
+            tests/sse-max-lifetime-test.php \
+            tests/monitor-error-stays-visible-test.php; do
             echo "=== $t ==="
             php8.4 "$t"
           done

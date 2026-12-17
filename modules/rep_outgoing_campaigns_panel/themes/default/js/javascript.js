@@ -184,6 +184,7 @@ function manejarRespuestaStatus(respuesta) {
         mostrar_mensaje_error(respuesta.message || 'Unknown error');
         return;
     }
+    ocultar_mensaje_error();
 
     // Handle hash mismatch - need to reload
     if (respuesta.estadoClienteHash === 'mismatch') {
@@ -339,12 +340,16 @@ function stopStatusMonitoring() {
 }
 
 function mostrar_mensaje_error(s) {
+    // El aviso queda visible mientras dure el error, por ejemplo con el
+    // marcador detenido; lo oculta ocultar_mensaje_error(). (Tlania PBX)
+    // EN: the notice stays while the error lasts, e.g. with the dialer
+    // stopped; ocultar_mensaje_error() hides it.
     $('#issabel-callcenter-error-message-text').text(s);
-    $('#issabel-callcenter-error-message').show('slow', 'linear', function() {
-        setTimeout(function() {
-            $('#issabel-callcenter-error-message').fadeOut();
-        }, 5000);
-    });
+    $('#issabel-callcenter-error-message').show();
+}
+
+function ocultar_mensaje_error() {
+    $('#issabel-callcenter-error-message').hide();
 }
 
 $(document).ready(function() {

@@ -5,7 +5,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-12, last modification 2026-12-12.
+ * Modified for Tlania: first modification 2026-12-12, last modification 2026-12-17.
  *
  * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
  * SPDX-License-Identifier: GPL-2.0-only
@@ -95,6 +95,7 @@ $(document).ready(function() {
 					mostrar_mensaje_error(respuesta.message);
 					return [];
 				}
+				ocultar_mensaje_error();
 				if (!Array.isArray(respuesta.campaigns)) {
 					return [];
 				}
@@ -129,6 +130,7 @@ $(document).ready(function() {
 					if (respuesta.message) mostrar_mensaje_error(respuesta.message);
 					return null;
 				}
+				ocultar_mensaje_error();
 				paramsType = params.type;
 				idCampaign = params.id_campaign;
 				count = 0;
@@ -633,12 +635,17 @@ $(document).ready(function() {
 
 function mostrar_mensaje_error(s)
 {
+	// El aviso queda visible mientras dure el error, por ejemplo con el
+	// marcador detenido; lo oculta ocultar_mensaje_error(). (Tlania PBX)
+	// EN: the notice stays while the error lasts, e.g. with the dialer
+	// stopped; ocultar_mensaje_error() hides it.
 	$('#issabel-callcenter-error-message-text').text(s);
-	$('#issabel-callcenter-error-message').show('slow', 'linear', function() {
-		setTimeout(function() {
-			$('#issabel-callcenter-error-message').fadeOut();
-		}, 5000);
-	});
+	$('#issabel-callcenter-error-message').show();
+}
+
+function ocultar_mensaje_error()
+{
+	$('#issabel-callcenter-error-message').hide();
 }
 
 
