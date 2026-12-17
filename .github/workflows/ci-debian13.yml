@@ -79,7 +79,8 @@ jobs:
             tests/spdx-headers-test.php \
             tests/pbx-config-test.php \
             tests/callcenter-config-dialer-test.php \
-            tests/callcenter-config-form-test.php; do
+            tests/callcenter-config-form-test.php \
+            tests/lang-es-status-singular-test.php; do
             echo "=== $t ==="
             php8.4 "$t"
           done

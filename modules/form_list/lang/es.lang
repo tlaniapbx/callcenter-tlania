@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-12, last modification 2026-12-12.
+ * Modified for Tlania: first modification 2026-12-12, last modification 2026-12-16.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -45,8 +45,8 @@ $arrLangModule = array(
     "Type" => "Tipo",
     "Preview" => "Vista previa",
     "All" => "Todos",
-    "Active" => "Activos",
-    "Inactive" => "Inactivos",
+    "Active" => "Activo",
+    "Inactive" => "Inactivo",
     "Type Label" => "Tipo de etiqueta",
     "Type Text" => "Tipo texto",
     "Type List" => "Tipo lista",
