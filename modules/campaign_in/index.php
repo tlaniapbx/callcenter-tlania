@@ -731,7 +731,7 @@ function displayCampaignCSV($pDB, $smarty, $module_name, $local_templates_dir)
         header("Content-disposition: attachment; filename=\"".$arrCampaign[0]['name'].".csv\"");
 
         if (count($datosCampania['BASE']['DATA']) <= 0) {
-            $sDatosCSV = "No Data Found\r\n";
+            $sDatosCSV = _tr('No Data Found')."\r\n";
         } else {
             // Cabeceras del archivo CSV. Se omite la primera etiqueta 'id_call'
             $lineaCSV = array();

@@ -84,7 +84,8 @@ jobs:
             tests/campaign-new-messages-test.php \
             tests/campaign-external-url-link-test.php \
             tests/incoming-campaign-forms-test.php \
-            tests/client-import-test.php; do
+            tests/client-import-test.php \
+            tests/outgoing-calls-messages-test.php; do
             echo "=== $t ==="
             php8.4 "$t"
           done

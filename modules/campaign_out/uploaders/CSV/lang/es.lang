@@ -1,4 +1,20 @@
 <?php
+/*
+ * Tlania PBX
+ * Open Source IP Telephony and Unified Communications
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * Modified by Tlania: Spanish messages for an invalid CSV line and number.
+ * Modified for Tlania: first modification 2026-12-16, last modification 2026-12-16.
+ *
+ * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
+ * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-2.0-only
+ */
+
 /* vim: set expandtab tabstop=4 softtabstop=4 shiftwidth=4:
   Codificación: UTF-8
   +----------------------------------------------------------------------+
@@ -27,8 +43,8 @@ $arrLangModule = array(
     "Invalid character encoding" => "Codificación de caracteres inválida",
     "Call file not specified or failed to be uploaded" => "Archivo de llamadas no especificado o falló la transferencia",
     "Invalid CSV File" => "Archivo CSV no válido",
-    "Invalid CSV File Line" => "Archivo CSV inválido Línea ",
-    "Invalid number" => "Numero Inválido",
+    "Invalid CSV File Line" => "Archivo CSV no válido, línea",
+    "Invalid number" => "Número no válido",
     "auto" => "Automático (use con cuidado)",
     "ISO-8859-1" => "ISO-8859-1 - Europa Occidental",
     "ISO-8859-2" => "ISO-8859-2 - Europa Occidental y Central",

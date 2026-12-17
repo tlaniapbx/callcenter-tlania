@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-11.
+ * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-16.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -190,6 +190,7 @@ function agregarNumeros($pDB, $smarty, $module_name, $local_templates_dir)
             } else {
                 $mb = array(
                     'mb_title'      =>  _tr('Result'),
+                    'mb_type'       =>  'success',
                     'mb_message'    =>  _tr('DNC inserted correctly'),
                 );
                 
@@ -223,6 +224,7 @@ function agregarNumeros($pDB, $smarty, $module_name, $local_templates_dir)
                 } else {
                     $mb = array(
                         'mb_title'      =>  _tr('Result'),
+                        'mb_type'       =>  'success',
                         'mb_message'    =>  sprintf(_tr('Total records: %d Inserted: %d Rejected %d'),
                             $loadReport['total'], $loadReport['inserted'], $loadReport['rejected']),
                     );
