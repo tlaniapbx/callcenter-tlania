@@ -29,6 +29,10 @@
  *   - An identification with spaces or symbols, or longer than the 15
  *     characters of contact.cedula_ruc, is rejected.
  *   - A fifth column is still rejected as an unsupported attribute.
+ *   - The lookup and the update by identification compare cedula_ruc as text:
+ *     paloDB binds a numeric string such as "1003" as an integer, and
+ *     "cedula_ruc = 1003" makes MySQL convert every row to a number, which fails
+ *     ("Truncated incorrect DECIMAL value") once an RFC with letters is stored.
  * Exit code 0 when every check passes, 1 otherwise.
  */
 $GLOBALS['failures'] = 0;
@@ -54,11 +58,18 @@ class FakeContactDb
 {
     public $errMsg = '';
     public $inserted = array();
+    public $queries = array();
+    public $existing = FALSE;   // getFirstRowQuery() finds the identification
 
-    public function getFirstRowQuery($query, $asoc = FALSE, $param = array()) { return array(); }
+    public function getFirstRowQuery($query, $asoc = FALSE, $param = array())
+    {
+        $this->queries[] = $query;
+        return $this->existing ? array('id' => 1) : array();
+    }
 
     public function genQuery($query, $param = array())
     {
+        $this->queries[] = $query;
         if (stripos($query, 'INSERT INTO contact') === 0) $this->inserted[] = $param;
         return TRUE;
     }
@@ -66,12 +77,13 @@ class FakeContactDb
 
 require_once dirname(__DIR__).'/modules/client/libs/paloSantoUploadFile.class.php';
 
-function importar($sContenido, &$db, &$sError)
+function importar($sContenido, &$db, &$sError, $bExiste = FALSE)
 {
     global $tmpDir;
     $sArchivo = tempnam($tmpDir, 'csv');
     file_put_contents($sArchivo, $sContenido);
     $db = new FakeContactDb();
+    $db->existing = $bExiste;
     $oCarga = new paloSantoUploadFile($db);
     $sEncoding = NULL;
     $r = $oCarga->addCampaignNumbersFromFile($sArchivo, $sEncoding);
@@ -105,5 +117,13 @@ foreach (array('10 04', '1004-A', '1004;', '1234567890123456') as $sId) {
 
 $r = importar("5550001006,1006,Ana,Pérez,extra\n", $db, $sError);
 check('a fifth column is rejected', $r === FALSE && strpos($sError, 'Unsupported attribute') !== FALSE, $sError);
+
+$r = importar("5550001003,1003,Sofía,Hernández\n", $db, $sError, TRUE);
+$aPorCedula = array_values(array_filter($db->queries, function ($q) { return stripos($q, 'cedula_ruc') !== FALSE && stripos($q, 'WHERE') !== FALSE; }));
+check('an existing identification is updated', $r === TRUE && count($aPorCedula) === 2, json_encode($db->queries));
+foreach ($aPorCedula as $q) {
+    check('query compares cedula_ruc as text: '.preg_replace('/\s+/', ' ', $q),
+        preg_match('/cedula_ruc\s*=\s*CAST\(\?\s+AS\s+CHAR\)/i', $q) === 1);
+}
 
 exit($GLOBALS['failures'] > 0 ? 1 : 0);

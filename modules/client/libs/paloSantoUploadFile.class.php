@@ -302,7 +302,11 @@ class paloSantoUploadFile
     	    
     	    if ($bValido) {
         	    $sOrigen = 'file'; // Fuente de los datos insertados // EN: Source of inserted data
-        	    $sPeticionSQL_Cedula = 'SELECT id FROM contact WHERE cedula_ruc = ?';
+        	    // paloDB enlaza una cadena numérica como entero: CAST evita que MySQL convierta
+        	    // a número cada cédula guardada, lo que falla con un RFC que tiene letras.
+        	    // EN: paloDB binds a numeric string as an integer: CAST keeps MySQL from turning
+        	    // every stored identification into a number, which fails on an RFC with letters.
+        	    $sPeticionSQL_Cedula = 'SELECT id FROM contact WHERE cedula_ruc = CAST(? AS CHAR)';
     	    
                 // Insertar cada uno de los valores ya validados
                 // EN: Insert each of the validated values
@@ -329,7 +333,7 @@ class paloSantoUploadFile
                     } else {
                         $sql =
                             'UPDATE contact SET name = ?, apellido = ?, telefono = ?, origen = ? '.
-                            'WHERE cedula_ruc = ?';
+                            'WHERE cedula_ruc = CAST(? AS CHAR)';
                         $this->_numActualizaciones++;
                     }
                     $params = array($sNombre, $sApellido, $tuplaNumero['NUMERO'], $sOrigen, $sCedula);
