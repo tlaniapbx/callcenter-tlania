@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-11.
+ * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-17.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -199,6 +199,27 @@ class paloSantoAgentJourney
         }
 
         return $recordset;
+    }
+
+    /**
+     * Traduce el detalle de un evento del recorrido: el estado de una llamada
+     * saliente ("5550007001 (Success)") y el "Unknown" de una entrante sin
+     * número. Los demás eventos se devuelven tal cual. (Tlania PBX)
+     * EN: Translates an event detail: the status of an outgoing call and the
+     * "Unknown" of an incoming call with no caller ID. Other events are
+     * returned as they are.
+     */
+    static function traducirDetalle($sTipo, $sDetalle)
+    {
+        $sDetalle = (string)$sDetalle;
+        if ($sTipo == 'OUTGOING_CALL') {
+            return preg_replace_callback('/\(([A-Za-z]+)\)$/',
+                function ($m) { return '('._tr($m[1]).')'; }, $sDetalle);
+        }
+        if ($sTipo == 'INCOMING_CALL') {
+            return preg_replace('/ <- Unknown$/', ' <- '._tr('Unknown'), $sDetalle);
+        }
+        return $sDetalle;
     }
 }
 ?>

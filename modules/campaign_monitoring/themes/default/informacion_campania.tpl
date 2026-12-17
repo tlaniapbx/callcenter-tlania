@@ -5,7 +5,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-12, last modification 2026-12-12.
+ * Modified for Tlania: first modification 2026-12-12, last modification 2026-12-17.
  *
  * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
  * SPDX-License-Identifier: GPL-2.0-only
@@ -43,7 +43,7 @@
 <div class="flex-container">
     <table class="campaign-table" border="0">
         <tr>
-            <th colspan="3" class="table-header">Campaign Configuration</th>
+            <th colspan="3" class="table-header">{$ETIQUETA_SECCION_CONFIGURACION}</th>
         </tr>
         <tr>
             <td class="table-label"><b>{$ETIQUETA_COLA}:</b></td>
@@ -57,7 +57,7 @@
 
     <table class="campaign-table" border="0">
         <tr>
-            <th colspan="2" class="table-header">Dates and Times</th>
+            <th colspan="2" class="table-header">{$ETIQUETA_SECCION_FECHAS}</th>
         </tr>
         <tr>
             <td class="table-label"><b>{$ETIQUETA_FECHA_INICIO}:</b></td>
@@ -77,7 +77,7 @@
 <div class="flex-container">
     <table class="campaign-table" border="0">
         <tr>
-            <th colspan="3" class="table-header">Campaign Counters</th>
+            <th colspan="3" class="table-header">{$ETIQUETA_SECCION_CONTADORES}</th>
         </tr>
         <tr>
             <td class="table-label"><b>{$ETIQUETA_TOTAL_LLAMADAS}:</b></td>
@@ -91,7 +91,7 @@
 
     <table class="campaign-table" border="0">
         <tr>
-            <th colspan="3" class="table-header">Call Duration Statistics</th>
+            <th colspan="3" class="table-header">{$ETIQUETA_SECCION_DURACION}</th>
         </tr>
         <tr>
             <td class="table-label"><b>{$ETIQUETA_PROMEDIO_DURAC_LLAM}:</b></td>
@@ -108,7 +108,7 @@
     {literal}{{#if outgoing }}{/literal}
     <table class="campaign-table-outgoing" border="0">
         <tr>
-            <th colspan="4" class="table-header">Outgoing Call Details</th>
+            <th colspan="4" class="table-header">{$ETIQUETA_SECCION_SALIENTES}</th>
         </tr>
         <tr>
             <td class="table-label-out"><b>{$ETIQUETA_LLAMADAS_PENDIENTES}:</b></td>
@@ -138,7 +138,7 @@
     {literal}{{else}}{/literal}
     <table class="campaign-table" border="0">
         <tr>
-            <th colspan="3" class="table-header">Incoming Call Details</th>
+            <th colspan="3" class="table-header">{$ETIQUETA_SECCION_ENTRANTES}</th>
         </tr>
         <tr>
             <td class="table-label"><b>{$ETIQUETA_LLAMADAS_SINRASTRO}:</b></td>

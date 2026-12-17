@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-12.
+ * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-17.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -216,7 +216,7 @@ function listadoAgentJourney($pDB, $smarty, $module_name, $local_templates_dir)
             $tupla['name'],
             $tupla['event_time'],
             $eventType,
-            (string)$tupla['event_detail'],    // NULL for login/logout rows
+            paloSantoAgentJourney::traducirDetalle($tupla['event_type'], $tupla['event_detail']),    // NULL for login/logout rows
             ($tupla['duration'] !== NULL) ? format_time($tupla['duration']) : '',
         );
     }
