@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-12, last modification 2026-12-12.
+ * Modified for Tlania: first modification 2026-12-12, last modification 2026-12-16.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -158,5 +158,13 @@ $arrLangModule = array(
     "Unable to parse end time specification" => "No se pudo interpretar la hora de fin",
     "External URLs2" => "URLs externas 2",
     "External URLs3" => "URLs externas 3",
+    "PBX › PBX Configuration › Queues" => "PBX › Configuración PBX › Colas",
+    "Call Center › Forms › Form Designer" => "Call Center › Formularios › Diseñador de Formularios",
+    "No active forms available" => "No hay formularios activos",
+    "For a campaign to be created, you need at least one active form. Create it in %s." => "Para crear una campaña necesita al menos un formulario activo. Créelo en %s.",
+    "No queues have been defined" => "No hay colas definidas",
+    "For an outgoing campaign to be created, you need at least one queue. Create it in %s." => "Para crear una campaña saliente necesita al menos una cola. Créela en %s.",
+    "No free queues for outgoing campaigns" => "No hay colas libres para campañas salientes",
+    "All queues are reserved for incoming campaigns. For an outgoing campaign to be created, you need at least one free queue. Create it in %s." => "Todas las colas están reservadas para campañas entrantes. Para crear una campaña saliente necesita al menos una cola libre. Créela en %s.",
 );
 ?>

@@ -80,7 +80,8 @@ jobs:
             tests/pbx-config-test.php \
             tests/callcenter-config-dialer-test.php \
             tests/callcenter-config-form-test.php \
-            tests/lang-es-status-singular-test.php; do
+            tests/lang-es-status-singular-test.php \
+            tests/campaign-new-messages-test.php; do
             echo "=== $t ==="
             php8.4 "$t"
           done

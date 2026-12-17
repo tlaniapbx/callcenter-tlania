@@ -6,7 +6,7 @@
  * Based on Issabel 5
  *
  * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-11.
+ * Modified for Tlania: first modification 2026-12-11, last modification 2026-12-16.
  *
  * SPDX-FileCopyrightText: Copyright (c) 2006 Palosanto Solutions S. A.
  * SPDX-FileCopyrightText: The Initial Developer of the Original Code is PaloSanto Solutions
@@ -371,18 +371,27 @@ function formEditCampaign($pDB, $smarty, $module_name, $local_templates_dir, $id
 
     // Impedir mostrar el formulario si no se han definido colas o no
     // quedan colas libres para usar en campañas salientes.
+    $sEnlace = function ($sUrl, $sTexto) {
+        return '<a href="'.$sUrl.'">'.htmlspecialchars($sTexto, ENT_COMPAT, 'UTF-8').'</a>';
+    };
     if (count($arrQueues) <= 0) {
         $formCampos = getFormCampaign($arrDataTrunks, $arrDataQueues, NULL, NULL, NULL);
         $oForm = new paloForm($smarty, $formCampos);
         $smarty->assign('no_queues', 1);
+        $smarty->assign('no_campaign_title', _tr('No queues have been defined'));
+        $smarty->assign('no_campaign_text', sprintf(_tr('For an outgoing campaign to be created, you need at least one queue. Create it in %s.'), $sEnlace('?menu=pbxconfig&amp;display=queues', _tr('PBX › PBX Configuration › Queues'))));
     } elseif (count($arrDataQueues) <= 0) {
         $formCampos = getFormCampaign($arrDataTrunks, $arrDataQueues, NULL, NULL, NULL);
         $oForm = new paloForm($smarty, $formCampos);
         $smarty->assign('no_outgoing_queues', 1);
+        $smarty->assign('no_campaign_title', _tr('No free queues for outgoing campaigns'));
+        $smarty->assign('no_campaign_text', sprintf(_tr('All queues are reserved for incoming campaigns. For an outgoing campaign to be created, you need at least one free queue. Create it in %s.'), $sEnlace('?menu=pbxconfig&amp;display=queues', _tr('PBX › PBX Configuration › Queues'))));
     } elseif (count($arrDataForm) <= 0) {
         $formCampos = getFormCampaign($arrDataTrunks, $arrDataQueues, NULL, NULL, NULL);
         $oForm = new paloForm($smarty, $formCampos);
         $smarty->assign('no_forms', 1);
+        $smarty->assign('no_campaign_title', _tr('No active forms available'));
+        $smarty->assign('no_campaign_text', sprintf(_tr('For a campaign to be created, you need at least one active form. Create it in %s.'), $sEnlace('?menu=form_designer', _tr('Call Center › Forms › Form Designer'))));
     } else {
         $smarty->assign('label_manage_trunks', _tr('Manage Trunks'));
         $smarty->assign('label_manage_queues', _tr('Manage Queues'));
