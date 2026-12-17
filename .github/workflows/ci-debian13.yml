@@ -88,7 +88,8 @@ jobs:
             tests/outgoing-calls-messages-test.php \
             tests/agent-console-jquery3-test.php \
             tests/agent-console-shift-labels-test.php \
-            tests/callback-login-no-queue-test.php; do
+            tests/callback-login-no-queue-test.php \
+            tests/originate-rejected-status-test.php; do
             echo "=== $t ==="
             php8.4 "$t"
           done
